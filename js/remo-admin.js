@@ -38,10 +38,53 @@ function _clearLockedAdminDom() {
     const el = document.getElementById(id);
     if (el) el.innerHTML = '';
   });
-  ['kpiUsers', 'kpiPosts', 'kpiCards', 'kpiCoins'].forEach((id) => {
+  ['kpiUsers', 'kpiPosts', 'kpiCards', 'kpiCoins', 'admUsersCountBadge', 'admPostsCountBadge'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.textContent = '0';
   });
+}
+
+let _remoAdminHydrateInFlight = false;
+async function adminHydrateFullCloudData(force = false) {
+  if (!isAdminSessionUnlocked() || !REMO_STORE.fbDb) return;
+  if (_remoAdminHydrateInFlight && !force) return;
+  _remoAdminHydrateInFlight = true;
+  try {
+    if (!window._remoAutoPurgeDone && typeof REMO_STORE.purgeFakeUsersFromCloud === 'function') {
+      window._remoAutoPurgeDone = true;
+      await REMO_STORE.purgeFakeUsersFromCloud().catch(() => {});
+    }
+    const tasks = [];
+    if (typeof REMO_STORE.refreshAllCloudPostsForAdmin === 'function') {
+      tasks.push(REMO_STORE.refreshAllCloudPostsForAdmin({ force }));
+    }
+    if (typeof REMO_STORE.refreshAllCloudUsersForAdmin === 'function') {
+      tasks.push(REMO_STORE.refreshAllCloudUsersForAdmin({ force: force || !REMO_STORE._adminFullUsersHydrated }));
+    }
+    if (tasks.length > 0) {
+      await Promise.allSettled(tasks);
+    }
+    refreshAllAdminPanels();
+  } finally {
+    _remoAdminHydrateInFlight = false;
+  }
+}
+
+function ensureAdminLiveAutoSyncTimer() {
+  if (window._remoAdminLiveSyncTimer || typeof window === 'undefined') return;
+  window._remoAdminLiveSyncTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (!isAdminSessionUnlocked()) return;
+    adminHydrateFullCloudData(true);
+  }, 90000);
+  if (typeof document !== 'undefined' && !window._remoAdminVisSyncBound) {
+    window._remoAdminVisSyncBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isAdminSessionUnlocked()) {
+        adminHydrateFullCloudData(false);
+      }
+    });
+  }
 }
 
 function checkAdminSession() {
@@ -56,9 +99,10 @@ function checkAdminSession() {
     renderAdminCardStudioSelectors();
     onStudioCityChange(true);
     refreshAllAdminPanels();
-    if (!window._remoAutoPurgeDone && typeof REMO_STORE.purgeFakeUsersFromCloud === 'function') {
-      window._remoAutoPurgeDone = true;
-      REMO_STORE.purgeFakeUsersFromCloud().catch(() => {});
+    ensureAdminLiveAutoSyncTimer();
+    if (!window._remoAdminInitialHydrateStarted || (!REMO_STORE._adminFullPostsHydrated && !REMO_STORE._adminPostsHydratePromise)) {
+      window._remoAdminInitialHydrateStarted = true;
+      adminHydrateFullCloudData(false);
     }
   } else {
     _clearLockedAdminDom();
@@ -131,6 +175,7 @@ async function unlockAdminOffice(ev) {
 }
 
 function lockAdminOffice() {
+  window._remoAdminInitialHydrateStarted = false;
   REMO_STORE.setAdminUnlocked(false);
   checkAdminSession();
 }
@@ -172,14 +217,26 @@ function refreshAllAdminPanels() {
 
   // KPI counters
   const realUsers = getAdminRealUsers();
+  const loadedUsersCount = realUsers.length;
+  const totalUsersCount = REMO_STORE._adminFullUsersHydrated
+    ? loadedUsersCount
+    : (typeof REMO_STORE.cloudTotalUsersCount === 'number' ? Math.max(loadedUsersCount, REMO_STORE.cloudTotalUsersCount) : loadedUsersCount);
+  const usersSuffix = REMO_STORE._cloudUsersCountIsLowerBound ? '+' : '';
+  const loadedPostsCount = (st.posts || []).length;
+  const totalPostsCount = REMO_STORE._adminFullPostsHydrated
+    ? loadedPostsCount
+    : (typeof REMO_STORE.cloudTotalPostsCount === 'number' ? Math.max(loadedPostsCount, REMO_STORE.cloudTotalPostsCount) : loadedPostsCount);
+  const postsSuffix = REMO_STORE._cloudPostsCountIsLowerBound
+    ? '+'
+    : ((REMO_STORE._adminPostsHydratePromise && REMO_STORE.hasMoreCloudPosts) ? '…' : '');
   const totalCoins = realUsers.reduce((s, u) => s + (u.coins || 0), 0);
   const topCityEntry = Object.entries(st.cityScores || {}).sort((a, b) => b[1] - a[1])[0] || ['montreal', 4820];
   const topCity = getCityById(topCityEntry[0]);
   const fbCfg = REMO_STORE.getFirebaseConfig();
 
   const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  setTxt('kpiUsers', realUsers.length);
-  setTxt('kpiPosts', (st.posts || []).length);
+  setTxt('kpiUsers', `${totalUsersCount.toLocaleString()}${usersSuffix}`);
+  setTxt('kpiPosts', `${totalPostsCount.toLocaleString()}${postsSuffix}`);
   setTxt('kpiCards', (st.droppedCardsPool || []).length);
   setTxt('kpiCoins', totalCoins.toLocaleString() + ' 🪙');
   setTxt('kpiTopCity', `${topCity.flag} ${getCityName(topCity, lang)}`);
@@ -1564,9 +1621,15 @@ function escapeJsSingleArg(str = '') {
 
 function renderAdminModerationPanel() {
   const lang = REMO_I18N.getLang();
+  const realUsersList = getAdminRealUsers();
+  const uBadge = document.getElementById('admUsersCountBadge');
+  if (uBadge) {
+    const uTotal = REMO_STORE._adminFullUsersHydrated ? realUsersList.length : (typeof REMO_STORE.cloudTotalUsersCount === 'number' ? Math.max(realUsersList.length, REMO_STORE.cloudTotalUsersCount) : realUsersList.length);
+    uBadge.textContent = `${uTotal.toLocaleString()}${REMO_STORE._cloudUsersCountIsLowerBound ? '+' : ''}`;
+  }
   const uBody = document.getElementById('admUsersTable');
   if (uBody) {
-    uBody.innerHTML = getAdminRealUsers().map((u) => {
+    uBody.innerHTML = realUsersList.map((u) => {
       const hc = getCityById(u.homeCity);
       const isMayor = REMO_STORE.state.cityMayors && REMO_STORE.state.cityMayors[u.homeCity] === u.uid;
       const safeUid = escapeJsSingleArg(u.uid);
@@ -1622,9 +1685,15 @@ function renderAdminModerationPanel() {
     renderAdminSupportTicketsTables();
   }
 
+  const pBadge = document.getElementById('admPostsCountBadge');
+  const allLoadedPosts = REMO_STORE.state.posts || [];
+  if (pBadge) {
+    const pTotal = REMO_STORE._adminFullPostsHydrated ? allLoadedPosts.length : (typeof REMO_STORE.cloudTotalPostsCount === 'number' ? Math.max(allLoadedPosts.length, REMO_STORE.cloudTotalPostsCount) : allLoadedPosts.length);
+    pBadge.textContent = `${pTotal.toLocaleString()}${REMO_STORE._cloudPostsCountIsLowerBound ? '+' : ''}`;
+  }
   const pBody = document.getElementById('admPostsTable');
   if (pBody) {
-    pBody.innerHTML = (REMO_STORE.state.posts || []).map((p) => {
+    pBody.innerHTML = allLoadedPosts.map((p) => {
       const c = getCityById(p.cityId);
       const cap = (lang === 'fr' ? p.caption_fr : p.caption_en) || '';
       const fmtMap = {
@@ -3680,20 +3749,31 @@ async function adminDeskPublishPost() {
 
 async function adminRefreshCloudFeedAndUsers() {
   const btn = document.getElementById('admRefreshCloudBtn');
+  const ovBtn = document.getElementById('admOverviewSyncBtn');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Actualisation...'; }
+  if (ovBtn) { ovBtn.disabled = true; ovBtn.textContent = '⏳ Sync...'; }
   try {
-    if (typeof REMO_STORE.refreshAllCloudFeed === 'function') {
-      await REMO_STORE.refreshAllCloudFeed(30);
+    const tasks = [];
+    if (typeof REMO_STORE.refreshAllCloudPostsForAdmin === 'function') {
+      tasks.push(REMO_STORE.refreshAllCloudPostsForAdmin({ force: true }));
+    } else if (typeof REMO_STORE.refreshAllCloudFeed === 'function') {
+      tasks.push(REMO_STORE.refreshAllCloudFeed(60));
     }
-    if (typeof REMO_STORE.refreshCloudUsersDirectory === 'function') {
-      await REMO_STORE.refreshCloudUsersDirectory(200, true);
+    if (typeof REMO_STORE.refreshAllCloudUsersForAdmin === 'function') {
+      tasks.push(REMO_STORE.refreshAllCloudUsersForAdmin({ force: true }));
+    } else if (typeof REMO_STORE.refreshCloudUsersDirectory === 'function') {
+      tasks.push(REMO_STORE.refreshCloudUsersDirectory(250, true));
     }
+    await Promise.all(tasks);
     refreshAllAdminPanels();
-    admToast('✅ Flux Cloud & Citoyens actualisés !');
+    const uCnt = getAdminRealUsers().length;
+    const pCnt = typeof REMO_STORE.cloudTotalPostsCount === 'number' ? REMO_STORE.cloudTotalPostsCount : (REMO_STORE.state.posts || []).length;
+    admToast(`✅ Cloud synchronisé : ${uCnt} citoyens · ${pCnt} publications !`);
   } catch (e) {
     admToast('⚠️ Erreur actualisation Cloud: ' + (e && e.message ? e.message : e));
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🔄 Actualiser Cloud'; }
+    if (ovBtn) { ovBtn.disabled = false; ovBtn.textContent = '🔄 Sync'; }
   }
 }
 

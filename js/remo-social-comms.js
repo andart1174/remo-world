@@ -3864,7 +3864,7 @@ function renderSocialFeed(searchQuery = '', forceFull = false) {
   const posts = getFilteredSortedFeedPosts(qStr);
 
   if (posts.length === 0) {
-    if (typeof REMO_STORE !== 'undefined' && !REMO_STORE.loadingOlderCloudPosts && (currentFeedMode !== 'all' || currentFeedCityFilter !== 'all') && _feedAutoPrefetchCount < 2) {
+    if (typeof REMO_STORE !== 'undefined' && !REMO_STORE.loadingOlderCloudPosts && (currentFeedMode !== 'all' || currentFeedCityFilter !== 'all' || Boolean(qStr.trim())) && _feedAutoPrefetchCount < 2) {
       _feedAutoPrefetchCount++;
       const loader = (typeof REMO_STORE.loadFilteredCloudPosts === 'function' && (currentFeedCityFilter !== 'all' || ['html', 'mystery', 'videos', 'photos', 'duets', 'my_city'].includes(currentFeedMode)))
         ? REMO_STORE.loadFilteredCloudPosts({ cityId: currentFeedCityFilter, mode: currentFeedMode, myCity: u?.homeCity }, 25)
@@ -11001,7 +11001,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes 377 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '173';
+const REMO_ASSET_VER = '174';
 
 function loadRemoEngineScript(srcRel) {
   if (_remoEnginePromises[srcRel]) return _remoEnginePromises[srcRel];
@@ -11719,7 +11719,7 @@ function ensureInlineAdminStudioLoaded(onReady) {
   }
   _remoAdminInlineLoading = true;
   const s = document.createElement('script');
-  s.src = 'js/remo-admin-inline.js?v=173';
+  s.src = 'js/remo-admin-inline.js?v=174';
   s.async = true;
   s.onload = () => {
     _remoAdminInlineLoading = false;

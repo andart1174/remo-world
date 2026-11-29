@@ -2640,6 +2640,12 @@ const REMO_STORE = {
   deletedDuelIds: null,
   deletedAuctionIds: null,
   deletedStoryIds: null,
+  cloudTotalPostsCount: null,
+  cloudTotalUsersCount: null,
+  _cloudPostsCountIsLowerBound: false,
+  _cloudUsersCountIsLowerBound: false,
+  _adminFullPostsHydrated: false,
+  _adminFullUsersHydrated: false,
 
   init() {
     try {
@@ -3152,12 +3158,14 @@ const REMO_STORE = {
               }
             });
           }
-          // Never discard newer in-memory posts when reloading from disk
+          // Never discard newer or already-paginated in-memory posts when reloading from disk
           const memPosts = this.state.posts || [];
           if (Array.isArray(diskState.posts)) {
+            const diskPostIds = new Set(diskState.posts.map((dp) => dp && dp.id).filter(Boolean));
             memPosts.forEach((mp) => {
-              if (mp && mp.id && !diskState.posts.some((dp) => dp.id === mp.id)) {
-                diskState.posts.unshift(mp);
+              if (mp && mp.id && !diskPostIds.has(mp.id)) {
+                diskState.posts.push(mp);
+                diskPostIds.add(mp.id);
               }
             });
             diskState.posts = diskState.posts.filter((p) =>
@@ -3166,6 +3174,24 @@ const REMO_STORE = {
               !p.id.startsWith('demo') &&
               !p.id.includes('demo')
             );
+            const nowReloadTs = Date.now();
+            const isBoostReload = (p) => {
+              if (!p || !p.boosted) return 0;
+              if (p.boostedUntil && nowReloadTs < Number(p.boostedUntil)) return 1;
+              if (!p.boostedUntil && p.createdAt && (nowReloadTs - Number(p.createdAt) < 86400000)) return 1;
+              return 0;
+            };
+            diskState.posts.sort((a, b) => {
+              const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+              if (pinDiff !== 0) return pinDiff;
+              const bBoost = isBoostReload(b);
+              const aBoost = isBoostReload(a);
+              if (bBoost !== aBoost) return bBoost - aBoost;
+              if (bBoost && aBoost) {
+                return Number(b.boostedAt || b.createdAt || 0) - Number(a.boostedAt || a.createdAt || 0);
+              }
+              return (b.createdAt || 0) - (a.createdAt || 0);
+            });
           } else {
             diskState.posts = memPosts.filter((p) =>
               p && p.id &&
@@ -3181,6 +3207,15 @@ const REMO_STORE = {
           }
           if (Array.isArray(diskState.users)) {
             const activeUid = localStorage.getItem(this.USER_KEY) || '';
+            const diskUserIds = new Set(diskState.users.map((du) => du && du.uid).filter(Boolean));
+            (this.state.users || []).forEach((mu) => {
+              if (mu && mu.uid && !diskUserIds.has(mu.uid) && (!this.deletedUserIds || !this.deletedUserIds.has(mu.uid))) {
+                if (!this.isFakeOrGuestUser(mu) || (mu.uid === activeUid && mu.role === 'guest' && String(mu.uid).startsWith('u_guest_'))) {
+                  diskState.users.push(mu);
+                  diskUserIds.add(mu.uid);
+                }
+              }
+            });
             diskState.users = diskState.users.filter((u) =>
               u && u.uid &&
               (!this.deletedUserIds || !this.deletedUserIds.has(u.uid)) &&
@@ -4725,6 +4760,10 @@ const REMO_STORE = {
       localStorage.setItem('remo_deleted_users', JSON.stringify([...this.deletedUserIds]));
     } catch (e) {}
     this.state.users = (this.state.users || []).filter((u) => u.uid !== uid);
+    if (typeof this.cloudTotalUsersCount === 'number') {
+      const realRemaining = (this.state.users || []).filter((u) => u && u.uid && !this.isFakeOrGuestUser(u)).length;
+      this.cloudTotalUsersCount = this._adminFullUsersHydrated ? realRemaining : Math.max(realRemaining, this.cloudTotalUsersCount - 1);
+    }
     this.save(true, 'user_deleted');
     if (this._adminPrivateEmailsMap) this._adminPrivateEmailsMap.delete(uid);
     if (this.fbDb) {
@@ -4804,6 +4843,7 @@ const REMO_STORE = {
       try {
         const snap = await this.fbDb.collection('remo_users').get();
         const refsToDelete = [];
+        const realUserDocs = [];
         const emailMigrateOps = [];
         snap.forEach((doc) => {
           const d = doc.data() || {};
@@ -4811,22 +4851,38 @@ const REMO_STORE = {
           if (this.isFakeOrGuestUser(candidate) || fakeUids.has(doc.id) || this.deletedUserIds.has(doc.id)) {
             refsToDelete.push(doc.ref);
             this.deletedUserIds.add(doc.id);
-          } else if (d.email && typeof firebase !== 'undefined' && firebase?.firestore?.FieldValue?.delete) {
-            emailMigrateOps.push(
-              this.fbDb.collection('remo_users_private').doc(doc.id).set({
-                uid: doc.id,
-                fbUid: d.fbUid || '',
-                email: d.email,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-              }, { merge: true }).then(() =>
-                doc.ref.update({ email: firebase.firestore.FieldValue.delete() })
-              ).catch(() => {})
-            );
+          } else {
+            realUserDocs.push(doc);
+            if (d.email && typeof firebase !== 'undefined' && firebase?.firestore?.FieldValue?.delete) {
+              emailMigrateOps.push(
+                this.fbDb.collection('remo_users_private').doc(doc.id).set({
+                  uid: doc.id,
+                  fbUid: d.fbUid || '',
+                  email: d.email,
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).then(() =>
+                  doc.ref.update({ email: firebase.firestore.FieldValue.delete() })
+                ).catch(() => {})
+              );
+            }
           }
         });
         cloudDeleted = await this._deleteDocRefsInBatches(refsToDelete, 400);
         if (emailMigrateOps.length > 0) {
           await Promise.allSettled(emailMigrateOps);
+        }
+        if (typeof this._applyCloudUsersSnap === 'function') {
+          this._applyCloudUsersSnap({
+            forEach: (fn) => realUserDocs.forEach(fn),
+            docs: realUserDocs,
+            size: realUserDocs.length,
+            empty: realUserDocs.length === 0
+          });
+          const realCount = (this.state.users || []).filter((u) => u && u.uid && !this.isFakeOrGuestUser(u)).length;
+          this.cloudTotalUsersCount = realCount;
+          this._cloudUsersCountIsLowerBound = false;
+          this._adminFullUsersHydrated = true;
+          this._lastUsersDirFetchTs = Date.now();
         }
         if (typeof firebase !== 'undefined' && firebase?.firestore?.FieldValue?.delete) {
           await this.fbDb.collection('remo_ecosystem').doc('live_state').update({
@@ -6062,208 +6118,210 @@ const REMO_STORE = {
     }
   },
 
+  _applyCloudUsersSnap(snap) {
+    if (!snap) return;
+    this._usersCloudSyncedOnce = true;
+    this._extraFetchedUsersMap = this._extraFetchedUsersMap || new Map();
+    const cloudUsers = [];
+    const cloudUserIds = new Set();
+    const curU0 = this.getCurrentUser();
+    const myUid0 = curU0 ? curU0.uid : '';
+    const isAdm0 = this.isCurrentUserAdmin();
+    const curFb = this.fbAuth && this.fbAuth.currentUser;
+    const curFbVerified = this._isFbUserVerified(curFb);
+    const curFbEmail = this._getFbEmail(curFb);
+
+    snap.forEach((doc) => {
+      const uData = doc.data();
+      if (!uData) return;
+      if (!uData.uid) uData.uid = doc.id;
+      if (cloudUserIds.has(uData.uid)) return;
+      if (this._suppressedDuplicateUids && this._suppressedDuplicateUids.has(uData.uid)) return;
+      if (isAdm0 && !Object.prototype.hasOwnProperty.call(uData, 'banned') && uData.uid && this.fbDb) {
+        uData.banned = false;
+        this.fbDb.collection('remo_users').doc(uData.uid).set({ banned: false }, { merge: true }).catch(() => {});
+      }
+
+      const isFakeCitizen = this.isFakeOrGuestUser(uData);
+      const isDeleted = (this.deletedUserIds && this.deletedUserIds.has(uData.uid));
+      if (isFakeCitizen || isDeleted) {
+        if (isAdm0 && this.fbDb) {
+          this.fbDb.collection('remo_users').doc(uData.uid).delete().catch(() => {});
+        }
+        return;
+      }
+      this._avatarMemCache = this._avatarMemCache || {};
+      const existingLocal = (this.state.users || []).find((x) => x && x.uid === uData.uid);
+      const cachedAvatar = (existingLocal && existingLocal.avatarUrl) || this._avatarMemCache[uData.uid] || localStorage.getItem('remo_avatar_' + uData.uid) || '';
+      if (!uData.avatarUrl && cachedAvatar) {
+        uData.avatarUrl = cachedAvatar;
+        if ((uData.uid === myUid0 || isAdm0) && this.fbDb) {
+          this.fbDb.collection('remo_users').doc(uData.uid).set({ avatarUrl: cachedAvatar }, { merge: true }).catch(() => {});
+        }
+      } else if (uData.avatarUrl) {
+        this._avatarMemCache[uData.uid] = uData.avatarUrl;
+        // Cache avatars up to 64 KB safely in localStorage so 256px coin/profile photos never vanish on refresh
+        if (!String(uData.avatarUrl).startsWith('data:') || uData.avatarUrl.length <= 65536) {
+          try { localStorage.setItem('remo_avatar_' + uData.uid, uData.avatarUrl); } catch (e) {}
+        }
+      }
+      if (!uData.bio && existingLocal && existingLocal.bio) {
+        uData.bio = existingLocal.bio;
+      }
+      if (existingLocal && Array.isArray(existingLocal.cards) && existingLocal.cards.length > 0) {
+        const cardMap = new Map();
+        (Array.isArray(uData.cards) ? uData.cards : []).concat(existingLocal.cards).forEach((c) => {
+          if (c && (c.id || c.serial)) cardMap.set(c.id || (c.cityId + '_' + c.serial), c);
+        });
+        uData.cards = Array.from(cardMap.values()).slice(0, 60);
+      }
+      // Auto-migrate & scrub any legacy public email field in remo_users to remo_users_private
+      if (uData.email && !/^citizen\d+@remo\.world$/i.test(uData.email)) {
+        if (isAdm0 || uData.uid === myUid0) {
+          if (this.fbDb && typeof firebase !== 'undefined' && firebase?.firestore?.FieldValue?.delete) {
+            this.fbDb.collection('remo_users_private').doc(uData.uid).set({
+              uid: uData.uid,
+              fbUid: uData.fbUid || '',
+              email: uData.email,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).then(() => {
+              this.fbDb.collection('remo_users').doc(uData.uid).update({
+                email: firebase.firestore.FieldValue.delete()
+              }).catch(() => {});
+            }).catch(() => {});
+          }
+        } else {
+          // Never store other citizens' emails in a non-admin visitor's memory or localStorage
+          delete uData.email;
+        }
+      }
+      // Preserve owner's private email & auth identity fields across public profile sync
+      if (isAdm0 && !uData.email && this._adminPrivateEmailsMap) {
+        const mappedEmail = this._adminPrivateEmailsMap.get(uData.uid) || (uData.fbUid ? this._adminPrivateEmailsMap.get('u_fb_' + uData.fbUid) : '') || '';
+        if (mappedEmail) uData.email = mappedEmail;
+      }
+      if (existingLocal) {
+        if (existingLocal.email && !uData.email && (uData.uid === myUid0 || isAdm0)) {
+          uData.email = existingLocal.email;
+        }
+        if (existingLocal.fbUid && !uData.fbUid) uData.fbUid = existingLocal.fbUid;
+        if (existingLocal.role && !uData.role) uData.role = existingLocal.role;
+        if (existingLocal.emailVerified && uData.emailVerified === undefined) uData.emailVerified = existingLocal.emailVerified;
+        if (existingLocal.verified && uData.verified === undefined) uData.verified = existingLocal.verified;
+      }
+      const curFbIsAdmin = Boolean(curFb && curFb.emailVerified === true && (this._fbAdminClaim === true || this.isAdminEmail(curFbEmail)));
+      if (curFb && curFbVerified && (uData.uid === ('u_fb_' + curFb.uid) || uData.fbUid === curFb.uid || (curFbEmail && uData.email && uData.email.toLowerCase().trim() === curFbEmail.toLowerCase()) || (uData.uid === 'u_admin_founder' && curFbIsAdmin))) {
+        const isVerifiedFounderDoc = Boolean(uData.uid === 'u_admin_founder' && curFbIsAdmin);
+        if (curFbEmail && !uData.email) uData.email = curFbEmail;
+        if (!uData.fbUid || isVerifiedFounderDoc) uData.fbUid = curFb.uid;
+        uData.emailVerified = true;
+        uData.verified = true;
+        if (!uData.role || uData.role === 'guest' || isVerifiedFounderDoc) {
+          uData.role = curFbIsAdmin ? 'admin' : 'citizen';
+        }
+      }
+
+      cloudUsers.push(uData);
+      cloudUserIds.add(uData.uid);
+    });
+
+    // Clean up any accidental duplicate Admin u_fb_<uid> profile when u_admin_founder is present
+    if (curFb && curFbVerified && curFb.emailVerified === true && (this._fbAdminClaim === true || this.isAdminEmail(curFbEmail))) {
+      const founder = cloudUsers.find((x) => x && x.uid === 'u_admin_founder');
+      const dupIdx = cloudUsers.findIndex((x) => x && x.uid === ('u_fb_' + curFb.uid) && x.uid !== 'u_admin_founder' && x.passportNum !== '0001');
+      if (founder && dupIdx >= 0 && Number(founder.coins || 0) >= Number(cloudUsers[dupIdx].coins || 0)) {
+        const dup = cloudUsers[dupIdx];
+        if (!founder.avatarUrl && dup.avatarUrl) founder.avatarUrl = dup.avatarUrl;
+        if (Array.isArray(this.state.droppedCardsPool)) {
+          this.state.droppedCardsPool.forEach((c) => {
+            if (c && c.ownerUid === dup.uid) {
+              c.ownerUid = 'u_admin_founder';
+              c.ownerName = founder.name || 'REMO Founder';
+            }
+          });
+        }
+        if (Array.isArray(dup.cards) && dup.cards.length > 0) {
+          founder.cards = Array.isArray(founder.cards) ? founder.cards : [];
+          dup.cards.forEach((dc) => {
+            if (dc && dc.id && !founder.cards.some((fc) => fc && fc.id === dc.id)) {
+              founder.cards.push(Object.assign({}, dc, { ownerUid: 'u_admin_founder' }));
+            }
+          });
+        }
+        founder.fbUid = curFb.uid;
+        founder.email = curFbEmail;
+        founder.role = 'admin';
+        founder.emailVerified = true;
+        this._suppressedDuplicateUids = this._suppressedDuplicateUids || new Set();
+        this._suppressedDuplicateUids.add(dup.uid);
+        cloudUsers.splice(dupIdx, 1);
+        cloudUserIds.delete(dup.uid);
+        localStorage.setItem(this.USER_KEY, 'u_admin_founder');
+        if (this.fbDb) this.fbDb.collection('remo_users').doc(dup.uid).delete().catch(() => {});
+        this.syncUserToCloud(founder);
+      }
+    }
+
+    const curU = this.getCurrentUser();
+    const activeUsers = [...cloudUsers];
+    // Preserve on-demand hydrated citizens fetched beyond initial snapshot
+    if (this._extraFetchedUsersMap && this._extraFetchedUsersMap.size > 0) {
+      this._extraFetchedUsersMap.forEach((eu, euid) => {
+        if (eu && euid && !cloudUserIds.has(euid) && !this.deletedUserIds?.has(euid) && !this.isFakeOrGuestUser(eu)) {
+          activeUsers.push(eu);
+          cloudUserIds.add(euid);
+        }
+      });
+    }
+    if (curU) {
+      if (!cloudUserIds.has(curU.uid) && !this.deletedUserIds?.has(curU.uid)) {
+        if (!this.isFakeOrGuestUser(curU) || (curU.role === 'guest' && String(curU.uid).startsWith('u_guest_'))) {
+          activeUsers.push(curU);
+        }
+      } else {
+        const matchInCloud = activeUsers.find((x) => x && x.uid === curU.uid);
+        if (matchInCloud) {
+          if (!matchInCloud.avatarUrl && curU.avatarUrl) matchInCloud.avatarUrl = curU.avatarUrl;
+          if (curU.email && !matchInCloud.email) matchInCloud.email = curU.email;
+          if (curU.fbUid && !matchInCloud.fbUid) matchInCloud.fbUid = curU.fbUid;
+          if (curU.role && (!matchInCloud.role || matchInCloud.role === 'guest')) matchInCloud.role = curU.role;
+          if (curU.emailVerified) matchInCloud.emailVerified = true;
+          // Sync moderation flags back cleanly (keep USER_KEY strictly as UID string!)
+          if (matchInCloud.banned !== undefined && curU.uid === matchInCloud.uid) {
+            curU.banned = Boolean(matchInCloud.banned);
+          }
+        }
+      }
+    }
+    const visualSig = activeUsers
+      .map((u) => `${u.uid}:${u.name || ''}:${u.avatarUrl || ''}:${u.verified ? 1 : 0}:${u.equippedFrame || ''}:${u.equippedTitleId || ''}:${u.banned ? 1 : 0}`)
+      .sort()
+      .join('|');
+    const visualChanged = this._lastUsersVisualSig !== visualSig;
+    this._lastUsersVisualSig = visualSig;
+
+    this.state.users = activeUsers;
+    try {
+      const pendingRefSnap = localStorage.getItem('remo_pending_ref');
+      const curActiveU = this.getCurrentUser();
+      if (pendingRefSnap && curActiveU && !this.isFakeOrGuestUser(curActiveU) && !curActiveU.referredBy) {
+        const refResSnap = this.redeemReferralCode(curActiveU.uid, pendingRefSnap);
+        if (refResSnap && (refResSnap.ok || refResSnap.reason === 'already_claimed' || refResSnap.reason === 'self')) {
+          localStorage.removeItem('remo_pending_ref');
+        }
+      }
+    } catch (e) {}
+    this.save(false, 'cloud_users_sync');
+    window.dispatchEvent(new CustomEvent('remo:stateupdate', { detail: { reason: visualChanged ? 'cloud_users_visual' : 'cloud_users' } }));
+  },
+
   startFirestoreSync() {
     if (!this.fbDb || this._fbSyncStarted) return;
     this._fbSyncStarted = true;
     try {
       // 1. Sync & Watch ALL ACTIVE CITIZEN PROFILES (no orderBy filter that excludes legacy docs lacking lastSeenAt)
       this._extraFetchedUsersMap = this._extraFetchedUsersMap || new Map();
-      const handleUsersSnap = (snap) => {
-        if (!snap) return;
-        this._usersCloudSyncedOnce = true;
-        const cloudUsers = [];
-        const cloudUserIds = new Set();
-        const curU0 = this.getCurrentUser();
-        const myUid0 = curU0 ? curU0.uid : '';
-        const isAdm0 = this.isCurrentUserAdmin();
-        const curFb = this.fbAuth && this.fbAuth.currentUser;
-        const curFbVerified = this._isFbUserVerified(curFb);
-        const curFbEmail = this._getFbEmail(curFb);
-
-        snap.forEach((doc) => {
-          const uData = doc.data();
-          if (!uData) return;
-          if (!uData.uid) uData.uid = doc.id;
-          if (this._suppressedDuplicateUids && this._suppressedDuplicateUids.has(uData.uid)) return;
-          if (isAdm0 && !Object.prototype.hasOwnProperty.call(uData, 'banned') && uData.uid) {
-            uData.banned = false;
-            this.fbDb.collection('remo_users').doc(uData.uid).set({ banned: false }, { merge: true }).catch(() => {});
-          }
-
-          const isFakeCitizen = this.isFakeOrGuestUser(uData);
-          const isDeleted = (this.deletedUserIds && this.deletedUserIds.has(uData.uid));
-          if (isFakeCitizen || isDeleted) {
-            if (isAdm0) {
-              this.fbDb.collection('remo_users').doc(uData.uid).delete().catch(() => {});
-            }
-            return;
-          }
-          this._avatarMemCache = this._avatarMemCache || {};
-          const existingLocal = (this.state.users || []).find((x) => x && x.uid === uData.uid);
-          const cachedAvatar = (existingLocal && existingLocal.avatarUrl) || this._avatarMemCache[uData.uid] || localStorage.getItem('remo_avatar_' + uData.uid) || '';
-          if (!uData.avatarUrl && cachedAvatar) {
-            uData.avatarUrl = cachedAvatar;
-            if (uData.uid === myUid0 || isAdm0) {
-              this.fbDb.collection('remo_users').doc(uData.uid).set({ avatarUrl: cachedAvatar }, { merge: true }).catch(() => {});
-            }
-          } else if (uData.avatarUrl) {
-            this._avatarMemCache[uData.uid] = uData.avatarUrl;
-            // Cache avatars up to 64 KB safely in localStorage so 256px coin/profile photos never vanish on refresh
-            if (!String(uData.avatarUrl).startsWith('data:') || uData.avatarUrl.length <= 65536) {
-              try { localStorage.setItem('remo_avatar_' + uData.uid, uData.avatarUrl); } catch (e) {}
-            }
-          }
-          if (!uData.bio && existingLocal && existingLocal.bio) {
-            uData.bio = existingLocal.bio;
-          }
-          if (existingLocal && Array.isArray(existingLocal.cards) && existingLocal.cards.length > 0) {
-            const cardMap = new Map();
-            (Array.isArray(uData.cards) ? uData.cards : []).concat(existingLocal.cards).forEach((c) => {
-              if (c && (c.id || c.serial)) cardMap.set(c.id || (c.cityId + '_' + c.serial), c);
-            });
-            uData.cards = Array.from(cardMap.values()).slice(0, 60);
-          }
-          // Auto-migrate & scrub any legacy public email field in remo_users to remo_users_private
-          if (uData.email && !/^citizen\d+@remo\.world$/i.test(uData.email)) {
-            if (isAdm0 || uData.uid === myUid0) {
-              if (typeof firebase !== 'undefined' && firebase?.firestore?.FieldValue?.delete) {
-                this.fbDb.collection('remo_users_private').doc(uData.uid).set({
-                  uid: uData.uid,
-                  fbUid: uData.fbUid || '',
-                  email: uData.email,
-                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true }).then(() => {
-                  this.fbDb.collection('remo_users').doc(uData.uid).update({
-                    email: firebase.firestore.FieldValue.delete()
-                  }).catch(() => {});
-                }).catch(() => {});
-              }
-            } else {
-              // Never store other citizens' emails in a non-admin visitor's memory or localStorage
-              delete uData.email;
-            }
-          }
-          // Preserve owner's private email & auth identity fields across public profile sync
-          if (isAdm0 && !uData.email && this._adminPrivateEmailsMap) {
-            const mappedEmail = this._adminPrivateEmailsMap.get(uData.uid) || (uData.fbUid ? this._adminPrivateEmailsMap.get('u_fb_' + uData.fbUid) : '') || '';
-            if (mappedEmail) uData.email = mappedEmail;
-          }
-          if (existingLocal) {
-            if (existingLocal.email && !uData.email && (uData.uid === myUid0 || isAdm0)) {
-              uData.email = existingLocal.email;
-            }
-            if (existingLocal.fbUid && !uData.fbUid) uData.fbUid = existingLocal.fbUid;
-            if (existingLocal.role && !uData.role) uData.role = existingLocal.role;
-            if (existingLocal.emailVerified && uData.emailVerified === undefined) uData.emailVerified = existingLocal.emailVerified;
-            if (existingLocal.verified && uData.verified === undefined) uData.verified = existingLocal.verified;
-          }
-          const curFbIsAdmin = Boolean(curFb && curFb.emailVerified === true && (this._fbAdminClaim === true || this.isAdminEmail(curFbEmail)));
-          if (curFb && curFbVerified && (uData.uid === ('u_fb_' + curFb.uid) || uData.fbUid === curFb.uid || (curFbEmail && uData.email && uData.email.toLowerCase().trim() === curFbEmail.toLowerCase()) || (uData.uid === 'u_admin_founder' && curFbIsAdmin))) {
-            const isVerifiedFounderDoc = Boolean(uData.uid === 'u_admin_founder' && curFbIsAdmin);
-            if (curFbEmail && !uData.email) uData.email = curFbEmail;
-            if (!uData.fbUid || isVerifiedFounderDoc) uData.fbUid = curFb.uid;
-            uData.emailVerified = true;
-            uData.verified = true;
-            if (!uData.role || uData.role === 'guest' || isVerifiedFounderDoc) {
-              uData.role = curFbIsAdmin ? 'admin' : 'citizen';
-            }
-          }
-
-          cloudUsers.push(uData);
-          cloudUserIds.add(uData.uid);
-        });
-
-        // Clean up any accidental duplicate Admin u_fb_<uid> profile when u_admin_founder is present
-        if (curFb && curFbVerified && curFb.emailVerified === true && (this._fbAdminClaim === true || this.isAdminEmail(curFbEmail))) {
-          const founder = cloudUsers.find((x) => x && x.uid === 'u_admin_founder');
-          const dupIdx = cloudUsers.findIndex((x) => x && x.uid === ('u_fb_' + curFb.uid) && x.uid !== 'u_admin_founder' && x.passportNum !== '0001');
-          if (founder && dupIdx >= 0 && Number(founder.coins || 0) >= Number(cloudUsers[dupIdx].coins || 0)) {
-            const dup = cloudUsers[dupIdx];
-            if (!founder.avatarUrl && dup.avatarUrl) founder.avatarUrl = dup.avatarUrl;
-            if (Array.isArray(this.state.droppedCardsPool)) {
-              this.state.droppedCardsPool.forEach((c) => {
-                if (c && c.ownerUid === dup.uid) {
-                  c.ownerUid = 'u_admin_founder';
-                  c.ownerName = founder.name || 'REMO Founder';
-                }
-              });
-            }
-            if (Array.isArray(dup.cards) && dup.cards.length > 0) {
-              founder.cards = Array.isArray(founder.cards) ? founder.cards : [];
-              dup.cards.forEach((dc) => {
-                if (dc && dc.id && !founder.cards.some((fc) => fc && fc.id === dc.id)) {
-                  founder.cards.push(Object.assign({}, dc, { ownerUid: 'u_admin_founder' }));
-                }
-              });
-            }
-            founder.fbUid = curFb.uid;
-            founder.email = curFbEmail;
-            founder.role = 'admin';
-            founder.emailVerified = true;
-            this._suppressedDuplicateUids = this._suppressedDuplicateUids || new Set();
-            this._suppressedDuplicateUids.add(dup.uid);
-            cloudUsers.splice(dupIdx, 1);
-            cloudUserIds.delete(dup.uid);
-            localStorage.setItem(this.USER_KEY, 'u_admin_founder');
-            this.fbDb.collection('remo_users').doc(dup.uid).delete().catch(() => {});
-            this.syncUserToCloud(founder);
-          }
-        }
-
-        const curU = this.getCurrentUser();
-        const activeUsers = [...cloudUsers];
-        // Preserve on-demand hydrated citizens fetched beyond initial top-200 snapshot
-        if (this._extraFetchedUsersMap && this._extraFetchedUsersMap.size > 0) {
-          this._extraFetchedUsersMap.forEach((eu, euid) => {
-            if (eu && euid && !cloudUserIds.has(euid) && !this.deletedUserIds?.has(euid) && !this.isFakeOrGuestUser(eu)) {
-              activeUsers.push(eu);
-              cloudUserIds.add(euid);
-            }
-          });
-        }
-        if (curU) {
-          if (!cloudUserIds.has(curU.uid) && !this.deletedUserIds?.has(curU.uid)) {
-            if (!this.isFakeOrGuestUser(curU) || (curU.role === 'guest' && String(curU.uid).startsWith('u_guest_'))) {
-              activeUsers.push(curU);
-            }
-          } else {
-            const matchInCloud = activeUsers.find((x) => x && x.uid === curU.uid);
-            if (matchInCloud) {
-              if (!matchInCloud.avatarUrl && curU.avatarUrl) matchInCloud.avatarUrl = curU.avatarUrl;
-              if (curU.email && !matchInCloud.email) matchInCloud.email = curU.email;
-              if (curU.fbUid && !matchInCloud.fbUid) matchInCloud.fbUid = curU.fbUid;
-              if (curU.role && (!matchInCloud.role || matchInCloud.role === 'guest')) matchInCloud.role = curU.role;
-              if (curU.emailVerified) matchInCloud.emailVerified = true;
-              // Sync moderation flags back cleanly (keep USER_KEY strictly as UID string!)
-              if (matchInCloud.banned !== undefined && curU.uid === matchInCloud.uid) {
-                curU.banned = Boolean(matchInCloud.banned);
-              }
-            }
-          }
-        }
-        const visualSig = activeUsers
-          .map((u) => `${u.uid}:${u.name || ''}:${u.avatarUrl || ''}:${u.verified ? 1 : 0}:${u.equippedFrame || ''}:${u.equippedTitleId || ''}:${u.banned ? 1 : 0}`)
-          .sort()
-          .join('|');
-        const visualChanged = this._lastUsersVisualSig !== visualSig;
-        this._lastUsersVisualSig = visualSig;
-
-        this.state.users = activeUsers;
-        try {
-          const pendingRefSnap = localStorage.getItem('remo_pending_ref');
-          const curActiveU = this.getCurrentUser();
-          if (pendingRefSnap && curActiveU && !this.isFakeOrGuestUser(curActiveU) && !curActiveU.referredBy) {
-            const refResSnap = this.redeemReferralCode(curActiveU.uid, pendingRefSnap);
-            if (refResSnap && (refResSnap.ok || refResSnap.reason === 'already_claimed' || refResSnap.reason === 'self')) {
-              localStorage.removeItem('remo_pending_ref');
-            }
-          }
-        } catch (e) {}
-        this.save(false, 'cloud_users_sync');
-        window.dispatchEvent(new CustomEvent('remo:stateupdate', { detail: { reason: visualChanged ? 'cloud_users_visual' : 'cloud_users' } }));
-      };
-
-      this._handleUsersSnap = handleUsersSnap;
+      this._handleUsersSnap = (snap) => this._applyCloudUsersSnap(snap);
       this.refreshCloudUsersDirectory(150, true);
 
       // 1B. Sync & Watch LIVE CITIZEN PRESENCE (Capped at 50, throttled UI render & paused in hidden tabs)
@@ -7033,14 +7091,284 @@ const REMO_STORE = {
     this._lastUsersDirFetchTs = now;
     try {
       const snap = await this.fbDb.collection('remo_users').limit(limitCount).get();
-      if (snap && typeof this._handleUsersSnap === 'function') {
-        this._handleUsersSnap(snap);
+      if (this._adminUsersHydratePromise || this._adminFullUsersHydrated) {
+        return false;
+      }
+      if (snap) {
+        if (typeof this._applyCloudUsersSnap === 'function') {
+          this._applyCloudUsersSnap(snap);
+        } else if (typeof this._handleUsersSnap === 'function') {
+          this._handleUsersSnap(snap);
+        }
+        const realCount = (this.state.users || []).filter((u) => u && u.uid && !this.isFakeOrGuestUser(u)).length;
+        const docsLen = Array.isArray(snap.docs) ? snap.docs.length : Number(snap.size || 0);
+        if (docsLen < limitCount) {
+          this.cloudTotalUsersCount = realCount;
+          this._cloudUsersCountIsLowerBound = false;
+        } else if (this.cloudTotalUsersCount === null || realCount > this.cloudTotalUsersCount) {
+          this.cloudTotalUsersCount = realCount;
+          this._cloudUsersCountIsLowerBound = true;
+        }
         return true;
       }
     } catch (err) {
       console.warn('Firestore remo_users directory fetch notice:', err.message);
     }
     return false;
+  },
+
+  async refreshAllCloudUsersForAdmin(opts = {}) {
+    if (!this.fbDb) return { ok: false, count: 0, hasMore: false };
+    if (this._adminUsersHydratePromise && !opts.force) {
+      return this._adminUsersHydratePromise;
+    }
+    const batchSize = Math.max(50, Math.min(500, Number(opts.batchSize || 250)));
+    const maxUsers = Math.max(batchSize, Number(opts.maxUsers || 5000));
+    const run = (async () => {
+      try {
+        // Hydrate full private emails map first for verified Admin so emails attach to every citizen past 250
+        if (this.isCurrentUserAdmin()) {
+          this._adminPrivateEmailsMap = this._adminPrivateEmailsMap || new Map();
+          let privCursor = null;
+          let privScanned = 0;
+          while (privScanned < maxUsers) {
+            let pq = this.fbDb.collection('remo_users_private');
+            if (privCursor && typeof pq.startAfter === 'function') pq = pq.startAfter(privCursor);
+            const pSnap = await pq.limit(batchSize).get().catch(() => null);
+            if (!pSnap || pSnap.empty || !Array.isArray(pSnap.docs) || pSnap.docs.length === 0) break;
+            pSnap.docs.forEach((doc) => {
+              const pd = doc.data();
+              if (!pd || !pd.email) return;
+              const em = String(pd.email).trim();
+              if (!em) return;
+              this._adminPrivateEmailsMap.set(doc.id, em);
+              if (pd.uid) this._adminPrivateEmailsMap.set(pd.uid, em);
+              if (pd.fbUid) this._adminPrivateEmailsMap.set('u_fb_' + pd.fbUid, em);
+            });
+            privScanned += pSnap.docs.length;
+            privCursor = pSnap.docs[pSnap.docs.length - 1];
+            if (pSnap.docs.length < batchSize) break;
+          }
+        }
+
+        const allDocs = [];
+        let cursor = null;
+        let hasMore = false;
+        while (allDocs.length < maxUsers) {
+          let q = this.fbDb.collection('remo_users');
+          if (cursor && typeof q.startAfter === 'function') q = q.startAfter(cursor);
+          const snap = await q.limit(batchSize).get();
+          if (!snap || snap.empty || !Array.isArray(snap.docs) || snap.docs.length === 0) {
+            hasMore = false;
+            break;
+          }
+          allDocs.push(...snap.docs);
+          cursor = snap.docs[snap.docs.length - 1];
+          if (snap.docs.length < batchSize) {
+            hasMore = false;
+            break;
+          }
+          hasMore = allDocs.length >= maxUsers;
+        }
+
+        const syntheticSnap = {
+          forEach: (fn) => allDocs.forEach(fn),
+          docs: allDocs,
+          size: allDocs.length,
+          empty: allDocs.length === 0
+        };
+        if (typeof this._applyCloudUsersSnap === 'function') {
+          this._applyCloudUsersSnap(syntheticSnap);
+        } else if (typeof this._handleUsersSnap === 'function') {
+          this._handleUsersSnap(syntheticSnap);
+        }
+
+        const realCount = (this.state.users || []).filter((u) => u && u.uid && !this.isFakeOrGuestUser(u)).length;
+        let finalCount = realCount;
+        let isLowerBound = hasMore;
+        if (hasMore) {
+          try {
+            const colRef = this.fbDb.collection('remo_users');
+            if (colRef && typeof colRef.count === 'function') {
+              const agg = await colRef.count().get();
+              const srvCnt = Number(agg && typeof agg.data === 'function' ? agg.data().count : 0);
+              if (srvCnt >= realCount) {
+                finalCount = srvCnt;
+                isLowerBound = false;
+              }
+            }
+          } catch (eCnt) {}
+        }
+
+        this.cloudTotalUsersCount = finalCount;
+        this._cloudUsersCountIsLowerBound = isLowerBound;
+        this._adminFullUsersHydrated = !hasMore;
+        this._lastUsersDirFetchTs = Date.now();
+        window.dispatchEvent(new CustomEvent('remo:stateupdate', { detail: { reason: 'cloud_users' } }));
+        return { ok: true, count: finalCount, loaded: realCount, hasMore };
+      } catch (err) {
+        console.warn('Firestore admin full users sync notice:', err && err.message ? err.message : err);
+        return { ok: false, count: (this.state.users || []).length, hasMore: false, error: err && err.message };
+      } finally {
+        this._adminUsersHydratePromise = null;
+      }
+    })();
+    this._adminUsersHydratePromise = run;
+    return run;
+  },
+
+  async refreshAllCloudPostsForAdmin(opts = {}) {
+    this._ensureCloudPostPaginationState();
+    if (!this.fbDb) return { ok: false, count: 0, hasMore: false };
+    if (this._adminPostsHydratePromise && !opts.force) {
+      return this._adminPostsHydratePromise;
+    }
+    const batchSize = Math.max(20, Math.min(100, Number(opts.batchSize || 60)));
+    const maxPosts = Math.max(batchSize, Number(opts.maxPosts || 600));
+    const run = (async () => {
+      try {
+        const nextTopMap = new Map();
+        const nextOlderMap = new Map();
+        const nextPinnedMap = new Map();
+        const nextBoostedMap = new Map();
+        let cursor = null;
+        let lastDoc = null;
+        let maxTs = Number(this._newestCloudPostTs || 0);
+        let pageIdx = 0;
+        let totalRawDocs = 0;
+        let hasMore = false;
+
+        while (totalRawDocs < maxPosts) {
+          let q = this.fbDb.collection('remo_posts').orderBy('createdAt', 'desc');
+          if (cursor && typeof q.startAfter === 'function') q = q.startAfter(cursor);
+          const snap = await q.limit(batchSize).get();
+          if (!snap || snap.empty || !Array.isArray(snap.docs) || snap.docs.length === 0) {
+            hasMore = false;
+            break;
+          }
+          snap.docs.forEach((doc) => {
+            lastDoc = doc;
+            const cp = doc.data();
+            if (!cp) return;
+            if (!cp.id) cp.id = doc.id;
+            if (this._shouldPurgeCloudPost(cp)) {
+              if (this.isCurrentUserAdmin()) {
+                this.fbDb.collection('remo_posts').doc(cp.id).delete().catch(() => {});
+              }
+              return;
+            }
+            const cTs = Number(cp.createdAt || 0);
+            if (cTs > maxTs) maxTs = cTs;
+            if (pageIdx === 0) {
+              nextTopMap.set(cp.id, cp);
+            } else {
+              nextOlderMap.set(cp.id, cp);
+            }
+            if (cp.pinned) nextPinnedMap.set(cp.id, cp);
+            if (cp.boosted) nextBoostedMap.set(cp.id, cp);
+          });
+          totalRawDocs += snap.docs.length;
+          cursor = snap.docs[snap.docs.length - 1];
+          pageIdx++;
+          if (snap.docs.length < batchSize) {
+            hasMore = false;
+            break;
+          }
+          hasMore = totalRawDocs >= maxPosts;
+        }
+
+        // If capped at maxPosts, still ensure pinned & boosted posts outside the top window are present
+        if (hasMore) {
+          const [pinSnap, boostSnap] = await Promise.all([
+            this.fbDb.collection('remo_posts').where('pinned', '==', true).limit(10).get().catch(() => null),
+            this.fbDb.collection('remo_posts').where('boosted', '==', true).limit(15).get().catch(() => null)
+          ]);
+          if (pinSnap) {
+            pinSnap.forEach((doc) => {
+              const cp = doc.data();
+              if (!cp) return;
+              if (!cp.id) cp.id = doc.id;
+              if (!this._shouldPurgeCloudPost(cp)) nextPinnedMap.set(cp.id, cp);
+            });
+          }
+          if (boostSnap) {
+            boostSnap.forEach((doc) => {
+              const cp = doc.data();
+              if (!cp) return;
+              if (!cp.id) cp.id = doc.id;
+              if (!this._shouldPurgeCloudPost(cp)) nextBoostedMap.set(cp.id, cp);
+            });
+          }
+        }
+
+        // Rescue any legacy Firestore post missing createdAt if server aggregation count reports extra docs
+        let serverTotalCount = null;
+        try {
+          const colRef = this.fbDb.collection('remo_posts');
+          if (colRef && typeof colRef.count === 'function') {
+            const agg = await colRef.count().get();
+            const srvCnt = Number(agg && typeof agg.data === 'function' ? agg.data().count : 0);
+            if (Number.isFinite(srvCnt) && srvCnt > 0) serverTotalCount = srvCnt;
+          }
+        } catch (eCnt) {}
+
+        if (!hasMore && serverTotalCount !== null && serverTotalCount > totalRawDocs) {
+          try {
+            let scanCursor = null;
+            let scanned = 0;
+            while (scanned < maxPosts) {
+              let sq = this.fbDb.collection('remo_posts');
+              if (scanCursor && typeof sq.startAfter === 'function') sq = sq.startAfter(scanCursor);
+              const sSnap = await sq.limit(100).get();
+              if (!sSnap || sSnap.empty || !Array.isArray(sSnap.docs) || sSnap.docs.length === 0) break;
+              sSnap.docs.forEach((doc) => {
+                const cp = doc.data();
+                if (!cp) return;
+                if (!cp.id) cp.id = doc.id;
+                if (this._shouldPurgeCloudPost(cp)) return;
+                if (!nextTopMap.has(cp.id) && !nextOlderMap.has(cp.id) && !nextPinnedMap.has(cp.id) && !nextBoostedMap.has(cp.id)) {
+                  if (!cp.createdAt) cp.createdAt = Number(cp.updatedAt || cp.scheduledAt || 0);
+                  nextOlderMap.set(cp.id, cp);
+                }
+              });
+              scanned += sSnap.docs.length;
+              scanCursor = sSnap.docs[sSnap.docs.length - 1];
+              if (sSnap.docs.length < 100) break;
+            }
+          } catch (eScan) {}
+        }
+
+        this._cloudLiveTopPostsMap = nextTopMap;
+        this._olderCloudPostsMap = nextOlderMap;
+        this._cloudPinnedPostsMap = nextPinnedMap;
+        this._cloudBoostedPostsMap = nextBoostedMap;
+        this._postsLastCursorDoc = lastDoc;
+        this.hasMoreCloudPosts = hasMore;
+        if (maxTs > 0) this._newestCloudPostTs = maxTs;
+
+        this._rebuildStatePostsFromCloudMaps(true);
+
+        const loadedCount = (this.state.posts || []).length;
+        let finalCount = loadedCount;
+        let isLowerBound = hasMore;
+        if (hasMore && serverTotalCount !== null && serverTotalCount >= loadedCount) {
+          finalCount = serverTotalCount;
+          isLowerBound = false;
+        }
+        this.cloudTotalPostsCount = finalCount;
+        this._cloudPostsCountIsLowerBound = isLowerBound;
+        this._adminFullPostsHydrated = !hasMore;
+        window.dispatchEvent(new CustomEvent('remo:stateupdate', { detail: { reason: 'cloud_posts' } }));
+        return { ok: true, count: finalCount, loaded: loadedCount, hasMore };
+      } catch (err) {
+        console.warn('Firestore admin full posts sync notice:', err && err.message ? err.message : err);
+        return { ok: false, count: (this.state.posts || []).length, hasMore: Boolean(this.hasMoreCloudPosts), error: err && err.message };
+      } finally {
+        this._adminPostsHydratePromise = null;
+      }
+    })();
+    this._adminPostsHydratePromise = run;
+    return run;
   },
 
   async refreshCloudStories() {
@@ -7059,7 +7387,7 @@ const REMO_STORE = {
 
   async fetchInitialCloudPostsPage(pageSize = 18) {
     this._ensureCloudPostPaginationState();
-    if (!this.fbDb || this._initialPostsFetchInFlight) return false;
+    if (!this.fbDb || this._initialPostsFetchInFlight || this._adminPostsHydratePromise || this._adminFullPostsHydrated) return false;
     this._initialPostsFetchInFlight = true;
     try {
       const [mainSnap, pinSnap, boostSnap] = await Promise.all([
@@ -7067,6 +7395,7 @@ const REMO_STORE = {
         this.fbDb.collection('remo_posts').where('pinned', '==', true).limit(10).get().catch(() => null),
         this.fbDb.collection('remo_posts').where('boosted', '==', true).limit(15).get().catch(() => null)
       ]);
+      if (this._adminPostsHydratePromise || this._adminFullPostsHydrated) return false;
       let lastDoc = null;
       let maxTs = Number(this._newestCloudPostTs || 0);
       if (mainSnap) {
@@ -7074,7 +7403,8 @@ const REMO_STORE = {
         mainSnap.forEach((doc) => {
           lastDoc = doc;
           const cp = doc.data();
-          if (!cp || !cp.id) return;
+          if (!cp) return;
+          if (!cp.id) cp.id = doc.id;
           if (this._shouldPurgeCloudPost(cp)) {
             this.fbDb.collection('remo_posts').doc(cp.id).delete().catch(() => {});
             return;
@@ -7090,7 +7420,9 @@ const REMO_STORE = {
         this._cloudPinnedPostsMap.clear();
         pinSnap.forEach((doc) => {
           const cp = doc.data();
-          if (cp && cp.id && !this._shouldPurgeCloudPost(cp)) {
+          if (!cp) return;
+          if (!cp.id) cp.id = doc.id;
+          if (!this._shouldPurgeCloudPost(cp)) {
             this._cloudPinnedPostsMap.set(cp.id, cp);
           }
         });
@@ -7099,13 +7431,19 @@ const REMO_STORE = {
         this._cloudBoostedPostsMap.clear();
         boostSnap.forEach((doc) => {
           const cp = doc.data();
-          if (cp && cp.id && !this._shouldPurgeCloudPost(cp)) {
+          if (!cp) return;
+          if (!cp.id) cp.id = doc.id;
+          if (!this._shouldPurgeCloudPost(cp)) {
             this._cloudBoostedPostsMap.set(cp.id, cp);
           }
         });
       }
       if (maxTs > 0) this._newestCloudPostTs = maxTs;
       this._rebuildStatePostsFromCloudMaps(true);
+      if (!this.hasMoreCloudPosts) {
+        this.cloudTotalPostsCount = (this.state.posts || []).length;
+        this._cloudPostsCountIsLowerBound = false;
+      }
       return true;
     } catch (err) {
       console.warn('Firestore initial posts page notice:', err.message);
@@ -7117,6 +7455,8 @@ const REMO_STORE = {
 
   async refreshAllCloudFeed(pageSize = 18) {
     this._ensureCloudPostPaginationState();
+    this._adminFullPostsHydrated = false;
+    this._olderCloudPostsMap.clear();
     this._postsLastCursorDoc = null;
     this.hasMoreCloudPosts = true;
     return this.fetchInitialCloudPostsPage(pageSize);
@@ -7139,14 +7479,20 @@ const REMO_STORE = {
       let maxTs = this._newestCloudPostTs;
       snap.forEach((doc) => {
         const cp = doc.data();
-        if (!cp || !cp.id || this._shouldPurgeCloudPost(cp)) return;
+        if (!cp) return;
+        if (!cp.id) cp.id = doc.id;
+        if (this._shouldPurgeCloudPost(cp)) return;
         const cTs = Number(cp.createdAt || 0);
         if (cTs > maxTs) maxTs = cTs;
-        if (!this._cloudLiveTopPostsMap.has(cp.id)) addedCount++;
+        const alreadyKnown = this._cloudLiveTopPostsMap.has(cp.id) || this._olderCloudPostsMap.has(cp.id) || this._cloudPinnedPostsMap.has(cp.id) || this._cloudBoostedPostsMap.has(cp.id);
+        if (!alreadyKnown) addedCount++;
         this._cloudLiveTopPostsMap.set(cp.id, cp);
       });
       if (maxTs > this._newestCloudPostTs) this._newestCloudPostTs = maxTs;
       if (addedCount > 0) {
+        if (typeof this.cloudTotalPostsCount === 'number') {
+          this.cloudTotalPostsCount += addedCount;
+        }
         this._rebuildStatePostsFromCloudMaps(false);
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('remo:newpostsarrived', { detail: { count: addedCount } }));
@@ -7171,28 +7517,38 @@ const REMO_STORE = {
     this.loadingOlderCloudPosts = true;
     window.dispatchEvent(new CustomEvent('remo:feedpaging', { detail: { loading: true } }));
     try {
-      const snap = await this.fbDb.collection('remo_posts')
-        .orderBy('createdAt', 'desc')
-        .startAfter(this._postsLastCursorDoc)
-        .limit(batchSize)
-        .get();
-      if (!snap || snap.empty) {
-        this.hasMoreCloudPosts = false;
-        return false;
-      }
       let addedCount = 0;
-      let lastDoc = this._postsLastCursorDoc;
-      snap.forEach((doc) => {
-        lastDoc = doc;
-        const cp = doc.data();
-        if (!cp || !cp.id || this._shouldPurgeCloudPost(cp)) return;
-        this._olderCloudPostsMap.set(cp.id, cp);
-        addedCount++;
-      });
-      this._postsLastCursorDoc = lastDoc;
-      this.hasMoreCloudPosts = snap.docs.length >= batchSize;
+      let attempts = 0;
+      while (attempts < 3 && this.hasMoreCloudPosts && this._postsLastCursorDoc && addedCount === 0) {
+        attempts++;
+        const snap = await this.fbDb.collection('remo_posts')
+          .orderBy('createdAt', 'desc')
+          .startAfter(this._postsLastCursorDoc)
+          .limit(batchSize)
+          .get();
+        if (!snap || snap.empty) {
+          this.hasMoreCloudPosts = false;
+          break;
+        }
+        let lastDoc = this._postsLastCursorDoc;
+        snap.forEach((doc) => {
+          lastDoc = doc;
+          const cp = doc.data();
+          if (!cp) return;
+          if (!cp.id) cp.id = doc.id;
+          if (this._shouldPurgeCloudPost(cp)) return;
+          this._olderCloudPostsMap.set(cp.id, cp);
+          addedCount++;
+        });
+        this._postsLastCursorDoc = lastDoc;
+        this.hasMoreCloudPosts = snap.docs.length >= batchSize;
+      }
       if (addedCount > 0) {
         this._rebuildStatePostsFromCloudMaps(true);
+      }
+      if (!this.hasMoreCloudPosts) {
+        this.cloudTotalPostsCount = (this.state.posts || []).length;
+        this._cloudPostsCountIsLowerBound = false;
       }
       return addedCount > 0;
     } catch (err) {
@@ -7286,7 +7642,9 @@ const REMO_STORE = {
       snap.forEach((doc) => {
         lastDoc = doc;
         const cp = doc.data();
-        if (!cp || !cp.id || this._shouldPurgeCloudPost(cp)) return;
+        if (!cp) return;
+        if (!cp.id) cp.id = doc.id;
+        if (this._shouldPurgeCloudPost(cp)) return;
         this._olderCloudPostsMap.set(cp.id, cp);
         added++;
       });
@@ -7449,8 +7807,17 @@ const REMO_STORE = {
         }
       } catch (eU) {}
       this._flushLocalSave();
+      const wasKnownCloudPost = Boolean(
+        (this._cloudLiveTopPostsMap && this._cloudLiveTopPostsMap.has(post.id)) ||
+        (this._olderCloudPostsMap && this._olderCloudPostsMap.has(post.id)) ||
+        (this._cloudPinnedPostsMap && this._cloudPinnedPostsMap.has(post.id)) ||
+        (this._cloudBoostedPostsMap && this._cloudBoostedPostsMap.has(post.id))
+      );
       if (this._cloudLiveTopPostsMap) {
         this._cloudLiveTopPostsMap.set(post.id, cleanPost);
+      }
+      if (!wasKnownCloudPost && typeof this.cloudTotalPostsCount === 'number') {
+        this.cloudTotalPostsCount = Math.max((this.state.posts || []).length, this.cloudTotalPostsCount + 1);
       }
       const pTs = Number(cleanPost.createdAt || 0);
       if (pTs > Number(this._newestCloudPostTs || 0)) {
@@ -7806,6 +8173,11 @@ const REMO_STORE = {
     if (this._cloudPinnedPostsMap) this._cloudPinnedPostsMap.delete(postId);
     if (this._cloudBoostedPostsMap) this._cloudBoostedPostsMap.delete(postId);
     if (this._olderCloudPostsMap) this._olderCloudPostsMap.delete(postId);
+    if (typeof this.cloudTotalPostsCount === 'number') {
+      this.cloudTotalPostsCount = !this.hasMoreCloudPosts
+        ? (this.state.posts || []).length
+        : Math.max((this.state.posts || []).length, this.cloudTotalPostsCount - 1);
+    }
     if (!this.fbDb) return;
     try {
       this.fbDb.collection('remo_posts').doc(postId).delete()
@@ -7822,6 +8194,9 @@ const REMO_STORE = {
     if (this._olderCloudPostsMap) this._olderCloudPostsMap.clear();
     this.hasMoreCloudPosts = false;
     this._postsLastCursorDoc = null;
+    this.cloudTotalPostsCount = 0;
+    this._cloudPostsCountIsLowerBound = false;
+    this._adminFullPostsHydrated = true;
     if (!this.deletedPostIds) this.deletedPostIds = new Set();
     localStorage.removeItem('remo_deleted_posts');
     this.deletedPostIds.clear();

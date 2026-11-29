@@ -464,6 +464,99 @@ async function runStoreSimulations() {
   assert.strictEqual(atomicUpdates[2].patch.tipsTotal.n, 50);
   sb.firebase = origFb;
 
+  // 6F. Verify v174 Admin full paginated hydration (no 18/19 post cap or 150-user cap), race guard & cross-tab preservation
+  assert.ok(typeof STORE.refreshAllCloudPostsForAdmin === 'function' && typeof STORE.refreshAllCloudUsersForAdmin === 'function', 'Admin full paginated cloud loaders must exist');
+  assert.ok(admJs.includes('adminHydrateFullCloudData(') && admJs.includes('refreshAllCloudPostsForAdmin') && admJs.includes('refreshAllCloudUsersForAdmin'), 'js/remo-admin.js must hydrate full cloud posts & citizens on Admin unlock');
+
+  // Simulate 95 cloud posts (including 1 legacy doc lacking embedded .id) & 310 user docs (300 real + 10 guests)
+  const adminPostsDocs = [];
+  for (let i = 0; i < 95; i++) {
+    const docId = 'adm_post_' + String(1000 - i);
+    const dataObj = { uid: 'u_fb_1', createdAt: now - i * 10000, pinned: i === 92 };
+    if (i !== 50) dataObj.id = docId; // verify fallback cp.id = doc.id
+    adminPostsDocs.push({ id: docId, data: () => Object.assign({}, dataObj) });
+  }
+  const adminUsersDocs = [];
+  for (let i = 0; i < 310; i++) {
+    const isGuest = i >= 300;
+    const uid = isGuest ? ('u_guest_' + i) : ('u_fb_real_' + String(i).padStart(4, '0'));
+    adminUsersDocs.push({
+      id: uid,
+      data: () => ({
+        uid,
+        fbUid: isGuest ? '' : ('fb_' + i),
+        name: isGuest ? ('Guest ' + i) : ('Citizen_' + i),
+        role: isGuest ? 'guest' : 'citizen',
+        passportNum: isGuest ? '0000' : String(i + 1).padStart(4, '0'),
+        coins: 150
+      })
+    });
+  }
+  const makePagedQuery = (docsArr) => {
+    const build = (startIdx) => ({
+      doc: () => ({ set: async () => {}, update: async () => {}, delete: async () => {} }),
+      orderBy: () => build(startIdx),
+      where: () => ({ limit: () => ({ get: async () => ({ empty: true, docs: [], forEach: () => {} }) }) }),
+      startAfter: (cursorDoc) => {
+        const idx = docsArr.findIndex((d) => d.id === cursorDoc.id);
+        return build(idx >= 0 ? idx + 1 : docsArr.length);
+      },
+      limit: (lim) => ({
+        get: async () => {
+          const slice = docsArr.slice(startIdx, startIdx + lim);
+          return { empty: slice.length === 0, size: slice.length, docs: slice, forEach: (fn) => slice.forEach(fn) };
+        }
+      }),
+      get: async () => ({ empty: docsArr.length === 0, size: docsArr.length, docs: docsArr, forEach: (fn) => docsArr.forEach(fn) })
+    });
+    return build(0);
+  };
+  STORE.fbAuth = { currentUser: { uid: 'adm123', email: 'andart1174@gmail.com', emailVerified: true } };
+  STORE.deletedPostIds = new Set();
+  STORE.deletedUserIds = new Set();
+  STORE._adminFullPostsHydrated = false;
+  STORE._adminFullUsersHydrated = false;
+  STORE.state.posts = [];
+  STORE.state.users = [];
+  STORE.fbDb = {
+    collection: (col) => {
+      if (col === 'remo_posts') return makePagedQuery(adminPostsDocs);
+      if (col === 'remo_users') return makePagedQuery(adminUsersDocs);
+      return {
+        doc: () => ({ set: async () => {}, update: async () => {}, delete: async () => {} }),
+        limit: () => ({ get: async () => ({ empty: true, docs: [], forEach: () => {} }) })
+      };
+    }
+  };
+  const postsAdmRes = await STORE.refreshAllCloudPostsForAdmin({ force: true, batchSize: 30 });
+  assert.strictEqual(postsAdmRes.ok, true);
+  assert.strictEqual(postsAdmRes.count, 95, 'refreshAllCloudPostsForAdmin must hydrate all 95 posts (not cap at 18/19)');
+  assert.strictEqual(STORE.state.posts.length, 95);
+  assert.strictEqual(STORE.cloudTotalPostsCount, 95);
+  assert.strictEqual(STORE._adminFullPostsHydrated, true);
+  // Stale initial 18-post page fetch must NOT overwrite already-hydrated Admin posts
+  const raceIgnored = await STORE.fetchInitialCloudPostsPage(18);
+  assert.strictEqual(raceIgnored, false);
+  assert.strictEqual(STORE.state.posts.length, 95);
+
+  const usersAdmRes = await STORE.refreshAllCloudUsersForAdmin({ force: true, batchSize: 120 });
+  assert.strictEqual(usersAdmRes.ok, true);
+  assert.strictEqual(usersAdmRes.count, 300, 'refreshAllCloudUsersForAdmin must paginate past 150 and filter out guest accounts');
+  assert.strictEqual(STORE.cloudTotalUsersCount, 300);
+  assert.strictEqual(STORE._adminFullUsersHydrated, true);
+
+  // Cross-tab reloadFromDisk must preserve all 95 in-memory posts (sorted) and 300 users even if another tab wrote only 18/150
+  ls[STORE.KEY] = JSON.stringify({
+    posts: STORE.state.posts.slice(0, 18),
+    users: STORE.state.users.slice(0, 150),
+    auctions: [],
+    duels: []
+  });
+  STORE.reloadFromDisk();
+  assert.strictEqual(STORE.state.posts.length, 95, 'reloadFromDisk must retain full in-memory posts across tabs');
+  assert.strictEqual(STORE.state.posts[0].id, adminPostsDocs[92].id, 'reloadFromDisk must keep pinned/newest sort order');
+  assert.strictEqual(STORE.state.users.length, 300, 'reloadFromDisk must retain full in-memory users across tabs');
+
   // 6. Verify startFirestoreSync queries remo_users WITHOUT orderBy('lastSeenAt') that excludes legacy docs
   const usersQueryMatch = storeSrc.match(/this\.fbDb\.collection\('remo_users'\)([^\n;]+)/);
   assert.ok(usersQueryMatch, 'Must find remo_users query in js/remo-store.js');

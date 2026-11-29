@@ -269,11 +269,17 @@
     if (isAdm) {
       const lang = REMO_I18N.getLang();
       const uSel = document.getElementById('admTransferUserSel');
-      if (uSel) {
-        uSel.innerHTML = (REMO_STORE.state.users || []).map((u) => {
+      const renderTransferUserOpts = () => {
+        if (!uSel) return;
+        const curSelVal = uSel.value || preselectUid;
+        uSel.innerHTML = (REMO_STORE.state.users || []).filter((u) => u && u.uid && !(typeof REMO_STORE.isFakeOrGuestUser === 'function' && REMO_STORE.isFakeOrGuestUser(u))).map((u) => {
           const c = getCityById(u.homeCity);
-          return `<option value="${escapeHtmlStr(u.uid)}" ${u.uid === preselectUid ? 'selected' : ''}>${c.flag} @${escapeHtmlStr(u.name)} (#${escapeHtmlStr(u.passportNum)}) — 🪙 ${Number(u.coins || 0).toLocaleString()}</option>`;
+          return `<option value="${escapeHtmlStr(u.uid)}" ${u.uid === curSelVal ? 'selected' : ''}>${c.flag} @${escapeHtmlStr(u.name)} (#${escapeHtmlStr(u.passportNum)}) — 🪙 ${Number(u.coins || 0).toLocaleString()}</option>`;
         }).join('');
+      };
+      renderTransferUserOpts();
+      if (!REMO_STORE._adminFullUsersHydrated && typeof REMO_STORE.refreshAllCloudUsersForAdmin === 'function') {
+        REMO_STORE.refreshAllCloudUsersForAdmin({ force: false }).then(() => renderTransferUserOpts()).catch(() => {});
       }
       const cSel = document.getElementById('admNewPromoCityCard');
       if (cSel) {
