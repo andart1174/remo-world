@@ -3502,6 +3502,261 @@ select.remo-input option {
 }
 
 /* ══════════════════════════════════════════════════════════════════════
+   🌐 HOLOGRAPHIC ONBOARDING WELCOME SPLASH SCREEN (3-SECOND VIRAL POP)
+   ══════════════════════════════════════════════════════════════════════ */
+.welcome-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, rgba(14, 165, 233, 0.22), rgba(10, 14, 35, 0.96) 65%, #030712 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 18px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+}
+
+.welcome-splash-overlay.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.welcome-splash-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(10, 14, 35, 0.98));
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  border-radius: 24px;
+  padding: 26px 22px 20px 22px;
+  text-align: center;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 45px rgba(56, 189, 248, 0.25), inset 0 0 25px rgba(56, 189, 248, 0.08);
+  transform: scale(0.92) translateY(12px);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.welcome-splash-overlay.show .welcome-splash-card {
+  transform: scale(1) translateY(0);
+}
+
+.welcome-splash-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.12) 0%, transparent 60%);
+  pointer-events: none;
+  animation: splashHaloSpin 12s linear infinite;
+}
+
+@keyframes splashHaloSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.welcome-splash-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #94a3b8;
+  font-size: 1rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.welcome-splash-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.welcome-splash-coin-badge {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 14px auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f59e0b, #b45309);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.3rem;
+  box-shadow: 0 0 30px rgba(251, 191, 36, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+  animation: splashCoinPulse 2.4s ease-in-out infinite;
+  z-index: 1;
+}
+
+.welcome-splash-coin-badge::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed rgba(251, 191, 36, 0.6);
+  animation: splashRingRotate 8s linear infinite;
+}
+
+@keyframes splashCoinPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.6)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.9)); }
+}
+
+@keyframes splashRingRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.welcome-splash-title {
+  font-family: 'Orbitron', -apple-system, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: 0.5px;
+  margin: 0 0 4px 0;
+  text-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-splash-sub {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin: 0 0 16px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-splash-passport-box {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.85));
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.welcome-splash-passport-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+
+.welcome-splash-passport-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #fde047;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(253, 224, 71, 0.6);
+}
+
+.welcome-splash-gift-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.15));
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.25);
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-splash-desc {
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-splash-enter-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0284c7, #06b6d4 50%, #10b981 100%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45);
+  transition: all 0.2s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-splash-enter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(6, 182, 212, 0.6);
+  filter: brightness(1.1);
+}
+
+.welcome-splash-timer-box {
+  margin-top: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-splash-timer-text {
+  font-size: 0.7rem;
+  color: #64748b;
+  margin-bottom: 5px;
+}
+
+.welcome-splash-timer-bar {
+  height: 4px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.welcome-splash-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  transform-origin: left center;
+  transition: transform 3.2s linear;
+}
+
+.welcome-splash-overlay.show .welcome-splash-timer-fill {
+  transform: scaleX(0);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
    🌟 IDEA 1: GENESIS PASSPORT FOMO TICKER & TIER SYSTEM
    ══════════════════════════════════════════════════════════════════════ */
 .genesis-fomo-bar {
@@ -6816,12 +7071,6 @@ select.remo-input option {
     padding: 14px 12px 18px !important;
     border-radius: 18px !important;
   }
-  .apps-launcher-modal > .modal-hdr {
-    margin: -14px -12px 10px;
-    padding: 14px 12px 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: #0d1428;
-  }
   .apps-sec-label {
     font-size: 0.64rem;
     margin: 10px 0 6px;
@@ -7461,6 +7710,9 @@ select.remo-input option {
 }
 
 @media (max-width: 860px) {
+  #view-feed.active #remoWelcomeHeroStrip {
+    display: none !important;
+  }
   .ftv-hud {
     padding: 10px 12px;
   }
@@ -11153,12 +11405,11 @@ select.remo-input option {
   }
   @media (max-width: 540px) {
     .remo-header .brand-name {
-      display: block !important;
-      font-size: 0.88rem !important;
+      display: none !important;
     }
     .remo-header .header-right {
-      justify-content: flex-end !important;
-      gap: 6px !important;
+      justify-content: space-between !important;
+      gap: 2px !important;
       padding: 2px !important;
     }
     .remo-header .header-right > :first-child {
@@ -11199,42 +11450,13 @@ select.remo-input option {
   }
 
   #view-feed.active #remoWelcomeHeroStrip {
-    pointer-events: auto;
-    padding: 6px 28px 6px 10px !important;
-    margin: 2px 2px 4px !important;
-    gap: 5px !important;
-    border-radius: 12px;
-    background: rgba(7, 12, 28, 0.94);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
-  }
-  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-kicker {
-    display: none;
-  }
-  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-copy {
-    min-width: 0;
-    flex-basis: 100%;
-  }
-  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-title {
-    font-size: 0.74rem;
-    line-height: 1.24;
-  }
-  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-actions {
-    width: 100%;
-    gap: 5px;
-  }
-  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-actions button {
-    padding: 4px 7px;
-    font-size: 0.67rem;
-    flex: 1 1 auto;
-    justify-content: center;
-    white-space: nowrap;
+    display: none !important;
   }
 
   /* Top Filter Overlay Floats Directly Over Media Without Nested GPU Blur Blackout */
   #view-feed.active .feed-top-widgets {
     position: fixed !important;
-    top: 46px;
+    top: 44px;
     left: 0;
     right: 0;
     z-index: 112;
@@ -11242,39 +11464,13 @@ select.remo-input option {
     padding: 3px 6px 6px !important;
     pointer-events: none;
   }
-  #view-feed.active .feed-top-widgets #remoWelcomeHeroStrip,
   #view-feed.active .feed-top-widgets .clean-feed-toolbar,
   #view-feed.active .feed-top-widgets .clean-feed-online-drawer,
   #view-feed.active .feed-top-widgets .clean-feed-pulse-drawer,
   #view-feed.active .feed-top-widgets .more-feed-filters-wrap,
-  #view-feed.active .feed-top-widgets .live-apps-subbar,
   #view-feed.active .feed-top-widgets .world-spotlight-bar,
   #view-feed.active .feed-top-widgets .flash-banner {
     pointer-events: auto;
-  }
-  #view-feed.active .live-apps-subbar {
-    margin-top: 4px;
-    gap: 4px;
-  }
-  #view-feed.active .live-apps-cat-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    touch-action: pan-x;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-  #view-feed.active .live-apps-cat-row::-webkit-scrollbar {
-    display: none;
-  }
-  #view-feed.active .live-apps-cat-row .fchip {
-    flex-shrink: 0;
-    touch-action: pan-x;
-  }
-  #view-feed.active .live-apps-drop-banner {
-    padding: 6px 9px;
-    font-size: 0.7rem;
   }
   #view-feed.active .clean-feed-toolbar {
     display: flex !important;
@@ -11554,17 +11750,8 @@ select.remo-input option {
     right: 58px !important;
   }
   #view-feed.active .post-card.is-html-app .post-media-wrap {
-    padding: 90px 52px 134px 6px !important;
+    padding: 86px 0 74px !important;
     background: #040714 !important;
-    box-sizing: border-box !important;
-  }
-  body.feed-mode-html #view-feed.active .post-card.is-html-app .post-media-wrap {
-    padding-top: 130px !important;
-  }
-  #view-feed.active .post-card.is-html-app .html-post-frame {
-    border-radius: 14px !important;
-    border: 1px solid rgba(56, 189, 248, 0.25) !important;
-    background: #060919;
   }
   .feed-back-to-top-pill {
     top: 88px;
@@ -11864,29 +12051,29 @@ select.remo-input option {
     font-size: 0.78rem;
   }
   #remoWelcomeHeroStrip.welcome-hero-strip {
-    padding: 8px 34px 8px 14px !important;
-    margin-bottom: 6px !important;
-    gap: 10px;
+    padding: 7px 32px 7px 12px;
+    margin-bottom: 6px;
+    gap: 8px;
     flex-wrap: nowrap;
-    border-radius: 14px;
+    border-radius: 12px;
   }
   #remoWelcomeHeroStrip .welcome-hero-kicker {
-    display: block;
-    font-size: 0.58rem;
-    margin-bottom: 2px;
+    display: none;
   }
   #remoWelcomeHeroStrip .welcome-hero-title {
-    font-size: 0.84rem;
-    line-height: 1.25;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   #remoWelcomeHeroStrip .welcome-hero-actions {
     flex-wrap: nowrap;
     flex-shrink: 0;
-    gap: 6px;
+    gap: 5px;
   }
   #remoWelcomeHeroStrip .welcome-hero-actions button {
-    padding: 6px 11px;
-    font-size: 0.75rem;
+    padding: 5px 9px;
+    font-size: 0.72rem;
     white-space: nowrap;
   }
   .clean-feed-toolbar {
@@ -12053,84 +12240,6 @@ select.remo-input option {
     max-height: 280px !important;
   }
 }
-
-/* ── Focus-First Header & Collapsible "More" Sidebar Styling ── */
-.btn-focus-hdr {
-  background: linear-gradient(135deg, #0284c7, #6366f1);
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  color: #fff;
-}
-.nav-btn-featured {
-  border-color: rgba(56, 189, 248, 0.36);
-  background: rgba(56, 189, 248, 0.1);
-  color: #e0f2fe;
-}
-.nav-btn-radio {
-  border-color: rgba(16, 185, 129, 0.32);
-  background: rgba(16, 185, 129, 0.08);
-  color: #d1fae5;
-}
-.sidebar-more-group {
-  margin-top: 4px;
-}
-.sidebar-more-summary {
-  list-style: none;
-}
-.sidebar-more-summary::-webkit-details-marker {
-  display: none;
-}
-.sidebar-more-caret {
-  margin-left: auto;
-  font-size: 0.74rem;
-  color: var(--muted);
-  transition: transform 0.18s ease;
-}
-.sidebar-more-group[open] .sidebar-more-caret {
-  transform: rotate(180deg);
-}
-.sidebar-more-body {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-top: 4px;
-  padding-left: 8px;
-  border-left: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-/* Mobile Radar Map & Non-Feed Header Polish */
-@media (max-width: 860px) {
-  body:not(:has(#view-feed.active)) #btnMobileSearchToggle {
-    display: none !important;
-  }
-  #view-radar .glass-box {
-    padding: 12px !important;
-  }
-  #radarActionButtonsWrap {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px !important;
-    width: 100%;
-  }
-  #radarActionButtonsWrap button {
-    padding: 7px 8px !important;
-    font-size: 0.72rem !important;
-    justify-content: center;
-    text-align: center;
-  }
-  #radarLayerChips {
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: 6px !important;
-  }
-  #radarLayerChips::-webkit-scrollbar {
-    display: none;
-  }
-  #radarLayerChips .fchip {
-    flex-shrink: 0;
-  }
-}
-
 
 
 

@@ -1580,7 +1580,7 @@
       if (mbTxt) {
         mbTxt.innerHTML = this.isPlaying
           ? `🟢 ${_radioFlagHtml(st, '📻', 16, 11)} ${escHtml(st.name)}`
-          : (lang === 'fr' ? `Radio Monde (56)` : `World Radio (56)`);
+          : (lang === 'fr' ? `📻 Radio & Jukebox` : `📻 Radio & Jukebox`);
       }
 
       // 3. Modal Now-Playing Card

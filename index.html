@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>REMO World 🌐 Live City Windows (Focus TV), 56 World Radios &amp; Trivia</title>
-  <meta name="description" content="Open a live city window with ambient rain/snow and weather across 24 world cities, stream 56 ad-free world radios, host Pomodoro Study Rooms, and play Daily World Blitz.">
-  <meta name="keywords" content="REMO World, focus tv, ambient city window, study room, pomodoro lofi, world city radio, daily world blitz, Montreal, Paris, Tokyo, Chisinau">
+  <title>REMO World 🌐 4D World Cities, 56 Live Radios, Focus TV &amp; Trivia</title>
+  <meta name="description" content="Explore 24 world cities in 4D on REMO World! Watch 4D Focus TV, host synced Study Rooms, stream 56 free live city radios, and play Daily World Blitz 60s trivia.">
+  <meta name="keywords" content="REMO World, 4D focus tv, synced study room, world city radio, daily world blitz, 4d city social network, citizen passport, Montreal, Paris, Tokyo, Chisinau">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://remoworld.com/">
   <link rel="alternate" hreflang="en" href="https://remoworld.com/">
@@ -20,17 +20,17 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="REMO World">
   <meta property="og:url" content="https://remoworld.com/">
-  <meta property="og:title" content="REMO World 🌐 Focus TV Live City Windows &amp; 56 Ad-Free World Radios">
-  <meta property="og:description" content="Open a live window across 24 world cities, stream 56 ad-free radios, join synced Study Rooms, and play Daily World Blitz 60s trivia — free, zero sign-up.">
+  <meta property="og:title" content="REMO World 🌐 4D Focus TV, Study Rooms &amp; 56 Live World Radios">
+  <meta property="og:description" content="Open a live 4D window across 24 world cities, stream 56 ad-free radios, join synced Focus Study Rooms, and challenge friends in Daily World Blitz 1v1 duels.">
   <meta property="og:image" content="https://remoworld.com/img/remo_og_cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="REMO World — Focus TV Live City Windows, 56 World Radios and Daily World Blitz">
+  <meta property="og:image:alt" content="REMO World — 4D World Cities, 56 Live Radios, Focus TV and Daily World Blitz">
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="REMO World 🌐 Focus TV Live City Windows &amp; 56 Ad-Free World Radios">
-  <meta name="twitter:description" content="Open a live window across 24 world cities, stream 56 ad-free radios, join synced Study Rooms, and play Daily World Blitz 60s trivia — free, zero sign-up.">
+  <meta name="twitter:title" content="REMO World 🌐 4D Focus TV, Study Rooms &amp; 56 Live World Radios">
+  <meta name="twitter:description" content="Open a live 4D window across 24 world cities, stream 56 ad-free radios, join synced Focus Study Rooms, and challenge friends in Daily World Blitz 1v1 duels.">
   <meta name="twitter:image" content="https://remoworld.com/img/remo_og_cover.jpg">
 
   <!-- JSON-LD Google Rich Snippets & Search Graph -->
@@ -141,15 +141,14 @@
   <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="css/remo-core.css?v=177">
+  <link rel="preload" as="style" href="css/remo-core.css?v=174">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Orbitron:wght@700;900&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800;900&family=Orbitron:wght@700;900&display=swap"></noscript>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"></noscript>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" defer></script>
 
-  <link rel="stylesheet" href="css/remo-core.css?v=177">
-  <script defer src="/js/remo-analytics.js?v=1"></script>
+  <link rel="stylesheet" href="css/remo-core.css?v=174">
 </head>
 <body>
 
@@ -184,8 +183,7 @@
 
       <span class="happy-hour-pill" id="hdrHappyHourBadge" style="display:none;" data-i18n="happy_hour_badge">⚡ 2X REWARDS HAPPY HOUR</span>
 
-      <button class="btn-cyber btn-focus-hdr" id="btnRadioToggle" onclick="toggleHeaderRadio()">📺 Focus TV</button>
-      <button type="button" class="btn-ghost hide-mobile" id="btnHeaderRadioModal" onclick="openRemoRadioModal()" data-i18n="hdr_radio_btn">📻 Radio</button>
+      <button class="btn-ghost" id="btnRadioToggle" onclick="toggleHeaderRadio()">📺 Focus TV</button>
       <button type="button" class="btn-ghost mobile-search-trigger" id="btnMobileSearchToggle" onclick="toggleMobileFeedSearchBar()" title="Search" aria-label="Search">🔍</button>
       <button class="btn-ghost hdr-apps-btn hide-mobile" id="btnHeaderAppsLauncher" onclick="openAppLauncherModal()" title="All REMO Apps">
         <span class="hdr-apps-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -193,17 +191,17 @@
       </button>
 
       <!-- 🔔 Notifications Bell Hub -->
-      <button class="btn-ghost notif-bell-btn" id="btnHeaderNotif" onclick="toggleNotificationsModal()" title="Notifications" style="position:relative;padding:7px 11px;display:none;">
+      <button class="btn-ghost notif-bell-btn" id="btnHeaderNotif" onclick="toggleNotificationsModal()" title="Notifications" style="position:relative;padding:7px 11px;">
         <span style="font-size:1.05rem;">🔔</span>
         <span class="notif-badge-pill" id="hdrNotifBadge" style="display:none;">0</span>
       </button>
 
-      <div class="coin-pill" id="hdrCoinPill" onclick="openRemoCoin3DModal()" title="REMO Coins" style="display:none;">
+      <div class="coin-pill" onclick="openRemoCoin3DModal()" title="REMO Sovereign 3D Coin">
         <span>🪙</span>
         <span id="hdrCoinsVal">0</span>
       </div>
 
-      <button class="btn-ghost hide-mobile" id="hdrCreatePostBtn" onclick="openCreatePostModal()" data-i18n="btn_create_post">+ Post Moment</button>
+      <button class="btn-cyber hide-mobile" onclick="openCreatePostModal()" data-i18n="btn_create_post">+ Post Moment</button>
       <button class="btn-ghost" id="hdrAuthBtn" onclick="openAuthModal()" data-i18n="btn_sign_in">Sign In</button>
     </div>
   </header>
@@ -263,52 +261,34 @@
 
       <div class="glass-box">
         <nav class="nav-list">
-          <!-- Primary Focus & Exploration -->
-          <div class="nav-section-title" data-i18n="nav_sec_focus">📺 Focus &amp; Explore</div>
-          <button class="nav-btn nav-btn-featured" onclick="openFocusTvModal()">
-            <span class="nav-ic">📺</span> <span data-i18n="app_tile_focus_tv">Focus TV</span>
-          </button>
-          <button class="nav-btn nav-btn-radio" onclick="openRemoRadioModal()">
-            <span class="nav-ic">📻</span> <span data-i18n="nav_world_radio">World Radio (56)</span>
-          </button>
-          <button class="nav-btn" onclick="openWorldBlitzModal()">
-            <span class="nav-ic">⚡</span> <span data-i18n="nav_world_blitz">World Blitz 60s</span>
-          </button>
+          <!-- Core 6 Navigation -->
+          <div class="nav-section-title" data-i18n="nav_sec_social">🌍 Social World</div>
           <button class="nav-btn active" data-nav-view="feed" onclick="switchRemoView('feed')">
             <span class="nav-ic">🏠</span> <span data-i18n="nav_feed">World Feed</span>
           </button>
+          <button class="nav-btn" onclick="openFocusTvModal()" style="border-color:rgba(56,189,248,0.34);background:rgba(56,189,248,0.08);">
+            <span class="nav-ic">📺</span> <span data-i18n="nav_focus_tv_radio">4D Focus TV &amp; Radio</span>
+          </button>
+          <button class="nav-btn" data-nav-view="cards" onclick="switchRemoView('cards')">
+            <span class="nav-ic">🎴</span> <span data-i18n="nav_cards">My City Cards</span>
+          </button>
           <button class="nav-btn" data-nav-view="radar" onclick="switchRemoView('radar')">
-            <span class="nav-ic">🗺️</span> <span data-i18n="nav_radar">Live City Map</span>
+            <span class="nav-ic">🗺️</span> <span data-i18n="nav_radar">REMO Radar™ Map</span>
           </button>
-          <button class="nav-btn" onclick="openBoardingPassModal()">
-            <span class="nav-ic">🎫</span> <span data-i18n="nav_boarding_pass">Boarding Pass</span>
+          <button class="nav-btn" data-nav-view="chat" onclick="switchRemoView('chat')">
+            <span class="nav-ic">💬</span> <span data-i18n="nav_chat">City Live Chat</span>
           </button>
-
-          <!-- Collapsible Social, Cards & Account -->
-          <details class="sidebar-more-group" id="sidebarMoreNav">
-            <summary class="nav-btn sidebar-more-summary">
-              <span class="nav-ic">⋯</span>
-              <span data-i18n="nav_more_social">More · Social &amp; Profile</span>
-              <span class="menu-unread-badge" id="sidebarMoreUnreadBadge" style="display:none;margin-left:auto;background:#ef4444;color:#fff;border-radius:10px;padding:1px 6px;font-size:0.7rem;font-weight:900;">0</span>
-              <span class="sidebar-more-caret" aria-hidden="true">▾</span>
-            </summary>
-            <div class="sidebar-more-body">
-              <button class="nav-btn" data-nav-view="cards" onclick="switchRemoView('cards')">
-                <span class="nav-ic">🎴</span> <span data-i18n="nav_cards">City Cards</span>
-              </button>
-              <button class="nav-btn" data-nav-view="chat" onclick="switchRemoView('chat')">
-                <span class="nav-ic">💬</span> <span data-i18n="nav_chat">City Live Chat</span>
-              </button>
-              <button class="nav-btn" data-nav-view="messages" onclick="switchRemoView('messages')">
-                <span class="nav-ic">💌</span> <span data-i18n="nav_messages">Messages</span>
-                <span class="menu-unread-badge" id="sidebarMsgUnreadBadge" style="display:none;margin-left:auto;background:#ef4444;color:#fff;border-radius:10px;padding:1px 6px;font-size:0.7rem;font-weight:900;">0</span>
-              </button>
-              <div id="sidebarUnreadSenderPills" class="sidebar-sender-pills" style="display:none;"></div>
-              <button class="nav-btn" data-nav-view="passport" onclick="switchRemoView('passport')">
-                <span class="nav-ic">👤</span> <span data-i18n="nav_passport">Profile &amp; Passport</span>
-              </button>
-            </div>
-          </details>
+          <button class="nav-btn" data-nav-view="messages" onclick="switchRemoView('messages')">
+            <span class="nav-ic">💌</span> <span data-i18n="nav_messages">Messages</span>
+            <span class="menu-unread-badge" id="sidebarMsgUnreadBadge" style="display:none;margin-left:auto;background:#ef4444;color:#fff;border-radius:10px;padding:1px 6px;font-size:0.7rem;font-weight:900;">0</span>
+          </button>
+          <div id="sidebarUnreadSenderPills" class="sidebar-sender-pills" style="display:none;"></div>
+          <button class="nav-btn" data-nav-view="passport" onclick="switchRemoView('passport')">
+            <span class="nav-ic">👤</span> <span data-i18n="nav_passport">Citizen Profile &amp; ID</span>
+          </button>
+          <button class="nav-btn" onclick="openBoardingPassModal()" style="border-color:rgba(250,204,21,0.34);background:rgba(250,204,21,0.08);">
+            <span class="nav-ic">🎫</span> <span data-i18n="nav_boarding_pass">4D Boarding Pass</span>
+          </button>
 
           <!-- Modern App Launcher Grid Trigger -->
           <button class="nav-btn left-explore-apps-btn" onclick="openAppLauncherModal()">
@@ -366,16 +346,16 @@
       <!-- 1. WORLD SOCIAL FEED (TikTok Stage View on PC & Mobile + Optional 2-Col Grid on PC) -->
       <div class="remo-view active" id="view-feed">
         <div class="feed-top-widgets">
-          <!-- Crisp 5-Second Welcome Hero Strip (Focus TV + Radio Entry, Dismissible) -->
+          <!-- Crisp 3-Second Welcome Hero Strip (Compact & Dismissible) -->
           <div id="remoWelcomeHeroStrip" class="welcome-hero-strip">
             <div class="welcome-hero-copy">
-              <div class="welcome-hero-kicker" data-i18n="hero_welcome_kicker">24 WORLD CITIES · 56 AD-FREE RADIOS · ZERO SIGN-UP</div>
-              <h1 class="welcome-hero-title" style="margin:0;" data-i18n="hero_welcome_title">Live city windows &amp; 56 free radios for focus and travel.</h1>
+              <div class="welcome-hero-kicker" data-i18n="hero_welcome_kicker">LIVE GLOBAL CITY NETWORK · MONTRÉAL · PARIS · NEW YORK · TOKYO</div>
+              <h1 class="welcome-hero-title" style="margin:0;" data-i18n="hero_welcome_title">Open a live 4D city window with Cyber-LoFi radio, play free daily 4D cards &amp; vote in City Duels.</h1>
             </div>
             <div class="welcome-hero-actions">
-              <button type="button" class="btn-cyber" style="background:linear-gradient(135deg,#0284c7,#6366f1);" onclick="openFocusTvModal()" data-i18n="hero_cta_tv">📺 Focus TV</button>
-              <button type="button" class="btn-ghost" style="border-color:rgba(16,185,129,0.55);color:#6ee7b7;" onclick="openRemoRadioModal()" data-i18n="hero_cta_radio">📻 World Radio</button>
-              <button type="button" class="btn-ghost" style="border-color:rgba(251,191,36,0.55);color:#fde68a;" onclick="openWorldBlitzModal()" data-i18n="hero_cta_blitz">⚡ Daily Blitz</button>
+              <button type="button" class="btn-cyber" style="background:linear-gradient(135deg,#0284c7,#6366f1);" onclick="openFocusTvModal()" data-i18n="hero_cta_tv">📺 4D Focus TV</button>
+              <button type="button" class="btn-ghost" style="border-color:rgba(244,63,94,0.5);color:#fda4af;" onclick="voteCityDuelShortcut()" data-i18n="hero_cta_duel">⚔️ Vote City Duel</button>
+              <button type="button" class="btn-ghost" style="border-color:rgba(56,189,248,0.5);color:#bae6fd;" onclick="openRemoQuickGuideModal()" data-i18n="feed_guide_btn">❓ How it works</button>
             </div>
             <button type="button" class="welcome-hero-close" onclick="dismissWelcomeHeroStrip()" aria-label="Dismiss">✕</button>
           </div>
@@ -398,7 +378,7 @@
             </div>
 
             <div class="clean-toolbar-utils feed-pulse-num1-row">
-              <button type="button" class="toolbar-util-pill online-mini-pill" id="feedOnlineToggleBtn" onclick="toggleFeedPresenceDrawer()" title="Online Citizens" style="display:none;">
+              <button type="button" class="toolbar-util-pill online-mini-pill" id="feedOnlineToggleBtn" onclick="toggleFeedPresenceDrawer()" title="Online Citizens">
                 <span class="online-pulse-dot"></span>
                 <b id="feedOnlineMiniCount">1</b>
                 <span class="util-lbl-desktop" data-i18n="feed_online_btn">Online</span>
@@ -485,7 +465,7 @@
           <aside class="desktop-stage-rail" id="desktopStageRail" aria-label="Post actions and navigation"></aside>
         </div>
         <div class="stage-onboarding-hint" id="stageOnboardingHint" style="display:none;">
-          <span data-i18n="stage_hint_bar">↕ Scroll or use ▲▼ for next moment</span>
+          <span data-i18n="stage_hint_bar">↕ Scroll or use ▲▼ for next moment · 🪙 Tip creators to support their city</span>
           <button type="button" class="stage-hint-close" onclick="dismissStageOnboardingHint()" aria-label="Dismiss">✕</button>
         </div>
       </div>
@@ -846,29 +826,15 @@
       <div class="glass-box right-rail-tabbed-card">
         <div class="right-rail-tabs-hdr">
           <div class="right-rail-tabs">
-            <button type="button" class="rr-tab active" data-rr-tab="tv" onclick="setDesktopRightTab('tv', true)" data-i18n="right_tab_tv">📺 TV</button>
-            <button type="button" class="rr-tab" data-rr-tab="cup" onclick="setDesktopRightTab('cup', true)" data-i18n="right_tab_cup">🏆 Cup</button>
-            <button type="button" class="rr-tab" data-rr-tab="id" onclick="setDesktopRightTab('id', true)" data-i18n="right_tab_id">🪪 ID</button>
+            <button type="button" class="rr-tab active" data-rr-tab="cup" onclick="setDesktopRightTab('cup')" data-i18n="right_tab_cup">🏆 Cup</button>
+            <button type="button" class="rr-tab" data-rr-tab="tv" onclick="setDesktopRightTab('tv')" data-i18n="right_tab_tv">📺 TV</button>
+            <button type="button" class="rr-tab" data-rr-tab="id" onclick="setDesktopRightTab('id')" data-i18n="right_tab_id">🪪 ID</button>
           </div>
           <button type="button" class="rr-hide-btn" onclick="toggleDesktopRightRail(false)" data-i18n-title="right_panel_hide" title="Hide">✕</button>
         </div>
 
-        <!-- Tab 1: Focus TV Live City Window & World Radio -->
-        <div class="right-tab-pane active" id="rightPaneTv">
-          <div style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:0.86rem;color:#38bdf8;margin-bottom:4px;" data-i18n="right_tv_title">📺 Focus TV &amp; Radio</div>
-          <div style="font-size:0.73rem;color:#cbd5e1;line-height:1.35;" data-i18n="right_tv_sub">Live city windows with rain/snow FX, Lofi radio &amp; local clock — zero sign-in needed.</div>
-          <div class="right-tv-cities-row">
-            <button type="button" class="right-tv-city-pill" onclick="openFocusTvModal('montreal')">⚜️ Montréal</button>
-            <button type="button" class="right-tv-city-pill" onclick="openFocusTvModal('paris')">🗼 Paris</button>
-            <button type="button" class="right-tv-city-pill" onclick="openFocusTvModal('newyork')">🗽 New York</button>
-            <button type="button" class="right-tv-city-pill" onclick="openFocusTvModal('tokyo')">🏯 Tokyo</button>
-          </div>
-          <button type="button" class="btn-cyber" style="width:100%;justify-content:center;background:linear-gradient(135deg,#0284c7,#6366f1);font-size:0.76rem;padding:8px;margin-bottom:7px;" onclick="openFocusTvModal()" data-i18n="right_tv_open_btn">📺 Open Fullscreen Window</button>
-          <button type="button" class="btn-ghost" style="width:100%;justify-content:center;border-color:rgba(16,185,129,0.5);color:#6ee7b7;font-size:0.75rem;padding:7px;" onclick="openRemoRadioModal()" data-i18n="right_radio_open_btn">📻 56 World Radios</button>
-        </div>
-
-        <!-- Tab 2: World City Cup & Live Wars -->
-        <div class="right-tab-pane" id="rightPaneCup">
+        <!-- Tab 1: World City Cup & Live Wars -->
+        <div class="right-tab-pane active" id="rightPaneCup">
           <div style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:0.84rem;color:#fbbf24;margin-bottom:4px;" data-i18n="cup_title">🏆 World City Cup</div>
           <div style="font-size:0.7rem;color:var(--muted);margin-bottom:6px;" data-i18n="cup_subtitle"></div>
           <div id="weeklyCupRightRailBadge" class="weekly-cup-pill-compact"></div>
@@ -877,6 +843,19 @@
             <div style="font-weight:900;font-size:0.8rem;color:#f43f5e;margin-bottom:6px;" data-i18n="arena_tab_wars">🏙️ Live City Wars</div>
             <div id="rightQuickWarBox"></div>
           </div>
+        </div>
+
+        <!-- Tab 2: 4D Focus TV Live City Window -->
+        <div class="right-tab-pane" id="rightPaneTv">
+          <div style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:0.86rem;color:#38bdf8;margin-bottom:4px;" data-i18n="right_tv_title">📺 4D Focus TV Window</div>
+          <div style="font-size:0.73rem;color:#cbd5e1;line-height:1.35;" data-i18n="right_tv_sub">Ambient Cyber-LoFi radio + real weather &amp; local clock — zero sign-in needed.</div>
+          <div class="right-tv-cities-row">
+            <button type="button" class="right-tv-city-pill" onclick="openFocusTvModal('montreal')">⚜️ Montréal</button>
+            <button type="button" class="right-tv-city-pill" onclick="openFocusTvModal('paris')">🗼 Paris</button>
+            <button type="button" class="right-tv-city-pill" onclick="openFocusTvModal('newyork')">🗽 New York</button>
+            <button type="button" class="right-tv-city-pill" onclick="openFocusTvModal('tokyo')">🏯 Tokyo</button>
+          </div>
+          <button type="button" class="btn-cyber" style="width:100%;justify-content:center;background:linear-gradient(135deg,#0284c7,#6366f1);font-size:0.76rem;padding:8px;" onclick="openFocusTvModal()" data-i18n="right_tv_open_btn">📺 Open Fullscreen Window</button>
         </div>
 
         <!-- Tab 3: Citizen ID, Free Daily Pack & Promo Code -->
@@ -919,7 +898,7 @@
     </nav>
   </footer>
 
-  <!-- 📱 MOBILE 5-TAB BOTTOM BAR -->
+  <!-- 📱 MOBILE 5-TAB BOTTOM BAR ("vtel") -->
   <nav class="mobile-bottom-nav">
     <button class="mb-tab active" data-nav-view="feed" onclick="switchRemoView('feed')">
       <span class="mb-tab-ic">🏠</span>
@@ -927,16 +906,16 @@
     </button>
     <button class="mb-tab" data-nav-view="radar" onclick="switchRemoView('radar')">
       <span class="mb-tab-ic">🗺️</span>
-      <span data-i18n="mb_radar">Map</span>
+      <span data-i18n="mb_radar">Radar</span>
     </button>
-    <button class="mb-plus-btn" onclick="openCreatePostModal()" aria-label="Post Moment">+</button>
-    <button class="mb-tab" onclick="openRemoRadioModal()">
-      <span class="mb-tab-ic">📻</span>
-      <span data-i18n="mb_radio">Radio</span>
+    <button class="mb-plus-btn" onclick="openCreatePostModal()">+</button>
+    <button class="mb-tab" data-nav-view="cards" onclick="switchRemoView('cards')">
+      <span class="mb-tab-ic">🎴</span>
+      <span data-i18n="mb_cards">Cards</span>
     </button>
     <button class="mb-tab" onclick="openAppLauncherModal()" style="position:relative;">
       <span class="mb-tab-ic">✨</span>
-      <span data-i18n="mb_apps">Apps</span>
+      <span data-i18n="mb_hub">Hub</span>
       <span class="mb-unread-dot" id="mbHubUnreadDot" style="display:none;position:absolute;top:4px;right:18px;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;"></span>
     </button>
   </nav>
@@ -1087,6 +1066,55 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- 🌐 Holographic Onboarding Welcome Splash Screen (3-Second Cyber Welcome) -->
+  <div class="welcome-splash-overlay" id="remoWelcomeSplash" onclick="if(event.target===this)dismissWelcomeSplash()">
+    <div class="welcome-splash-card">
+      <button type="button" class="welcome-splash-close" onclick="dismissWelcomeSplash()" title="Close">✕</button>
+
+      <div class="welcome-splash-coin-badge">🪙</div>
+
+      <h2 class="welcome-splash-title" data-i18n="welcome_splash_title">Bienvenue sur REMO World 🌐</h2>
+      <p class="welcome-splash-sub" data-i18n="welcome_splash_sub">Le Réseau Mondial 4D &amp; Métavers Urbain</p>
+
+      <!-- Passport Box -->
+      <div class="welcome-splash-passport-box">
+        <div class="welcome-splash-passport-top">
+          <span data-i18n="welcome_splash_passport_lbl">PASSEPORT CITOYEN OFFICIEL ATTRIBUÉ</span>
+          <span style="color:#38bdf8;">100% VERIFIED</span>
+        </div>
+        <div class="welcome-splash-passport-num" id="welcomeSplashPassportNum">#0001</div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;" data-i18n="welcome_splash_passport_sub">Identifiant Souverain Citoyen du Monde 4D</div>
+      </div>
+
+      <!-- Welcome Gift Pill -->
+      <div>
+        <div class="welcome-splash-gift-pill">
+          <span>🎁</span>
+          <span data-i18n="welcome_splash_gift_val">+150 🪙 Cadeau de Bienvenue Offert</span>
+        </div>
+      </div>
+
+      <p class="welcome-splash-desc" data-i18n="welcome_splash_desc">
+        Explorez les villes du monde en 4D, collectionnez des billets holographiques et défendez votre ville dans la Coupe du Monde !
+      </p>
+
+      <!-- Action Button -->
+      <button type="button" class="welcome-splash-enter-btn" onclick="dismissWelcomeSplash()" data-i18n="welcome_splash_enter_btn">
+        🚀 Entrer dans le Monde 4D
+      </button>
+
+      <!-- Auto-dismiss Progress Bar -->
+      <div class="welcome-splash-timer-box">
+        <div class="welcome-splash-timer-text">
+          <span data-i18n="welcome_splash_auto">Accès automatique dans</span> <b id="welcomeSplashSeconds" style="color:#fbbf24;">3</b>s...
+        </div>
+        <div class="welcome-splash-timer-bar">
+          <div class="welcome-splash-timer-fill" id="welcomeSplashTimerFill"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2774,19 +2802,84 @@
 
       <div id="mbHubUnreadSenderPills" class="sidebar-sender-pills" style="display:none;margin-bottom:8px;"></div>
 
-      <div class="apps-sec-label" data-i18n="apps_sec_live">📺 Focus TV, Radio &amp; Travel</div>
+      <div class="apps-sec-label" data-i18n="apps_sec_play">⚔️ Games, Arena &amp; Contests</div>
       <div class="apps-grid">
-        <button type="button" class="app-tile cyan" onclick="closeAppLauncherModal();openFocusTvModal()">
+        <button type="button" class="app-tile gold" id="appLauncherDailyChallengeTile" style="border-color:rgba(251,191,36,0.75);" onclick="closeAppLauncherModal();openRemoDailyChallengeModal()">
+          <span class="app-tile-badge" style="background:linear-gradient(135deg,#f59e0b,#f43f5e);color:#fff;">🔥 30s</span>
+          <span class="app-tile-ic">🎯</span>
+          <span class="app-tile-lbl">Daily City #1</span>
+        </button>
+        <button type="button" class="app-tile" id="appLauncherOdysseyTile" style="border-color:rgba(251,191,36,0.72);background:linear-gradient(135deg,rgba(14,165,233,0.22),rgba(139,92,246,0.22),rgba(251,191,36,0.12));" onclick="closeAppLauncherModal();openRemoOdysseyModal()">
+          <span class="app-tile-badge" id="appLauncherOdysseyBadge" style="background:linear-gradient(135deg,#fbbf24,#38bdf8);color:#050816;" data-i18n="odyssey_badge_4d">4D GAME</span>
+          <span class="app-tile-ic">🧭</span>
+          <span class="app-tile-lbl" data-i18n="nav_remo_odyssey">REMO Odyssey</span>
+        </button>
+        <button type="button" class="app-tile emerald" id="appLauncherBlitzTile" onclick="closeAppLauncherModal();openWorldBlitzModal()">
+          <span class="app-tile-badge" id="appLauncherBlitzBadge" data-i18n="blitz_badge_daily">DAILY</span>
+          <span class="app-tile-ic">🧠</span>
+          <span class="app-tile-lbl" data-i18n="nav_world_blitz">World Blitz 60s</span>
+        </button>
+        <button type="button" class="app-tile gold" onclick="closeAppLauncherModal();switchRemoView('contests')">
+          <span class="app-tile-ic">🏆</span>
+          <span class="app-tile-lbl" data-i18n="nav_contests">REMO Contests</span>
+        </button>
+        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('arena')">
+          <span class="app-tile-ic">⚔️</span>
+          <span class="app-tile-lbl" data-i18n="nav_arena">City Wars &amp; PvP</span>
+        </button>
+        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('wheel')">
+          <span class="app-tile-ic">🎡</span>
+          <span class="app-tile-lbl" data-i18n="nav_wheel">Lucky Wheel</span>
+        </button>
+        <button type="button" class="app-tile gold" onclick="closeAppLauncherModal();openGoldenScratchModal()">
+          <span class="app-tile-ic">🎟️</span>
+          <span class="app-tile-lbl" data-i18n="nav_scratch_card">Golden Scratch-Card</span>
+        </button>
+        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('bounties')">
+          <span class="app-tile-ic">🎯</span>
+          <span class="app-tile-lbl" data-i18n="nav_bounties">City Bounties</span>
+        </button>
+      </div>
+
+      <div class="apps-sec-label" data-i18n="apps_sec_live">📺 Live Media &amp; Stories</div>
+      <div class="apps-grid">
+        <button type="button" class="app-tile" onclick="closeAppLauncherModal();openFocusTvModal()">
           <span class="app-tile-ic">📺</span>
-          <span class="app-tile-lbl" data-i18n="app_tile_focus_tv">Focus TV</span>
+          <span class="app-tile-lbl" data-i18n="hdr_focus_tv_btn">4D Focus TV</span>
         </button>
         <button type="button" class="app-tile emerald" onclick="closeAppLauncherModal();openRemoRadioModal()">
-          <span class="app-tile-ic">📻</span>
-          <span class="app-tile-lbl" id="mbRadioBtnTxt" data-i18n="apps_radio_console">World Radio (56)</span>
+          <span class="app-tile-ic">🎛️</span>
+          <span class="app-tile-lbl" id="mbRadioBtnTxt" data-i18n="apps_radio_console">Radio &amp; Jukebox</span>
+        </button>
+        <button type="button" class="app-tile pink" id="btnHeaderStoryToggle" onclick="closeAppLauncherModal();openStoriesHubModal()">
+          <span id="hdrStoryCountBadge" class="app-tile-badge" style="display:none;">0</span>
+          <span class="app-tile-ic">📸</span>
+          <span class="app-tile-lbl" data-i18n="nav_story_btn">24h City Stories</span>
+        </button>
+        <button type="button" class="app-tile gold" id="hdrStreakBtn" onclick="closeAppLauncherModal();openDailyStreakModal()">
+          <span id="hdrStreakVal" class="app-tile-badge">1d</span>
+          <span class="app-tile-ic">🔥</span>
+          <span class="app-tile-lbl" data-i18n="apps_daily_streak">Daily Streak</span>
+        </button>
+      </div>
+
+      <div class="apps-sec-label" data-i18n="apps_sec_economy">💎 Economy, VIP &amp; Tools</div>
+      <div class="apps-grid">
+        <button type="button" class="app-tile emerald" onclick="closeAppLauncherModal();switchRemoView('exchange')">
+          <span class="app-tile-ic">📈</span>
+          <span class="app-tile-lbl" data-i18n="nav_exchange">City Stock Market</span>
+        </button>
+        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('auctions')">
+          <span class="app-tile-ic">🔨</span>
+          <span class="app-tile-lbl" data-i18n="nav_auctions">Auction House</span>
+        </button>
+        <button type="button" class="app-tile pink" onclick="closeAppLauncherModal();switchRemoView('shop')">
+          <span class="app-tile-ic">🛍️</span>
+          <span class="app-tile-lbl" data-i18n="nav_shop">VIP Boutique</span>
         </button>
         <button type="button" class="app-tile" onclick="closeAppLauncherModal();openBoardingPassModal()">
           <span class="app-tile-ic">🎫</span>
-          <span class="app-tile-lbl" data-i18n="nav_boarding_pass">Boarding Pass</span>
+          <span class="app-tile-lbl" data-i18n="nav_boarding_pass">4D Boarding Pass</span>
         </button>
         <button type="button" class="app-tile cyan" onclick="closeAppLauncherModal();openTravelScoreModal()">
           <span class="app-tile-ic">🌍</span>
@@ -2796,63 +2889,26 @@
           <span class="app-tile-ic">🧠</span>
           <span class="app-tile-lbl" data-i18n="apps_soul_city">Soul City Quiz (20s)</span>
         </button>
+        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('bottles')">
+          <span class="app-tile-ic">🍾</span>
+          <span class="app-tile-lbl" data-i18n="nav_bottles">City Bottle</span>
+        </button>
+        <button type="button" class="app-tile" id="btnWishingWellToggle" onclick="closeAppLauncherModal();openWishingWellModal()">
+          <span class="app-tile-ic">⛲</span>
+          <span class="app-tile-lbl" data-i18n="nav_wishing_well">Wishing Well</span>
+        </button>
+        <button type="button" class="app-tile gold" onclick="closeAppLauncherModal();openRemoCoin3DModal()">
+          <span class="app-tile-ic">🪙</span>
+          <span class="app-tile-lbl" data-i18n="nav_3d_coin">3D Sovereign Coin</span>
+        </button>
         <button type="button" class="app-tile emerald" onclick="closeAppLauncherModal();openWidgetEmbedModal()">
           <span class="app-tile-ic">🧩</span>
           <span class="app-tile-lbl" data-i18n="nav_city_widget">Live City Widget</span>
         </button>
-        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('radar')">
-          <span class="app-tile-ic">🗺️</span>
-          <span class="app-tile-lbl" data-i18n="nav_radar">Live City Map</span>
-        </button>
-        <button type="button" class="app-tile emerald" id="appLauncherInstallTile" onclick="closeAppLauncherModal();triggerRemoPwaInstall()">
-          <span class="app-tile-ic">📱</span>
-          <span class="app-tile-lbl" data-i18n="apps_install_short">Install App (PWA)</span>
-        </button>
       </div>
 
-      <div class="apps-sec-label" data-i18n="apps_sec_play">⚡ Games &amp; Daily Challenges</div>
+      <div class="apps-sec-label" data-i18n="apps_sec_social_account">💬 Social, Account &amp; Citizen Tools</div>
       <div class="apps-grid">
-        <button type="button" class="app-tile emerald" id="appLauncherBlitzTile" onclick="closeAppLauncherModal();openWorldBlitzModal()">
-          <span class="app-tile-badge" id="appLauncherBlitzBadge" data-i18n="blitz_badge_daily">DAILY</span>
-          <span class="app-tile-ic">⚡</span>
-          <span class="app-tile-lbl" data-i18n="nav_world_blitz">World Blitz 60s</span>
-        </button>
-        <button type="button" class="app-tile gold" id="appLauncherDailyChallengeTile" style="border-color:rgba(251,191,36,0.75);" onclick="closeAppLauncherModal();openRemoDailyChallengeModal()">
-          <span class="app-tile-badge" style="background:linear-gradient(135deg,#f59e0b,#f43f5e);color:#fff;">🔥 30s</span>
-          <span class="app-tile-ic">🎯</span>
-          <span class="app-tile-lbl">Daily City #1</span>
-        </button>
-        <button type="button" class="app-tile" id="appLauncherOdysseyTile" style="border-color:rgba(251,191,36,0.72);background:linear-gradient(135deg,rgba(14,165,233,0.22),rgba(139,92,246,0.22),rgba(251,191,36,0.12));" onclick="closeAppLauncherModal();openRemoOdysseyModal()">
-          <span class="app-tile-badge" id="appLauncherOdysseyBadge" style="background:linear-gradient(135deg,#fbbf24,#38bdf8);color:#050816;" data-i18n="odyssey_badge_4d">GAME</span>
-          <span class="app-tile-ic">🧭</span>
-          <span class="app-tile-lbl" data-i18n="nav_remo_odyssey">REMO Odyssey</span>
-        </button>
-        <button type="button" class="app-tile gold" id="hdrStreakBtn" onclick="closeAppLauncherModal();openDailyStreakModal()">
-          <span id="hdrStreakVal" class="app-tile-badge">1d</span>
-          <span class="app-tile-ic">🔥</span>
-          <span class="app-tile-lbl" data-i18n="apps_daily_streak">Daily Streak</span>
-        </button>
-        <button type="button" class="app-tile pink" id="btnHeaderStoryToggle" onclick="closeAppLauncherModal();openStoriesHubModal()">
-          <span id="hdrStoryCountBadge" class="app-tile-badge" style="display:none;">0</span>
-          <span class="app-tile-ic">📸</span>
-          <span class="app-tile-lbl" data-i18n="nav_story_btn">24h City Stories</span>
-        </button>
-        <button type="button" class="app-tile gold" onclick="closeAppLauncherModal();switchRemoView('contests')">
-          <span class="app-tile-ic">🏆</span>
-          <span class="app-tile-lbl" data-i18n="app_tile_contests">REMO Contests</span>
-        </button>
-        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('arena')">
-          <span class="app-tile-ic">⚔️</span>
-          <span class="app-tile-lbl" data-i18n="nav_arena">City Wars &amp; PvP</span>
-        </button>
-      </div>
-
-      <div class="apps-sec-label" data-i18n="apps_sec_social_account">💬 Social, Profile &amp; Economy</div>
-      <div class="apps-grid">
-        <button type="button" class="app-tile cyan" onclick="closeAppLauncherModal();openCreatePostModal()">
-          <span class="app-tile-ic">➕</span>
-          <span class="app-tile-lbl" data-i18n="apps_post_moment">Post Moment</span>
-        </button>
         <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('chat')">
           <span class="app-tile-ic">💬</span>
           <span class="app-tile-lbl" data-i18n="nav_chat">Live Chat</span>
@@ -2864,11 +2920,7 @@
         </button>
         <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('passport')">
           <span class="app-tile-ic">👤</span>
-          <span class="app-tile-lbl" data-i18n="nav_passport">Profile &amp; Passport</span>
-        </button>
-        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('cards')">
-          <span class="app-tile-ic">🎴</span>
-          <span class="app-tile-lbl" data-i18n="nav_cards">City Cards</span>
+          <span class="app-tile-lbl" data-i18n="nav_passport">Citizen Profile &amp; ID</span>
         </button>
         <button type="button" class="app-tile pink" onclick="closeAppLauncherModal();exportPassportStory()">
           <span class="app-tile-ic">📲</span>
@@ -2886,41 +2938,9 @@
           <span class="app-tile-ic">🤝</span>
           <span class="app-tile-lbl" data-i18n="apps_ambassador_program">City Ambassadors</span>
         </a>
-        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('wheel')">
-          <span class="app-tile-ic">🎡</span>
-          <span class="app-tile-lbl" data-i18n="nav_wheel">Lucky Wheel</span>
-        </button>
-        <button type="button" class="app-tile gold" onclick="closeAppLauncherModal();openGoldenScratchModal()">
-          <span class="app-tile-ic">🎟️</span>
-          <span class="app-tile-lbl" data-i18n="nav_scratch_card">Golden Scratch-Card</span>
-        </button>
-        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('bounties')">
-          <span class="app-tile-ic">🎯</span>
-          <span class="app-tile-lbl" data-i18n="nav_bounties">City Bounties</span>
-        </button>
-        <button type="button" class="app-tile emerald" onclick="closeAppLauncherModal();switchRemoView('exchange')">
-          <span class="app-tile-ic">📈</span>
-          <span class="app-tile-lbl" data-i18n="nav_exchange">City Stock Market</span>
-        </button>
-        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('auctions')">
-          <span class="app-tile-ic">🔨</span>
-          <span class="app-tile-lbl" data-i18n="nav_auctions">Auction House</span>
-        </button>
-        <button type="button" class="app-tile pink" onclick="closeAppLauncherModal();switchRemoView('shop')">
-          <span class="app-tile-ic">🛍️</span>
-          <span class="app-tile-lbl" data-i18n="nav_shop">VIP Boutique</span>
-        </button>
-        <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('bottles')">
-          <span class="app-tile-ic">🍾</span>
-          <span class="app-tile-lbl" data-i18n="app_tile_bottles">City Bottle</span>
-        </button>
-        <button type="button" class="app-tile" id="btnWishingWellToggle" onclick="closeAppLauncherModal();openWishingWellModal()">
-          <span class="app-tile-ic">⛲</span>
-          <span class="app-tile-lbl" data-i18n="nav_wishing_well">Wishing Well</span>
-        </button>
-        <button type="button" class="app-tile gold" onclick="closeAppLauncherModal();openRemoCoin3DModal()">
-          <span class="app-tile-ic">🪙</span>
-          <span class="app-tile-lbl" data-i18n="nav_3d_coin">REMO Coin</span>
+        <button type="button" class="app-tile emerald" id="appLauncherInstallTile" onclick="closeAppLauncherModal();triggerRemoPwaInstall()">
+          <span class="app-tile-ic">📱</span>
+          <span class="app-tile-lbl" data-i18n="apps_install_short">Install App (PWA)</span>
         </button>
       </div>
 
@@ -3039,13 +3059,13 @@
   <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js" integrity="sha384-oFrOL1TiREYNET0lsYF3LjQuyi2gL7vhjH1X8vFr+umcmzAdPELopeSgbcrv4uRm" crossorigin="anonymous"></script>
 
   <!-- REMO Core Engines (Non-blocking defer; Focus TV, Radio, Blitz & Live Apps lazy-loaded on demand / idle) -->
-  <script defer src="js/remo-i18n.js?v=177"></script>
-  <script defer src="js/remo-cities-data.js?v=177"></script>
-  <script defer src="js/remo-store.js?v=177"></script>
-  <script defer src="js/remo-card-engine.js?v=177"></script>
-  <script defer src="js/remo-radar-arena.js?v=177"></script>
-  <script defer src="js/remo-social-comms.js?v=177"></script>
-  <script defer src="js/remo-viral-studios.js?v=177"></script>
+  <script defer src="js/remo-i18n.js?v=174"></script>
+  <script defer src="js/remo-cities-data.js?v=174"></script>
+  <script defer src="js/remo-store.js?v=174"></script>
+  <script defer src="js/remo-card-engine.js?v=174"></script>
+  <script defer src="js/remo-radar-arena.js?v=174"></script>
+  <script defer src="js/remo-social-comms.js?v=174"></script>
+  <script defer src="js/remo-viral-studios.js?v=174"></script>
 
   <noscript>
     <nav aria-label="REMO World Static Directory" style="padding:20px;background:#050816;color:#f8fafc;">
