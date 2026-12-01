@@ -240,23 +240,51 @@
       const db = _getDb();
       if (!db) return this.officialTracks;
       try {
-        const snap = await db.collection('remo_official_radio').orderBy('createdAt', 'asc').limit(60).get();
         const tracks = [];
-        snap.forEach((doc) => {
-          const d = doc.data() || {};
-          if (d.audioUrl && /^https:\/\//i.test(d.audioUrl)) {
-            tracks.push({
-              id: doc.id,
-              title: String(d.title || 'REMO Track').slice(0, 80),
-              subtitle: String(d.subtitle || 'REMO Original Audio').slice(0, 100),
-              mood: String(d.mood || 'REMO MP3').slice(0, 20),
-              audioUrl: d.audioUrl,
-              storagePath: d.storagePath || '',
-              durationSec: Math.max(30, Number(d.durationSec || 180)),
-              createdAt: Number(d.createdAt || 0)
-            });
+        // Primary: remo_public_settings/official_radio (public read, strictly Admin-only write — works on existing live rules!)
+        try {
+          const pubDoc = await db.collection('remo_public_settings').doc('official_radio').get();
+          if (pubDoc.exists) {
+            const arr = (pubDoc.data() || {}).tracks;
+            if (Array.isArray(arr)) {
+              arr.forEach((d) => {
+                if (d && d.audioUrl && /^https:\/\//i.test(d.audioUrl)) {
+                  tracks.push({
+                    id: String(d.id || ('tr_' + Date.now())),
+                    title: String(d.title || 'REMO Track').slice(0, 80),
+                    subtitle: String(d.subtitle || 'REMO Original Audio').slice(0, 100),
+                    mood: String(d.mood || 'REMO MP3').slice(0, 20),
+                    audioUrl: d.audioUrl,
+                    storagePath: d.storagePath || '',
+                    durationSec: Math.max(15, Number(d.durationSec || 180)),
+                    createdAt: Number(d.createdAt || 0)
+                  });
+                }
+              });
+            }
           }
-        });
+        } catch (_) {}
+
+        // Secondary: remo_official_radio collection (if deployed)
+        try {
+          const snap = await db.collection('remo_official_radio').orderBy('createdAt', 'asc').limit(60).get();
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            if (d.audioUrl && /^https:\/\//i.test(d.audioUrl) && !tracks.some((t) => t.audioUrl === d.audioUrl)) {
+              tracks.push({
+                id: doc.id,
+                title: String(d.title || 'REMO Track').slice(0, 80),
+                subtitle: String(d.subtitle || 'REMO Original Audio').slice(0, 100),
+                mood: String(d.mood || 'REMO MP3').slice(0, 20),
+                audioUrl: d.audioUrl,
+                storagePath: d.storagePath || '',
+                durationSec: Math.max(15, Number(d.durationSec || 180)),
+                createdAt: Number(d.createdAt || 0)
+              });
+            }
+          });
+        } catch (_) {}
+
         this.officialTracks = tracks;
         this._officialLoaded = true;
         this._rebuildStationsList();
@@ -275,29 +303,57 @@
       if (this._adminPrivateLoaded && !force) return this.adminPrivateStations;
 
       // Instant local cache for Admin while Firestore loads
+      let localCached = [];
       try {
         const cached = JSON.parse(localStorage.getItem(ADMIN_PRIVATE_CACHE_KEY) || '[]');
-        if (Array.isArray(cached) && cached.length && !this.adminPrivateStations.length) {
-          this.adminPrivateStations = cached;
+        if (Array.isArray(cached) && cached.length) {
+          localCached = cached;
+          if (!this.adminPrivateStations.length) this.adminPrivateStations = cached;
         }
       } catch (_) {}
 
+      const prevJson = JSON.stringify(this.adminPrivateStations || []);
       const db = _getDb();
+      let cloudStations = null;
       if (db) {
-        try {
-          const doc = await db.collection('remo_admin_private').doc('radio_bookmarks').get();
-          if (doc.exists) {
-            const data = doc.data() || {};
-            if (Array.isArray(data.stations)) {
-              this.adminPrivateStations = data.stations.filter((s) => s && s.streamUrl && /^https:\/\//i.test(s.streamUrl));
-              try { localStorage.setItem(ADMIN_PRIVATE_CACHE_KEY, JSON.stringify(this.adminPrivateStations)); } catch (_) {}
+        // Primary: remo_html_vault/admin_private_radio (already locked strictly to isAdmin() in live Firestore rules!)
+        const refs = [
+          db.collection('remo_html_vault').doc('admin_private_radio'),
+          db.collection('remo_admin_private').doc('radio_bookmarks')
+        ];
+        for (let i = 0; i < refs.length; i++) {
+          try {
+            const doc = await refs[i].get();
+            if (doc.exists) {
+              const data = doc.data() || {};
+              if (Array.isArray(data.stations) && data.stations.length) {
+                cloudStations = data.stations.filter((s) => s && s.streamUrl && /^https:\/\//i.test(s.streamUrl));
+                break;
+              }
             }
-          }
+          } catch (_) {}
+        }
+
+        if (cloudStations && cloudStations.length) {
+          this.adminPrivateStations = cloudStations;
+          try { localStorage.setItem(ADMIN_PRIVATE_CACHE_KEY, JSON.stringify(this.adminPrivateStations)); } catch (_) {}
+          this._lastAdminSyncMsg = `✅ ${this.adminPrivateStations.length} stations loaded from private Admin Cloud.`;
+        } else if (localCached.length > 0) {
+          // Auto-promote Admin's existing PC local stations straight to Cloud so Phone gets them automatically!
           this._adminPrivateLoaded = true;
-        } catch (_) {}
+          await this.saveAdminPrivateStations(localCached);
+          return this.adminPrivateStations;
+        }
+        this._adminPrivateLoaded = true;
       }
-      if (document.getElementById('remoRadioModal')?.classList.contains('open') && this.currentCategory === 'admin_fm') {
+
+      if (JSON.stringify(this.adminPrivateStations || []) !== prevJson &&
+          document.getElementById('remoRadioModal')?.classList.contains('open') &&
+          this.currentCategory === 'admin_fm') {
         renderRadioStationsList();
+      } else {
+        const stEl = document.getElementById('admPrivFmStatus');
+        if (stEl && this._lastAdminSyncMsg) stEl.textContent = this._lastAdminSyncMsg;
       }
       return this.adminPrivateStations;
     }
@@ -321,20 +377,37 @@
         }));
       this.adminPrivateStations = clean;
       try { localStorage.setItem(ADMIN_PRIVATE_CACHE_KEY, JSON.stringify(clean)); } catch (_) {}
+      // Render immediately so Admin sees stations right away (0ms latency)
+      renderRadioStationsList();
 
+      let cloudSynced = false;
+      let lastErr = '';
       const db = _getDb();
       if (db) {
-        try {
-          await db.collection('remo_admin_private').doc('radio_bookmarks').set({
-            stations: clean,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (err) {
-          console.warn('Admin private radio Firestore sync warning:', err);
+        const payload = { stations: clean, updatedAt: Date.now() };
+        const refs = [
+          db.collection('remo_html_vault').doc('admin_private_radio'),
+          db.collection('remo_admin_private').doc('radio_bookmarks')
+        ];
+        for (let i = 0; i < refs.length; i++) {
+          try {
+            await refs[i].set(payload, { merge: true });
+            cloudSynced = true;
+            break;
+          } catch (err) {
+            lastErr = (err && (err.code || err.message)) || 'sync_error';
+          }
         }
       }
-      renderRadioStationsList();
-      return true;
+      this._lastAdminSyncMsg = cloudSynced
+        ? `✅ ${clean.length} stations synced privately to Admin Cloud (PC & Phone)!`
+        : `⚠️ Saved locally only (${lastErr || 'not signed into Firebase Admin'}).`;
+      const stEl = document.getElementById('admPrivFmStatus');
+      if (stEl) {
+        stEl.style.color = cloudSynced ? '#6ee7b7' : '#fbbf24';
+        stEl.textContent = this._lastAdminSyncMsg;
+      }
+      return cloudSynced;
     }
 
     _getDisplayName(st) {
@@ -944,12 +1017,17 @@
     const adminTabBtn = document.getElementById('radioAdminPrivateTabBtn');
     if (adminTabBtn) adminTabBtn.style.display = isAdm ? 'inline-flex' : 'none';
 
-    const adminMp3Box = document.getElementById('radioAdminMp3UploaderBox');
-    if (adminMp3Box) adminMp3Box.style.display = isAdm ? 'block' : 'none';
+    if (!isAdm && radioEngine.currentCategory === 'admin_fm') {
+      radioEngine.currentCategory = 'vibe';
+    }
 
-    radioEngine.loadOfficialPlaylist(false);
-    if (isAdm) radioEngine.loadAdminPrivateStations(false);
-    else if (radioEngine.currentCategory === 'admin_fm') radioEngine.currentCategory = 'vibe';
+    const adminMp3Box = document.getElementById('radioAdminMp3UploaderBox');
+    if (adminMp3Box) {
+      adminMp3Box.style.display = (isAdm && radioEngine.currentCategory === 'vibe') ? 'block' : 'none';
+    }
+
+    radioEngine.loadOfficialPlaylist(true);
+    if (isAdm) radioEngine.loadAdminPrivateStations(true);
 
     populateJukeboxCitySelect();
     if (radioEngine.currentCategory === 'jukebox') {
@@ -1011,7 +1089,7 @@
       if (searchWrap) searchWrap.style.display = 'block';
       if (adminMp3Box) adminMp3Box.style.display = (_isAdmin() && cat === 'vibe') ? 'block' : 'none';
       if (jukeboxWrap) jukeboxWrap.classList.remove('active');
-      if (cat === 'admin_fm') radioEngine.loadAdminPrivateStations(false);
+      if (cat === 'admin_fm') radioEngine.loadAdminPrivateStations(true);
       renderRadioStationsList();
     }
   };
@@ -1044,6 +1122,17 @@
     });
   }
 
+  function detectAudioMime(file) {
+    const raw = String((file && file.type) || '').toLowerCase().trim();
+    if (raw.startsWith('audio/')) return raw;
+    const n = String((file && file.name) || '').toLowerCase();
+    if (n.endsWith('.wav')) return 'audio/wav';
+    if (n.endsWith('.ogg')) return 'audio/ogg';
+    if (n.endsWith('.m4a') || n.endsWith('.aac')) return 'audio/mp4';
+    if (n.endsWith('.webm')) return 'audio/webm';
+    return 'audio/mpeg';
+  }
+
   window.adminUploadOfficialRadioTrack = async function () {
     if (!_isAdmin()) return;
     const lang = _lang();
@@ -1057,8 +1146,9 @@
       if (typeof window.remoToast === 'function') window.remoToast(lang === 'fr' ? 'Choisissez un fichier MP3/Audio d’abord.' : 'Please choose an MP3/audio file first.');
       return;
     }
-    if (file.size > 25 * 1024 * 1024) {
-      if (typeof window.remoToast === 'function') window.remoToast(lang === 'fr' ? 'Fichier trop grand (max 25 Mo).' : 'File too large (max 25 MB).');
+    const mb = (file.size / (1024 * 1024)).toFixed(1);
+    if (file.size > 50 * 1024 * 1024) {
+      if (statusEl) statusEl.textContent = lang === 'fr' ? `⚠️ Fichier trop grand (${mb} Mo, max 50 Mo). Convertissez-le en MP3 (~3–6 Mo).` : `⚠️ File too large (${mb} MB, max 50 MB). Convert to MP3 (~3–6 MB).`;
       return;
     }
 
@@ -1071,33 +1161,71 @@
 
     const rawTitle = (titleInp && titleInp.value.trim()) || file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
     const mood = (moodInp && moodInp.value.trim()) || 'REMO ORIGINAL';
-    if (statusEl) statusEl.textContent = lang === 'fr' ? '⏳ Téléversement en cours...' : '⏳ Uploading official audio...';
+    const contentType = detectAudioMime(file);
+    if (statusEl) {
+      statusEl.style.color = '#7dd3fc';
+      statusEl.textContent = lang === 'fr' ? `⏳ Téléversement (${mb} Mo)...` : `⏳ Uploading official audio (${mb} MB)...`;
+    }
 
     try {
       const durationSec = await readAudioDurationSec(file);
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
-      const storagePath = `remo_radio_audio/${Date.now()}_${safeName}`;
-      const ref = storage.ref().child(storagePath);
-      await ref.put(file, { contentType: file.type || 'audio/mpeg' });
-      const audioUrl = await ref.getDownloadURL();
+      const ts = Date.now();
 
-      await db.collection('remo_official_radio').add({
+      // Try dedicated remo_radio_audio first (50MB if new storage.rules published),
+      // then seamlessly fallback to existing live-authorized remo_media folder (up to 15MB, works immediately!)
+      let storagePath = `remo_radio_audio/${ts}_${safeName}`;
+      let audioUrl = '';
+      try {
+        const ref1 = storage.ref().child(storagePath);
+        await ref1.put(file, { contentType, cacheControl: 'public, max-age=31536000' });
+        audioUrl = await ref1.getDownloadURL();
+      } catch (err1) {
+        if (file.size <= 15 * 1024 * 1024) {
+          storagePath = `remo_media/official_radio_${ts}_${safeName}`;
+          const ref2 = storage.ref().child(storagePath);
+          await ref2.put(file, { contentType, cacheControl: 'public, max-age=31536000' });
+          audioUrl = await ref2.getDownloadURL();
+        } else {
+          throw new Error(
+            lang === 'fr'
+              ? `Ce fichier fait ${mb} Mo (limite Storage actuelle : 15 Mo). Convertissez le .WAV en .MP3 (~3–6 Mo, 10× plus rapide sur mobile) puis réessayez !`
+              : `This file is ${mb} MB (current live Storage limit: 15 MB). Convert .WAV to .MP3 (~3–6 MB, 10× faster on mobile) and upload again!`
+          );
+        }
+      }
+
+      const newTrack = {
+        id: 'tr_' + ts.toString(36),
         title: rawTitle.slice(0, 80),
         subtitle: `REMO Original · ${Math.floor(durationSec / 60)}:${String(durationSec % 60).padStart(2, '0')}`,
         mood: mood.slice(0, 20),
         audioUrl,
         storagePath,
         durationSec,
-        createdAt: Date.now()
-      });
+        createdAt: ts
+      };
+
+      const nextTracks = [...(radioEngine.officialTracks || []), newTrack];
+      // Save to remo_public_settings/official_radio (public read, strictly Admin-only write — already live in Firestore!)
+      await db.collection('remo_public_settings').doc('official_radio').set({
+        tracks: nextTracks,
+        updatedAt: Date.now()
+      }, { merge: true });
 
       if (fileInp) fileInp.value = '';
       if (titleInp) titleInp.value = '';
-      if (statusEl) statusEl.textContent = lang === 'fr' ? '✅ Piste officielle ajoutée à REMO Live 24/7 !' : '✅ Official track added to REMO Live 24/7!';
+      if (statusEl) {
+        statusEl.style.color = '#6ee7b7';
+        statusEl.textContent = lang === 'fr' ? '✅ Piste officielle ajoutée à REMO Live 24/7 !' : '✅ Official track live on REMO 24/7 Radio!';
+      }
       await radioEngine.loadOfficialPlaylist(true);
       if (typeof window.remoToast === 'function') window.remoToast('🎵 Official REMO track live!', 'coin');
     } catch (err) {
-      if (statusEl) statusEl.textContent = '⚠️ ' + (err && err.message ? err.message : 'Upload failed');
+      if (statusEl) {
+        statusEl.style.color = '#fda4af';
+        statusEl.textContent = '⚠️ ' + (err && err.message ? err.message : 'Upload failed');
+      }
     }
   };
 
@@ -1107,7 +1235,12 @@
     const db = _getDb();
     if (!db) return;
     try {
-      await db.collection('remo_official_radio').doc(trackDocId).delete();
+      const remaining = (radioEngine.officialTracks || []).filter((t) => t.id !== trackDocId);
+      await db.collection('remo_public_settings').doc('official_radio').set({
+        tracks: remaining,
+        updatedAt: Date.now()
+      }, { merge: true });
+      db.collection('remo_official_radio').doc(trackDocId).delete().catch(() => {});
       if (storagePath) {
         const storage = _getStorage();
         if (storage) storage.ref().child(storagePath).delete().catch(() => {});
@@ -1123,13 +1256,43 @@
     }
   };
 
+  window.adminSyncPrivateFmNow = async function () {
+    if (!_isAdmin()) return;
+    if (radioEngine.adminPrivateStations && radioEngine.adminPrivateStations.length) {
+      const ok = await radioEngine.saveAdminPrivateStations(radioEngine.adminPrivateStations);
+      if (typeof window.remoToast === 'function') {
+        window.remoToast(ok ? '☁️ Synced all private stations to Cloud (PC & Phone)!' : '⚠️ Cloud sync requires Firebase Admin login.', ok ? 'coin' : undefined);
+      }
+    } else {
+      await radioEngine.loadAdminPrivateStations(true);
+      renderRadioStationsList();
+    }
+  };
+
   /* ── 🛡️ ADMIN-ONLY PRIVATE FM CONTROLS (Moldova & Canada — Zero Public URLs!) ── */
+  window.triggerAdminImportPrivateFm = function () {
+    if (!_isAdmin()) return;
+    let inp = document.getElementById('remoAdminPrivateFmFileInp');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.id = 'remoAdminPrivateFmFileInp';
+      inp.accept = '.json,application/json';
+      inp.style.display = 'none';
+      inp.onchange = function () { window.adminImportPrivateFmJson(inp); };
+      document.body.appendChild(inp);
+    }
+    inp.value = '';
+    inp.click();
+  };
+
   window.adminImportPrivateFmJson = function (inputEl) {
     if (!_isAdmin() || !inputEl || !inputEl.files || !inputEl.files[0]) return;
     const reader = new FileReader();
     reader.onload = async function () {
       try {
-        const parsed = JSON.parse(String(reader.result || '[]'));
+        const rawTxt = String(reader.result || '[]').replace(/^\uFEFF/, '').trim();
+        const parsed = JSON.parse(rawTxt);
         if (!Array.isArray(parsed)) throw new Error('Invalid JSON list');
         const merged = [...radioEngine.adminPrivateStations];
         parsed.forEach((item) => {
@@ -1204,20 +1367,25 @@
         <div style="grid-column:1/-1;background:rgba(245,158,11,0.08);border:1px dashed rgba(251,191,36,0.45);border-radius:12px;padding:10px 12px;margin-bottom:4px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <b style="font-size:0.78rem;color:#fde047;">🛡️ Admin Private FM (🇲🇩 Moldova &amp; 🇨🇦 Canada · Only visible to Admin)</b>
-            <label class="btn-ghost" style="cursor:pointer;padding:4px 10px;font-size:0.72rem;border-color:#38bdf8;color:#7dd3fc;">
-              📥 Import JSON
-              <input type="file" accept=".json,application/json" style="display:none;" onchange="adminImportPrivateFmJson(this)">
-            </label>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-ghost" style="cursor:pointer;padding:4px 10px;font-size:0.72rem;border-color:#38bdf8;color:#7dd3fc;" onclick="triggerAdminImportPrivateFm()">
+                📥 Import JSON
+              </button>
+              <button type="button" class="btn-ghost" style="cursor:pointer;padding:4px 10px;font-size:0.72rem;border-color:#10b981;color:#6ee7b7;" onclick="adminSyncPrivateFmNow()">
+                ☁️ Sync Cloud
+              </button>
+            </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 110px 1.2fr auto;gap:6px;align-items:center;">
-            <input type="text" id="admPrivFmName" class="remo-input" style="padding:6px 8px;font-size:0.74rem;" placeholder="Station name...">
-            <select id="admPrivFmCountry" class="remo-input" style="padding:6px 6px;font-size:0.74rem;">
+          <div id="admPrivFmStatus" style="font-size:0.71rem;color:#6ee7b7;margin-bottom:6px;">${escHtml(radioEngine._lastAdminSyncMsg || '')}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <input type="text" id="admPrivFmName" class="remo-input" style="padding:7px 9px;font-size:0.75rem;flex:1 1 135px;min-width:0;" placeholder="Station name...">
+            <select id="admPrivFmCountry" class="remo-input" style="padding:7px 8px;font-size:0.75rem;flex:0 0 112px;">
               <option value="Moldova">🇲🇩 Moldova</option>
               <option value="Canada">🇨🇦 Canada</option>
               <option value="Other">🌍 Other</option>
             </select>
-            <input type="url" id="admPrivFmUrl" class="remo-input" style="padding:6px 8px;font-size:0.74rem;" placeholder="https://stream-url...">
-            <button type="button" class="btn-cyber btn-gold" style="padding:6px 10px;font-size:0.74rem;" onclick="adminAddPrivateFmStation()">➕</button>
+            <input type="url" id="admPrivFmUrl" class="remo-input" style="padding:7px 9px;font-size:0.75rem;flex:2 1 180px;min-width:0;" placeholder="https://stream-url...">
+            <button type="button" class="btn-cyber btn-gold" style="padding:7px 12px;font-size:0.76rem;flex:0 0 auto;" onclick="adminAddPrivateFmStation()">➕</button>
           </div>
         </div>
       `;

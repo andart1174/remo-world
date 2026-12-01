@@ -993,7 +993,7 @@
 
       <!-- 🛡️ Admin-Only Official REMO 24/7 MP3 Uploader (Strictly hidden for non-admin visitors) -->
       <div id="radioAdminMp3UploaderBox" style="display:none;background:rgba(56,189,248,0.08);border:1px dashed rgba(56,189,248,0.45);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
-        <div style="font-size:0.76rem;font-weight:800;color:#7dd3fc;margin-bottom:6px;">🛡️ Admin Only — Upload Official REMO Audio (MP3/OGG/WAV → Live 24/7 Sync)</div>
+        <div style="font-size:0.76rem;font-weight:800;color:#7dd3fc;margin-bottom:6px;">🛡️ Admin Only — Upload Official REMO Audio (MP3 / OGG / WAV ≤ 15 MB → Live 24/7 Sync)</div>
         <div style="display:grid;grid-template-columns:1fr 120px;gap:6px;margin-bottom:6px;">
           <input type="text" id="adminRadioMp3TitleInp" class="remo-input" style="padding:6px 8px;font-size:0.75rem;" placeholder="Track title (e.g. REMO Midnight Drive)...">
           <input type="text" id="adminRadioMp3MoodInp" class="remo-input" style="padding:6px 8px;font-size:0.75rem;" placeholder="Mood tag (LOFI)">
@@ -1011,6 +1011,7 @@
       </div>
 
       <!-- Stations List -->
+      <input type="file" id="remoAdminPrivateFmFileInp" accept=".json,application/json" style="display:none;" onchange="adminImportPrivateFmJson(this)">
       <div class="radio-stations-grid" id="radioStationsGrid"></div>
 
       <!-- 🏆 Tab #3: Weekly City Jukebox -->
@@ -3032,7 +3033,7 @@
   <script defer src="js/remo-store.js?v=180"></script>
   <script defer src="js/remo-card-engine.js?v=180"></script>
   <script defer src="js/remo-radar-arena.js?v=180"></script>
-  <script defer src="js/remo-social-comms.js?v=183"></script>
+  <script defer src="js/remo-social-comms.js?v=184"></script>
   <script defer src="js/remo-analytics.js?v=1"></script>
 
   <noscript>

@@ -11025,7 +11025,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes >550 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '183';
+const REMO_ASSET_VER = '184';
 
 let _remoLeafletPromise = null;
 function ensureLeafletLoaded() {
