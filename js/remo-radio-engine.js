@@ -59,6 +59,23 @@
     return null;
   }
 
+  async function _getAdminIdToken() {
+    try {
+      const auth = (window.REMO_STORE && window.REMO_STORE.fbAuth) ||
+        (typeof firebase !== 'undefined' && firebase.auth && firebase.auth());
+      const u = auth && auth.currentUser;
+      if (u && typeof u.getIdToken === 'function') {
+        return await u.getIdToken();
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  const RADIO_API_URL = '/.netlify/functions/remo-radio-admin';
+  function _canUseRadioApi() {
+    return typeof fetch === 'function' && typeof window !== 'undefined' && /^https?:$/i.test(window.location.protocol);
+  }
+
   function _radioFlagHtml(iconOrObj, fallback, w, h) {
     if (window.REMO_FLAGS && typeof window.REMO_FLAGS.renderFlagOrIconHtml === 'function') {
       return window.REMO_FLAGS.renderFlagOrIconHtml(iconOrObj, fallback, w, h);
@@ -237,61 +254,46 @@
 
     async loadOfficialPlaylist(force = false) {
       if (this._officialLoaded && !force) return this.officialTracks;
-      const db = _getDb();
-      if (!db) return this.officialTracks;
-      try {
-        const tracks = [];
-        // Primary: remo_public_settings/official_radio (public read, strictly Admin-only write — works on existing live rules!)
+      let tracks = [];
+      let loadedFromServer = false;
+
+      // Primary: Serverless endpoint (works for all visitors regardless of Firestore client rules)
+      if (_canUseRadioApi()) {
         try {
-          const pubDoc = await db.collection('remo_public_settings').doc('official_radio').get();
-          if (pubDoc.exists) {
-            const arr = (pubDoc.data() || {}).tracks;
-            if (Array.isArray(arr)) {
-              arr.forEach((d) => {
-                if (d && d.audioUrl && /^https:\/\//i.test(d.audioUrl)) {
-                  tracks.push({
-                    id: String(d.id || ('tr_' + Date.now())),
-                    title: String(d.title || 'REMO Track').slice(0, 80),
-                    subtitle: String(d.subtitle || 'REMO Original Audio').slice(0, 100),
-                    mood: String(d.mood || 'REMO MP3').slice(0, 20),
-                    audioUrl: d.audioUrl,
-                    storagePath: d.storagePath || '',
-                    durationSec: Math.max(15, Number(d.durationSec || 180)),
-                    createdAt: Number(d.createdAt || 0)
-                  });
-                }
-              });
+          const resp = await fetch(`${RADIO_API_URL}?action=get_official`, { cache: 'no-store' });
+          if (resp && resp.ok) {
+            const data = await resp.json();
+            if (data && data.ok && Array.isArray(data.tracks)) {
+              tracks = data.tracks.filter((d) => d && d.audioUrl && /^https:\/\//i.test(d.audioUrl));
+              loadedFromServer = true;
             }
           }
         } catch (_) {}
+      }
 
-        // Secondary: remo_official_radio collection (if deployed)
-        try {
-          const snap = await db.collection('remo_official_radio').orderBy('createdAt', 'asc').limit(60).get();
-          snap.forEach((doc) => {
-            const d = doc.data() || {};
-            if (d.audioUrl && /^https:\/\//i.test(d.audioUrl) && !tracks.some((t) => t.audioUrl === d.audioUrl)) {
-              tracks.push({
-                id: doc.id,
-                title: String(d.title || 'REMO Track').slice(0, 80),
-                subtitle: String(d.subtitle || 'REMO Original Audio').slice(0, 100),
-                mood: String(d.mood || 'REMO MP3').slice(0, 20),
-                audioUrl: d.audioUrl,
-                storagePath: d.storagePath || '',
-                durationSec: Math.max(15, Number(d.durationSec || 180)),
-                createdAt: Number(d.createdAt || 0)
-              });
+      // Fallback: direct Firestore read if local/offline
+      if (!loadedFromServer) {
+        const db = _getDb();
+        if (db) {
+          try {
+            const pubDoc = await db.collection('remo_public_settings').doc('official_radio').get();
+            if (pubDoc.exists) {
+              const d = pubDoc.data() || {};
+              const arr = d.jsonPayload ? (JSON.parse(d.jsonPayload).tracks || []) : (d.tracks || []);
+              if (Array.isArray(arr)) {
+                tracks = arr.filter((t) => t && t.audioUrl && /^https:\/\//i.test(t.audioUrl));
+              }
             }
-          });
-        } catch (_) {}
-
-        this.officialTracks = tracks;
-        this._officialLoaded = true;
-        this._rebuildStationsList();
-        if (document.getElementById('remoRadioModal')?.classList.contains('open')) {
-          renderRadioStationsList();
+          } catch (_) {}
         }
-      } catch (_) {}
+      }
+
+      this.officialTracks = tracks;
+      this._officialLoaded = true;
+      this._rebuildStationsList();
+      if (document.getElementById('remoRadioModal')?.classList.contains('open')) {
+        renderRadioStationsList();
+      }
       return this.officialTracks;
     }
 
@@ -302,7 +304,7 @@
       }
       if (this._adminPrivateLoaded && !force) return this.adminPrivateStations;
 
-      // Instant local cache for Admin while Firestore loads
+      // Instant local cache for Admin while cloud loads
       let localCached = [];
       try {
         const cached = JSON.parse(localStorage.getItem(ADMIN_PRIVATE_CACHE_KEY) || '[]');
@@ -313,39 +315,42 @@
       } catch (_) {}
 
       const prevJson = JSON.stringify(this.adminPrivateStations || []);
-      const db = _getDb();
       let cloudStations = null;
-      if (db) {
-        // Primary: remo_html_vault/admin_private_radio (already locked strictly to isAdmin() in live Firestore rules!)
-        const refs = [
-          db.collection('remo_html_vault').doc('admin_private_radio'),
-          db.collection('remo_admin_private').doc('radio_bookmarks')
-        ];
-        for (let i = 0; i < refs.length; i++) {
+
+      // Primary: Verified Admin Serverless Endpoint (uses active Level 2 Service Account!)
+      if (_canUseRadioApi()) {
+        const idToken = await _getAdminIdToken();
+        if (idToken) {
           try {
-            const doc = await refs[i].get();
-            if (doc.exists) {
-              const data = doc.data() || {};
-              if (Array.isArray(data.stations) && data.stations.length) {
+            const resp = await fetch(RADIO_API_URL, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${idToken}`
+              },
+              body: JSON.stringify({ action: 'get_private_fm' })
+            });
+            if (resp && resp.ok) {
+              const data = await resp.json();
+              if (data && data.ok && Array.isArray(data.stations) && data.stations.length) {
                 cloudStations = data.stations.filter((s) => s && s.streamUrl && /^https:\/\//i.test(s.streamUrl));
-                break;
               }
             }
           } catch (_) {}
         }
-
-        if (cloudStations && cloudStations.length) {
-          this.adminPrivateStations = cloudStations;
-          try { localStorage.setItem(ADMIN_PRIVATE_CACHE_KEY, JSON.stringify(this.adminPrivateStations)); } catch (_) {}
-          this._lastAdminSyncMsg = `✅ ${this.adminPrivateStations.length} stations loaded from private Admin Cloud.`;
-        } else if (localCached.length > 0) {
-          // Auto-promote Admin's existing PC local stations straight to Cloud so Phone gets them automatically!
-          this._adminPrivateLoaded = true;
-          await this.saveAdminPrivateStations(localCached);
-          return this.adminPrivateStations;
-        }
-        this._adminPrivateLoaded = true;
       }
+
+      if (cloudStations && cloudStations.length) {
+        this.adminPrivateStations = cloudStations;
+        try { localStorage.setItem(ADMIN_PRIVATE_CACHE_KEY, JSON.stringify(this.adminPrivateStations)); } catch (_) {}
+        this._lastAdminSyncMsg = `✅ ${this.adminPrivateStations.length} stations loaded from private Admin Cloud.`;
+      } else if (localCached.length > 0) {
+        // Auto-promote Admin's existing PC local stations straight to Cloud so Phone gets them automatically!
+        this._adminPrivateLoaded = true;
+        await this.saveAdminPrivateStations(localCached);
+        return this.adminPrivateStations;
+      }
+      this._adminPrivateLoaded = true;
 
       if (JSON.stringify(this.adminPrivateStations || []) !== prevJson &&
           document.getElementById('remoRadioModal')?.classList.contains('open') &&
@@ -377,31 +382,40 @@
         }));
       this.adminPrivateStations = clean;
       try { localStorage.setItem(ADMIN_PRIVATE_CACHE_KEY, JSON.stringify(clean)); } catch (_) {}
-      // Render immediately so Admin sees stations right away (0ms latency)
       renderRadioStationsList();
 
       let cloudSynced = false;
       let lastErr = '';
-      const db = _getDb();
-      if (db) {
-        const payload = { stations: clean, updatedAt: Date.now() };
-        const refs = [
-          db.collection('remo_html_vault').doc('admin_private_radio'),
-          db.collection('remo_admin_private').doc('radio_bookmarks')
-        ];
-        for (let i = 0; i < refs.length; i++) {
+
+      if (_canUseRadioApi()) {
+        const idToken = await _getAdminIdToken();
+        if (!idToken) {
+          lastErr = 'Missing Firebase Admin login token';
+        } else {
           try {
-            await refs[i].set(payload, { merge: true });
-            cloudSynced = true;
-            break;
+            const resp = await fetch(RADIO_API_URL, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${idToken}`
+              },
+              body: JSON.stringify({ action: 'save_private_fm', stations: clean })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (resp.ok && data && data.ok) {
+              cloudSynced = true;
+            } else {
+              lastErr = (data && data.error) || `HTTP ${resp.status}`;
+            }
           } catch (err) {
-            lastErr = (err && (err.code || err.message)) || 'sync_error';
+            lastErr = (err && err.message) || 'network_error';
           }
         }
       }
+
       this._lastAdminSyncMsg = cloudSynced
         ? `✅ ${clean.length} stations synced privately to Admin Cloud (PC & Phone)!`
-        : `⚠️ Saved locally only (${lastErr || 'not signed into Firebase Admin'}).`;
+        : `⚠️ Saved locally only (${lastErr || 'offline'}).`;
       const stEl = document.getElementById('admPrivFmStatus');
       if (stEl) {
         stEl.style.color = cloudSynced ? '#6ee7b7' : '#fbbf24';
@@ -1153,9 +1167,8 @@
     }
 
     const storage = _getStorage();
-    const db = _getDb();
-    if (!storage || !db) {
-      if (typeof window.remoToast === 'function') window.remoToast('Firebase Storage/Firestore unavailable.');
+    if (!storage) {
+      if (typeof window.remoToast === 'function') window.remoToast('Firebase Storage unavailable.');
       return;
     }
 
@@ -1172,25 +1185,24 @@
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
       const ts = Date.now();
 
-      // Try dedicated remo_radio_audio first (50MB if new storage.rules published),
-      // then seamlessly fallback to existing live-authorized remo_media folder (up to 15MB, works immediately!)
-      let storagePath = `remo_radio_audio/${ts}_${safeName}`;
+      let storagePath = '';
       let audioUrl = '';
-      try {
-        const ref1 = storage.ref().child(storagePath);
-        await ref1.put(file, { contentType, cacheControl: 'public, max-age=31536000' });
-        audioUrl = await ref1.getDownloadURL();
-      } catch (err1) {
-        if (file.size <= 15 * 1024 * 1024) {
-          storagePath = `remo_media/official_radio_${ts}_${safeName}`;
-          const ref2 = storage.ref().child(storagePath);
-          await ref2.put(file, { contentType, cacheControl: 'public, max-age=31536000' });
-          audioUrl = await ref2.getDownloadURL();
-        } else {
+      if (file.size <= 15 * 1024 * 1024) {
+        storagePath = `remo_media/official_radio_${ts}_${safeName}`;
+        const ref = storage.ref().child(storagePath);
+        await ref.put(file, { contentType, cacheControl: 'public, max-age=31536000' });
+        audioUrl = await ref.getDownloadURL();
+      } else {
+        try {
+          storagePath = `remo_radio_audio/${ts}_${safeName}`;
+          const refBig = storage.ref().child(storagePath);
+          await refBig.put(file, { contentType, cacheControl: 'public, max-age=31536000' });
+          audioUrl = await refBig.getDownloadURL();
+        } catch (_) {
           throw new Error(
             lang === 'fr'
-              ? `Ce fichier fait ${mb} Mo (limite Storage actuelle : 15 Mo). Convertissez le .WAV en .MP3 (~3–6 Mo, 10× plus rapide sur mobile) puis réessayez !`
-              : `This file is ${mb} MB (current live Storage limit: 15 MB). Convert .WAV to .MP3 (~3–6 MB, 10× faster on mobile) and upload again!`
+              ? `Ce fichier fait ${mb} Mo (limite actuelle : 15 Mo). Convertissez le .WAV en .MP3 (~3–6 Mo, 10× plus rapide sur mobile) puis réessayez !`
+              : `This file is ${mb} MB (current limit: 15 MB). Convert .WAV to .MP3 (~3–6 MB, 10× faster on mobile) and upload again!`
           );
         }
       }
@@ -1207,11 +1219,21 @@
       };
 
       const nextTracks = [...(radioEngine.officialTracks || []), newTrack];
-      // Save to remo_public_settings/official_radio (public read, strictly Admin-only write — already live in Firestore!)
-      await db.collection('remo_public_settings').doc('official_radio').set({
-        tracks: nextTracks,
-        updatedAt: Date.now()
-      }, { merge: true });
+      // Save via Verified Admin Serverless Endpoint (uses active Level 2 Service Account — zero Firestore permission errors!)
+      const idToken = await _getAdminIdToken();
+      if (!idToken) throw new Error('Admin Firebase login required.');
+      const saveResp = await fetch(RADIO_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`
+        },
+        body: JSON.stringify({ action: 'save_official', tracks: nextTracks })
+      });
+      const saveData = await saveResp.json().catch(() => ({}));
+      if (!saveResp.ok || !saveData.ok) {
+        throw new Error((saveData && saveData.error) || `Server save failed (${saveResp.status})`);
+      }
 
       if (fileInp) fileInp.value = '';
       if (titleInp) titleInp.value = '';
@@ -1232,15 +1254,20 @@
   window.adminDeleteOfficialRadioTrack = async function (ev, trackDocId, storagePath) {
     if (ev) ev.stopPropagation();
     if (!_isAdmin() || !trackDocId) return;
-    const db = _getDb();
-    if (!db) return;
     try {
       const remaining = (radioEngine.officialTracks || []).filter((t) => t.id !== trackDocId);
-      await db.collection('remo_public_settings').doc('official_radio').set({
-        tracks: remaining,
-        updatedAt: Date.now()
-      }, { merge: true });
-      db.collection('remo_official_radio').doc(trackDocId).delete().catch(() => {});
+      const idToken = await _getAdminIdToken();
+      if (!idToken) throw new Error('Admin Firebase login required.');
+      const delResp = await fetch(RADIO_API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`
+        },
+        body: JSON.stringify({ action: 'save_official', tracks: remaining })
+      });
+      const delData = await delResp.json().catch(() => ({}));
+      if (!delResp.ok || !delData.ok) throw new Error((delData && delData.error) || 'Delete failed');
       if (storagePath) {
         const storage = _getStorage();
         if (storage) storage.ref().child(storagePath).delete().catch(() => {});
