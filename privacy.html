@@ -42,6 +42,7 @@
     .badge-highlight{background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:12px 16px;color:#e0f2fe;font-size:0.88rem;margin:12px 0}
     footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.82rem;color:var(--muted)}
   </style>
+  <script defer src="/js/remo-analytics.js?v=1"></script>
 </head>
 <body>
   <div class="wrap">
@@ -63,7 +64,7 @@
         <div class="eyebrow">🔒 PRIVACY &amp; DATA PROTECTION • GDPR &amp; LAW 25 COMPLIANT</div>
         <h1>Privacy Policy &amp; Citizen Protection</h1>
         <p class="lead">REMO World is engineered with Privacy-by-Design. We collect the absolute minimum data required to deliver world city exploration, with zero advertising tracker brokers.</p>
-        <div class="meta-tag">Effective Date: November 3, 2026 • Version 1.0</div>
+        <div class="meta-tag">Effective Date: November 3, 2026 • Updated: November 30, 2026 • Version 1.1</div>
       </section>
 
       <section class="doc-section">
@@ -95,8 +96,14 @@
       </section>
 
       <section class="doc-section">
-        <h2>3. Zero Third-Party Ad-Tracker Brokers</h2>
-        <p>REMO World does not sell, lease, or monetize your personal information with third-party advertising brokers or data harvesters. We do not use cross-site tracking cookies. Storage on your device (localStorage and Firebase session) is strictly functional for maintaining your logged-in state and language preferences.</p>
+        <h2>3. Zero Third-Party Ad-Tracker Brokers &amp; Optional Audience Analytics</h2>
+        <p>REMO World does not sell, lease, or monetize your personal information with third-party advertising brokers or data harvesters. We do not use advertising cookies. Storage on your device (localStorage and Firebase session) is strictly functional for maintaining your logged-in state and language preferences.</p>
+        <p><strong>Audience measurement (only with your consent):</strong> to understand which features are useful and fix what doesn't work, we use <strong>Google Analytics 4</strong> (Google LLC) and <strong>Microsoft Clarity</strong> (Microsoft Corporation). These tools are <em>never loaded</em> and set <em>no cookies</em> unless you click “Accept” on the consent banner. When enabled, they collect pseudonymous usage data: pages viewed, clicks and feature usage, approximate country/city derived from IP, device and browser type, and (Clarity) anonymized session replays with form inputs masked. Advertising features and ad personalization are disabled. Data may be processed outside your country under the providers’ standard contractual safeguards; Google Analytics data is retained for 14 months.</p>
+        <ul>
+          <li><strong>Cookies used after consent:</strong> <code>_ga</code>, <code>_ga_*</code> (Google Analytics, up to 13 months); <code>_clck</code>, <code>_clsk</code> (Microsoft Clarity, up to 1 year).</li>
+          <li><strong>Your choice is remembered for 6 months</strong>, after which we ask again. Declining has no effect on any REMO feature.</li>
+          <li><strong>Change your mind at any time:</strong> <button type="button" onclick="window.REMO_ANALYTICS ? REMO_ANALYTICS.openConsent() : null" style="cursor:pointer;background:rgba(56,189,248,0.12);color:#7dd3fc;border:1px solid rgba(56,189,248,0.45);border-radius:8px;padding:4px 10px;font:inherit;font-weight:700;">🍪 Cookie settings</button></li>
+        </ul>
       </section>
 
       <section class="doc-section">

@@ -11480,15 +11480,6 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (e.key.toLowerCase() === 'g') switchRemoView('cards');
     else if (e.key.toLowerCase() === 'a') switchRemoView('arena');
   });
-
-  // 🌐 Holographic Onboarding Welcome Splash Screen (Only when explicitly requested via ?welcome=1 or ?onboarding=1)
-  if (params.has('welcome') || params.has('onboarding')) {
-    setTimeout(() => {
-      if (typeof showWelcomeSplashScreen === 'function') {
-        showWelcomeSplashScreen(true);
-      }
-    }, 400);
-  }
 });
 
 /* ── FEATURE 4: LIVE CITY WIDGET EMBED STUDIO CONTROLLER ── */
@@ -13740,93 +13731,6 @@ window.ringRemoCoinChime = ringRemoCoinChime;
 window.setRemoCoin3DSerial = setRemoCoin3DSerial;
 window.setRemoCoin3DAlloy = setRemoCoin3DAlloy;
 
-/* ══════════════════════════════════════════════════════════════════════
-   🌐 HOLOGRAPHIC ONBOARDING WELCOME SPLASH SCREEN (3-SECOND VIRAL POP)
-   ══════════════════════════════════════════════════════════════════════ */
-let welcomeSplashTimerInterval = null;
-let welcomeSplashTimeoutId = null;
-
-function showWelcomeSplashScreen(force = false) {
-  const splash = document.getElementById('remoWelcomeSplash');
-  if (!splash) return;
-
-  const params = new URLSearchParams(window.location.search);
-  const hasWelcomeParam = params.has('welcome') || params.has('onboarding');
-  const hasRefParam = params.has('ref');
-  const isDirectSeoEntry = params.get('from') === 'seo' || params.has('open') || params.has('post') || params.has('tv') || params.has('focus');
-  if (!force && (params.has('post') || params.has('tv') || params.has('focus') || (isDirectSeoEntry && !hasWelcomeParam && !hasRefParam))) {
-    localStorage.setItem('remo_welcome_splash_seen', '1');
-    return;
-  }
-  const alreadySeen = localStorage.getItem('remo_welcome_splash_seen');
-
-  if (!force && alreadySeen && !hasWelcomeParam && !hasRefParam) {
-    return;
-  }
-
-  const u = REMO_STORE.getCurrentUser() || REMO_STORE.ensureGuestOrCitizen('REMO Pioneer', '', 'montreal');
-  const pNumEl = document.getElementById('welcomeSplashPassportNum');
-  if (pNumEl) {
-    const rawNum = (u && u.passportNum) ? String(u.passportNum) : '0001';
-    pNumEl.textContent = rawNum.startsWith('#') ? rawNum : `#${rawNum}`;
-  }
-
-  if (typeof REMO_I18N !== 'undefined' && REMO_I18N.applyDOM) {
-    REMO_I18N.applyDOM(splash);
-  }
-
-  splash.classList.add('show');
-
-  // Spawn introductory burst of golden coins
-  if (typeof spawnRemoCoinsFX === 'function') {
-    setTimeout(() => spawnRemoCoinsFX(8), 250);
-  }
-
-  // 3-second animated countdown
-  let secondsLeft = 3;
-  const secEl = document.getElementById('welcomeSplashSeconds');
-  if (secEl) secEl.textContent = '3';
-
-  if (welcomeSplashTimerInterval) clearInterval(welcomeSplashTimerInterval);
-  if (welcomeSplashTimeoutId) clearTimeout(welcomeSplashTimeoutId);
-
-  welcomeSplashTimerInterval = setInterval(() => {
-    secondsLeft--;
-    if (secEl) secEl.textContent = Math.max(0, secondsLeft);
-    if (secondsLeft <= 0) {
-      clearInterval(welcomeSplashTimerInterval);
-      welcomeSplashTimerInterval = null;
-    }
-  }, 1000);
-
-  welcomeSplashTimeoutId = setTimeout(() => {
-    dismissWelcomeSplash();
-  }, 3500);
-}
-
-function dismissWelcomeSplash() {
-  const splash = document.getElementById('remoWelcomeSplash');
-  if (welcomeSplashTimerInterval) {
-    clearInterval(welcomeSplashTimerInterval);
-    welcomeSplashTimerInterval = null;
-  }
-  if (welcomeSplashTimeoutId) {
-    clearTimeout(welcomeSplashTimeoutId);
-    welcomeSplashTimeoutId = null;
-  }
-  if (splash) {
-    splash.classList.remove('show');
-  }
-  localStorage.setItem('remo_welcome_splash_seen', '1');
-
-  // Celebratory coins burst on entering the 4D world
-  if (typeof spawnRemoCoinsFX === 'function') {
-    spawnRemoCoinsFX(10);
-  }
-}
-
-window.showWelcomeSplashScreen = showWelcomeSplashScreen;
-window.dismissWelcomeSplash = dismissWelcomeSplash;
 window.handleTouchDoubleTap = handleTouchDoubleTap;
 window.flipPost3DCard = flipPost3DCard;
 window.savePostCardToAlbum = savePostCardToAlbum;
