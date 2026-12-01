@@ -2449,14 +2449,74 @@ function toggleTkWidgetTray(postId, ev) {
 }
 window.toggleTkWidgetTray = toggleTkWidgetTray;
 
+function _buildPostDetailsExtrasHtml(p, city, lang, u, isAdm, isPostOwner) {
+  if (!p || !p.id) return '';
+  const sealed = isPostCapsuleSealed(p);
+  const xray = isAdminXrayOpen(p.id);
+  const hiddenByCapsule = sealed && !xray;
+  const mysteryMasked = Boolean(p.mysteryCity && !isPostOwner && typeof isMysteryCityMaskedForViewer === 'function' && isMysteryCityMaskedForViewer(p, u));
+  const tcRecipient = (p.mediaType === 'text_card') ? getEffectiveTextCardRecipient(p) : '';
+  const showTcReplyBar = Boolean(
+    p.mediaType === 'text_card' &&
+    (tcRecipient || (window._deepLinkedPostId && window._deepLinkedPostId === p.id))
+  );
+  const voiceResolved = p.voiceUrl ? RemoMediaDB.resolveSyncOrPlaceholder(p.voiceUrl) : '';
+  const voiceIdbAttr = p.voiceUrl && String(p.voiceUrl).startsWith('idb://') ? `data-idb-src="${p.voiceUrl}"` : '';
+
+  const tcBarHtml = (!hiddenByCapsule && showTcReplyBar) ? `
+    <div class="tc-dedicated-reply-bar">
+      <span class="tc-dedicated-reply-txt">${tcRecipient ? escapeHtmlStr(t('tc_dedicated_banner', { name: tcRecipient })) : `✍️ @${escapeHtmlStr(p.authorName || 'Citizen')}`}</span>
+      <button type="button" class="tc-send-back-btn" onclick="closePostActionsModal();openReplyTextCardTo('${escapeJsSingleArg(p.authorName || '')}', '${escapeJsSingleArg(city.id)}')">${escapeHtmlStr(t('tc_send_back_btn'))}</button>
+    </div>` : '';
+  const distBridgeHtml = mysteryMasked ? '' : getInterCityDistanceBridge(city, lang);
+  const mysteryHtml = !hiddenByCapsule && typeof renderMysteryCityWidget === 'function' ? renderMysteryCityWidget(p, city, lang, u, isPostOwner) : '';
+  const winBarHtml = (!hiddenByCapsule && !mysteryMasked && (p.duetOf || p.isWorldWindow) && typeof renderWorldWindowActionsBar === 'function')
+    ? renderWorldWindowActionsBar(p, lang)
+    : '';
+  const secretSpotHtml = p.isSecretSpot ? `
+    <div class="secret-spot-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
+        <span style="font-family:'Orbitron',sans-serif;font-size:0.78rem;font-weight:900;color:#38bdf8;letter-spacing:0.5px;">
+          🗺️ ${lang === 'fr' ? 'LIEU SECRET URBAIN' : 'URBAN SECRET SPOT'}
+        </span>
+        <button type="button" class="btn-cyber" style="padding:4px 9px;font-size:0.72rem;background:#0284c7;" onclick="closePostActionsModal();focusCityOnRadar('${p.cityId}')">
+          🧭 ${lang === 'fr' ? 'Radar GPS' : 'GPS Radar'}
+        </button>
+      </div>
+      <b style="font-size:0.86rem;color:#f8fafc;display:block;">${escapeHtmlStr(p.secretSpotTitle || '')}</b>
+      ${p.secretSpotClue ? `
+        <div style="font-size:0.78rem;color:#94a3b8;margin-top:3px;font-style:italic;">
+          💡 <span style="color:#cbd5e1;">${lang === 'fr' ? 'Indice' : 'Clue'}:</span> "${escapeHtmlStr(p.secretSpotClue)}"
+        </div>
+      ` : ''}
+    </div>` : '';
+  const bountyHtml = renderFeedBountyWidget(p, lang);
+  const lookHtml = hiddenByCapsule ? '' : renderLookRatingWidget(p, lang, u);
+  const pollHtml = hiddenByCapsule ? '' : renderPostPollWidget(p, lang, u);
+  const capsuleHtml = hiddenByCapsule ? '' : renderSecretCapsuleWidget(p, lang, u);
+  const viralHtml = hiddenByCapsule ? '' : renderViralGoalWidget(p, lang, isAdm);
+  const audioHtml = (!hiddenByCapsule && p.voiceUrl) ? `<audio src="${voiceResolved}" ${voiceIdbAttr} controls style="width:100%;height:34px;margin-top:6px;"></audio>` : '';
+  const htmlGameLb = (!hiddenByCapsule && typeof isHtmlPostArcadeGame === 'function' && isHtmlPostArcadeGame(p)) ? renderHtmlGameLeaderboardWidget(p, lang, u) : '';
+
+  return [
+    distBridgeHtml,
+    tcBarHtml,
+    mysteryHtml,
+    winBarHtml,
+    secretSpotHtml,
+    bountyHtml,
+    lookHtml,
+    pollHtml,
+    capsuleHtml,
+    viralHtml,
+    audioHtml,
+    htmlGameLb
+  ].filter(Boolean).join('');
+}
+
 function renderSinglePostCardHtml(p, lang, u, isAdm) {
   try {
     if (!p || !p.id) return '';
-    const tcRecipient = (p.mediaType === 'text_card') ? getEffectiveTextCardRecipient(p) : '';
-    const showTcReplyBar = Boolean(
-      p.mediaType === 'text_card' &&
-      (tcRecipient || (window._deepLinkedPostId && window._deepLinkedPostId === p.id))
-    );
     const city = getCityById(p.cityId) || getCityById('montreal') || { id: 'montreal', name_en: 'Montreal', name_fr: 'Montréal', flag: '⚜️', code: 'MTL' };
     const wx = (typeof REMO_WEATHER !== 'undefined' && REMO_WEATHER.getCityLiveStatus)
       ? (REMO_WEATHER.getCityLiveStatus(city) || { icon: '🌤️', tempC: 20, isSurge: false, timeStr: '12:00' })
@@ -2465,28 +2525,16 @@ function renderSinglePostCardHtml(p, lang, u, isAdm) {
     const xray = isAdminXrayOpen(p.id);
     const hiddenByCapsule = sealed && !xray;
     const mboxLocked = isPostMysteryBoxLocked(p, u);
-    const teaserTxt = lang === 'fr'
-      ? (p.capsuleTeaser_fr || p.capsuleTeaser_en || 'Capsule mystère scellée...')
-      : (p.capsuleTeaser_en || p.capsuleTeaser_fr || 'Mystery capsule sealed...');
     const rawCap = hiddenByCapsule
-      ? `🔒 ${teaserTxt}`
+      ? (lang === 'fr' ? (p.capsuleTeaser_fr || p.capsuleTeaser_en || '') : (p.capsuleTeaser_en || p.capsuleTeaser_fr || ''))
       : String((lang === 'fr' ? (p.caption_fr || p.caption_en) : (p.caption_en || p.caption_fr)) || '').replace(/^(?:🇬🇧|🇫🇷)\s+/u, '');
-    const formattedCap = escapeHtmlStr(rawCap || '').replace(/#([\w\u00C0-\u024F]+)/g, `<span class="hashtag" onclick="renderSocialFeed('#$1', true)">#$1</span>`);
     const liked = Boolean(u && (p.likes || []).includes(u.uid));
     const interactiveNoTilt = hiddenByCapsule || mboxLocked || p.mediaType === 'html_app' || p.mediaType === 'before_after' || p.mediaType === 'video_link' || Boolean(p.externalUrl) || Boolean(p.odysseyChallenge);
-    const voiceResolved = p.voiceUrl ? RemoMediaDB.resolveSyncOrPlaceholder(p.voiceUrl) : '';
-    const voiceIdbAttr = p.voiceUrl && String(p.voiceUrl).startsWith('idb://') ? `data-idb-src="${p.voiceUrl}"` : '';
     const cityMayor = (REMO_STORE && REMO_STORE.getCityMayor) ? REMO_STORE.getCityMayor(p.cityId) : null;
     const isMayor = cityMayor && cityMayor.uid === p.uid;
     const cosm = (REMO_STORE && REMO_STORE.getUserCosmetics) ? REMO_STORE.getUserCosmetics(p.uid) : { frameClass: '', title_fr: '', title_en: '' };
     const authorUser = (REMO_STORE.state.users || []).find((usr) => usr && ((p.uid && usr.uid === p.uid) || (p.authorName && usr.name && usr.name.toLowerCase() === p.authorName.toLowerCase())));
     const authorAvatarUrl = p.authorAvatar || (typeof REMO_STORE.getUserAvatar === 'function' ? REMO_STORE.getUserAvatar(p.uid || p.authorName) : '') || (authorUser && authorUser.avatarUrl) || '';
-    const dualPair = hiddenByCapsule
-      ? { en: `🔒 ${p.capsuleTeaser_en || teaserTxt}`, fr: `🔒 ${p.capsuleTeaser_fr || teaserTxt}` }
-      : buildPostBilingualPair(p);
-    const isDualOpen = !!(window._openTranslatedPosts && window._openTranslatedPosts[p.id]);
-    const isTkCapOpen = !!(window._openTkCaptions && window._openTkCaptions[p.id]);
-    const isTkTrayOpen = !!(window._openTkWidgetTrays && window._openTkWidgetTrays[p.id]);
     const isPostOwner = Boolean(u && (
       (p.uid && u.uid === p.uid) ||
       (p.authorUid && u.uid === p.authorUid) ||
@@ -2494,70 +2542,19 @@ function renderSinglePostCardHtml(p, lang, u, isAdm) {
       (u.name && p.authorName && u.name.trim().toLowerCase() === p.authorName.trim().toLowerCase())
     ));
     const mysteryMasked = Boolean(p.mysteryCity && !isPostOwner && typeof isMysteryCityMaskedForViewer === 'function' && isMysteryCityMaskedForViewer(p, u));
-
-    const tcBarHtml = (!hiddenByCapsule && showTcReplyBar) ? `
-      <div class="tc-dedicated-reply-bar">
-        <span class="tc-dedicated-reply-txt">${tcRecipient ? escapeHtmlStr(t('tc_dedicated_banner', { name: tcRecipient })) : `✍️ @${escapeHtmlStr(p.authorName || 'Citizen')}`}</span>
-        <button type="button" class="tc-send-back-btn" onclick="openReplyTextCardTo('${escapeJsSingleArg(p.authorName || '')}', '${escapeJsSingleArg(city.id)}')">${escapeHtmlStr(t('tc_send_back_btn'))}</button>
-      </div>` : '';
-    const mysteryHtml = !hiddenByCapsule && typeof renderMysteryCityWidget === 'function' ? renderMysteryCityWidget(p, city, lang, u, isPostOwner) : '';
-    const winBarHtml = (!hiddenByCapsule && !mysteryMasked && (p.duetOf || p.isWorldWindow) && typeof renderWorldWindowActionsBar === 'function')
-      ? renderWorldWindowActionsBar(p, lang)
-      : '';
-    const secretSpotHtml = p.isSecretSpot ? `
-      <div class="secret-spot-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">
-          <span style="font-family:'Orbitron',sans-serif;font-size:0.78rem;font-weight:900;color:#38bdf8;letter-spacing:0.5px;">
-            🗺️ ${lang === 'fr' ? 'LIEU SECRET URBAIN' : 'URBAN SECRET SPOT'}
-          </span>
-          <button type="button" class="btn-cyber" style="padding:4px 9px;font-size:0.72rem;background:#0284c7;" onclick="focusCityOnRadar('${p.cityId}')">
-            🧭 ${lang === 'fr' ? 'Radar GPS' : 'GPS Radar'}
-          </button>
-        </div>
-        <b style="font-size:0.86rem;color:#f8fafc;display:block;">${escapeHtmlStr(p.secretSpotTitle || '')}</b>
-        ${p.secretSpotClue ? `
-          <div style="font-size:0.78rem;color:#94a3b8;margin-top:3px;font-style:italic;">
-            💡 <span style="color:#cbd5e1;">${lang === 'fr' ? 'Indice' : 'Clue'}:</span> "${escapeHtmlStr(p.secretSpotClue)}"
-          </div>
-        ` : ''}
-      </div>` : '';
-    const bountyHtml = renderFeedBountyWidget(p, lang);
-    const lookHtml = hiddenByCapsule ? '' : renderLookRatingWidget(p, lang, u);
-    const pollHtml = hiddenByCapsule ? '' : renderPostPollWidget(p, lang, u);
-    const capsuleHtml = hiddenByCapsule ? '' : renderSecretCapsuleWidget(p, lang, u);
-    const viralHtml = hiddenByCapsule ? '' : renderViralGoalWidget(p, lang, isAdm);
-    const audioHtml = (!hiddenByCapsule && p.voiceUrl) ? `<audio src="${voiceResolved}" ${voiceIdbAttr} controls style="width:100%;height:34px;margin-top:6px;"></audio>` : '';
-    const htmlGameLb = (!hiddenByCapsule && typeof isHtmlPostArcadeGame === 'function' && isHtmlPostArcadeGame(p)) ? renderHtmlGameLeaderboardWidget(p, lang, u) : '';
-    const adminBarHtml = renderAdminPostBar(p);
     const syncErrHtml = p._cloudSyncError ? `<button type="button" class="post-sync-retry-banner" onclick="retrySyncPostToCloud('${escapeJsSingleArg(p.id)}')" title="${escapeHtmlStr(p._cloudSyncError)}">${escapeHtmlStr(t('post_sync_retry_btn'))}</button>` : '';
-
-    const tkInteractiveHtml = [tcBarHtml, mysteryHtml, pollHtml, bountyHtml, lookHtml, capsuleHtml, viralHtml, secretSpotHtml, winBarHtml, audioHtml, htmlGameLb, adminBarHtml].filter(Boolean).join('');
-    const tkTriggerLabel = mysteryHtml
-      ? (lang === 'fr' ? '🕵️ Deviner la Ville (+10 🪙)' : '🕵️ Guess City (+10 🪙)')
-      : pollHtml
-        ? (lang === 'fr' ? '📊 Voter au Sondage' : '📊 Vote in Poll')
-        : bountyHtml
-          ? (lang === 'fr' ? '🎁 Réclamer Prime 🪙' : '🎁 Claim Bounty 🪙')
-          : lookHtml
-            ? (lang === 'fr' ? '⭐ Noter le Avant/Après' : '⭐ Rate Glow-Up')
-            : htmlGameLb
-              ? (lang === 'fr' ? '🏆 Classement & Défi' : '🏆 Game Scores')
-              : secretSpotHtml
-                ? (lang === 'fr' ? '🗺️ Lieu Secret GPS' : '🗺️ Secret Spot')
-                : adminBarHtml
-                  ? (lang === 'fr' ? '🛡️ Outils Admin' : '🛡️ Admin Tools')
-                  : (lang === 'fr' ? '✨ Activité & Audio' : '✨ Interactive');
+    const hasSheetDetails = Boolean(
+      (rawCap && rawCap.trim()) ||
+      p.poll || p.bounty || p.lookRating || p.mysteryCity ||
+      p.secretCapsule || p.viralGoal || p.isSecretSpot || p.voiceUrl ||
+      (typeof isHtmlPostArcadeGame === 'function' && isHtmlPostArcadeGame(p)) ||
+      p.duetOf || p.isWorldWindow || isAdm
+    );
 
     const isMobileFeedViewport = typeof window !== 'undefined' && window.innerWidth <= 860;
-    const lazyDualBoxHtml = isDualOpen
-      ? `<div class="bilingual-dual-box open" style="margin-top:4px;font-size:0.74rem;">
-           <div><b style="color:#38bdf8;">🇬🇧 EN:</b> ${escapeHtmlStr(dualPair.en)}</div>
-           <div><b style="color:#fbbf24;">🇫🇷 FR:</b> ${escapeHtmlStr(dualPair.fr)}</div>
-         </div>`
-      : '';
-
     const isCarouselPost = Boolean(p.mediaType === 'carousel' && Array.isArray(p.mediaUrls) && p.mediaUrls.length > 1);
     const isVideoLinkPost = Boolean(p.mediaType === 'video_link' || p.externalUrl);
+    const moreTitle = lang === 'fr' ? 'Texte, Traduction EN⇄FR, Détails & Options' : 'Caption, EN⇄FR, Details & Options';
 
     return `
       <article id="post_card_${p.id}" class="post-card ${isPostBoostActive(p) || p.pinned || sealed ? 'boosted' : ''} ${p.mediaType === 'html_app' ? 'is-html-app' : ''} ${p.mediaType === 'city_versus' ? 'is-city-versus' : ''} ${p.mediaType === 'before_after' ? 'is-before-after' : ''} ${isCarouselPost ? 'is-carousel' : ''} ${isVideoLinkPost ? 'is-video-link' : ''}" ${interactiveNoTilt ? '' : 'onmousemove="applyHoloTilt(event, this)" onmouseleave="resetHoloTilt(this)"'}>
@@ -2573,20 +2570,13 @@ function renderSinglePostCardHtml(p, lang, u, isAdm) {
                   ${p.authorVerified ? '<span style="color:#38bdf8;flex-shrink:0;">✓</span>' : ''}
                   ${!mysteryMasked && isMayor ? `<span class="mayor-tag" title="${t('mayor_badge')}">👑</span>` : ''}
                 </div>
-                <div style="font-size:0.71rem;color:var(--muted);margin-top:1px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <div class="post-head-city-sub">
                   ${mysteryMasked
                     ? `<span class="mystery-masked-tag">${t('guess_masked_city')}</span>`
-                    : `<span style="cursor:pointer;color:#cbd5e1;" onclick="event.stopPropagation();filterFeedByCityFromMap('${city.id}')">${city.flag} ${escapeHtmlStr(getCityName(city, lang))}</span> · <span>🕒 ${wx.timeStr}</span>`}
-                  ${p.remixedFromAuthor ? ` · <span style="color:#34d399;">${t('post_remix_from')} @${escapeHtmlStr(p.remixedFromAuthor)}</span>` : ''}
+                    : `<span style="cursor:pointer;color:#94a3b8;" onclick="event.stopPropagation();filterFeedByCityFromMap('${city.id}')">${city.flag} ${escapeHtmlStr(getCityName(city, lang))}</span>`}
                 </div>
               </div>
             </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            ${mysteryMasked
-              ? `<span class="city-tag" style="color:#fde047;border-color:rgba(251,191,36,0.45);">🕵️ ???</span>`
-              : `<span class="city-tag ${wx.isSurge ? 'is-surge' : ''}" onclick="filterFeedByCityFromMap('${city.id}')">${wx.icon || '🌤️'} ${wx.tempC ?? 20}°${wx.isSurge ? ' ⚡2X' : ''}</span>`}
-            <button type="button" class="post-more-dot-btn" onclick="openPostActionsSheet('${p.id}')" title="${lang === 'fr' ? 'Options de la publication' : 'Post options'}">⋯</button>
           </div>
         </div>
 
@@ -2621,43 +2611,25 @@ function renderSinglePostCardHtml(p, lang, u, isAdm) {
           </div>
         </div>
 
-        <!-- Mobile TikTok Bottom-Left Clean Overlay (Rendered on mobile viewport only — zero duplicate DOM text on desktop) -->
+        <!-- Mobile Minimal Owner Pill Only (Caption, EN⇄FR, Widgets & Admin Tools live inside •••) -->
         <div class="tiktok-overlay-info">
           ${isMobileFeedViewport ? `
           ${syncErrHtml}
-          ${tkInteractiveHtml ? `
-            <button type="button" class="tk-ov-interact-pill" id="tk_widget_btn_${p.id}" onclick="toggleTkWidgetTray('${p.id}', event)">${tkTriggerLabel}</button>
-            <div class="tk-ov-widget-tray ${isTkTrayOpen ? 'open' : ''}" id="tk_widget_tray_${p.id}" onclick="event.stopPropagation()">${tkInteractiveHtml}</div>
-          ` : ''}
-          <div class="tk-ov-author-row">
+          <div class="tk-ov-clean-owner">
             <button type="button" class="tk-ov-author-btn" onclick="${p.isShowcase ? `openFocusTvModal('${escapeJsSingleArg(city.id)}')` : `openCitizenProfileModal('${escapeJsSingleArg(p.uid || '')}', '${escapeJsSingleArg(p.authorName || '')}')`}">
               <b>@${escapeHtmlStr(p.authorName)}</b>
               ${p.authorVerified ? '<span style="color:#38bdf8;">✓</span>' : ''}
               ${!mysteryMasked && isMayor ? '<span>👑</span>' : ''}
             </button>
             ${mysteryMasked
-              ? `<span class="tk-ov-city-pill" style="color:#fde047;">🕵️ ???</span>`
-              : `<button type="button" class="tk-ov-city-pill" onclick="filterFeedByCityFromMap('${city.id}')">${city.flag} ${escapeHtmlStr(getCityName(city, lang))} · ${wx.timeStr} · ${wx.icon || '🌤️'} ${wx.tempC ?? 20}°</button>`}
+              ? `<span class="tk-ov-city-mini" style="color:#fde047;">· 🕵️ ???</span>`
+              : `<button type="button" class="tk-ov-city-mini" onclick="event.stopPropagation();filterFeedByCityFromMap('${city.id}')">· ${city.flag} ${escapeHtmlStr(getCityName(city, lang))}</button>`}
           </div>
-          ${(formattedCap || p.mediaType === 'text_card') ? `
-            <div class="tk-ov-caption-wrap">
-              <div class="tk-ov-caption ${isTkCapOpen ? 'expanded' : ''}">${formattedCap}</div>
-              <div class="tk-ov-cap-tools">
-                ${(rawCap && rawCap.length > 72) ? `<button type="button" class="tk-ov-more-btn" onclick="toggleTkCaptionExpand('${p.id}', event)">${isTkCapOpen ? (lang === 'fr' ? 'moins' : 'less') : (lang === 'fr' ? 'plus' : 'more')}</button>` : ''}
-                <button type="button" class="tk-ov-tr-btn ${isDualOpen ? 'active' : ''}" onclick="event.stopPropagation();togglePostAutoTranslate('${p.id}')">🌐 EN⇄FR</button>
-              </div>
-              ${lazyDualBoxHtml}
-            </div>
-          ` : ''}
           ` : ''}
         </div>
 
-        <!-- Clean Sleek Post Body (Desktop) -->
-        <div class="post-body">
-          ${tcBarHtml}
-          ${mysteryMasked ? '' : getInterCityDistanceBridge(city, lang)}
-          ${mysteryHtml}
-          ${winBarHtml}
+        <!-- Clean Minimalist Desktop Action Bar (Caption, EN⇄FR, Widgets & Admin Tools live inside •••) -->
+        <div class="post-body ${syncErrHtml ? 'has-sync-err' : ''}">
           ${syncErrHtml}
 
           <div class="post-actions-bar">
@@ -2673,34 +2645,13 @@ function renderSinglePostCardHtml(p, lang, u, isAdm) {
             <button type="button" class="pact-btn" onclick="sharePostLink('${p.id}')" title="${lang === 'fr' ? 'Partager' : 'Share'}">
               ↪
             </button>
-            ${isPostOwner ? `
-            <button type="button" class="pact-btn pact-wspot-btn" onclick="openSpotlightForSpecificPost('${p.id}')" title="${escapeHtmlStr(t('wspot_post_btn_sub'))}">
-              🌟 <span>#1</span>
-            </button>
-            ` : ''}
-            <button type="button" class="pact-btn pact-more-btn" onclick="openPostActionsSheet('${p.id}')" title="${lang === 'fr' ? 'Plus d’actions (3D, Duo, Billet, Boost)' : 'More options (3D, Duet, Pass, Boost)'}">
+            <button type="button" class="pact-btn pact-more-btn ${hasSheetDetails ? 'has-details' : ''}" onclick="openPostActionsSheet('${p.id}')" title="${moreTitle}" aria-label="${moreTitle}">
               ⋯
             </button>
           </div>
-
-          ${(!isMobileFeedViewport && (formattedCap || p.mediaType === 'text_card')) ? `
-          <div class="post-caption-row">
-            <div class="post-caption" style="flex:1;">${formattedCap}</div>
-            <button type="button" class="translate-pill-btn subtle-tr-btn ${isDualOpen ? 'active' : ''}" onclick="togglePostAutoTranslate('${p.id}')">${isDualOpen ? t('post_translate_hide') : '🌐 EN⇄FR'}</button>
-          </div>
-          ${lazyDualBoxHtml}` : ''}
-          ${secretSpotHtml}
-          ${bountyHtml}
-          ${lookHtml}
-          ${pollHtml}
-          ${capsuleHtml}
-          ${viralHtml}
-          ${audioHtml}
-          ${htmlGameLb}
-          ${adminBarHtml}
         </div>
 
-        <!-- Mobile Clean 5-Icon TikTok Right Floating Rail -->
+        <!-- Mobile Clean TikTok Right Floating Rail (Exact Foto 5 Layout) -->
         <div class="tiktok-rail">
           <div class="tk-avatar-wrap" onclick="openCitizenProfileModal('${escapeJsSingleArg(p.uid || '')}', '${escapeJsSingleArg(p.authorName || '')}')" title="@${escapeHtmlStr(p.authorName)}">
             <div class="avatar-circle ${cosm.frameClass}" style="width:40px;height:40px;font-size:0.9rem;border:2px solid #fff;overflow:hidden;padding:0;">
@@ -2724,7 +2675,7 @@ function renderSinglePostCardHtml(p, lang, u, isAdm) {
             <span class="tk-ic">↪</span>
             <span class="tk-cnt">${lang === 'fr' ? 'Partager' : 'Share'}</span>
           </button>
-          <button type="button" class="tk-btn tk-btn-more" onclick="openPostActionsSheet('${p.id}')" title="${lang === 'fr' ? 'Plus (3D, Duo, Options)' : 'More'}">
+          <button type="button" class="tk-btn tk-btn-more ${hasSheetDetails ? 'has-details' : ''}" onclick="openPostActionsSheet('${p.id}')" title="${moreTitle}" aria-label="${moreTitle}">
             <span class="tk-ic">⋯</span>
           </button>
           <div class="tk-disc" onclick="toggleHeaderRadio()" title="World Radio">🎵</div>
@@ -3049,6 +3000,9 @@ function rerenderSinglePostCard(postId) {
   _patchSingleFeedCardElement(p, lang, u, isAdm);
   // Keep feed signature synchronized so subsequent cloud snapshots don't trigger a redundant full rebuild
   window._lastRenderedFeedSignature = computeVisibleFeedSignature('');
+  if (typeof _refreshOpenPostActionsSheetIfMatches === 'function') {
+    _refreshOpenPostActionsSheetIfMatches(postId);
+  }
 }
 window.rerenderSinglePostCard = rerenderSinglePostCard;
 
@@ -3968,6 +3922,9 @@ function renderSocialFeed(searchQuery = '', forceFull = false) {
     syncDesktopStageLayoutUI();
   }
   scheduleInfiniteFeedCheck();
+  if (typeof _refreshOpenPostActionsSheetIfMatches === 'function') {
+    _refreshOpenPostActionsSheetIfMatches();
+  }
 }
 
 let _holoTiltRaf = 0;
@@ -3995,6 +3952,7 @@ function resetHoloTilt(cardEl) {
 function setFeedMode(mode, chipEl) {
   currentFeedMode = mode;
   currentFeedCityFilter = 'all';
+  document.getElementById('view-feed')?.classList.toggle('feed-live-apps-open', mode === 'html');
 
   // Always reset secondary vibe filter to 'all' when switching category or clicking 'Monde Entier'
   currentFeedVibeFilter = 'all';
@@ -11059,7 +11017,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes 377 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '178';
+const REMO_ASSET_VER = '179';
 
 function loadRemoEngineScript(srcRel) {
   if (_remoEnginePromises[srcRel]) return _remoEnginePromises[srcRel];
@@ -11797,7 +11755,7 @@ function ensureInlineAdminStudioLoaded(onReady) {
   }
   _remoAdminInlineLoading = true;
   const s = document.createElement('script');
-  s.src = 'js/remo-admin-inline.js?v=178';
+  s.src = 'js/remo-admin-inline.js?v=179';
   s.async = true;
   s.onload = () => {
     _remoAdminInlineLoading = false;
@@ -11946,7 +11904,28 @@ function createPromoCodeInline() {
   );
 }
 
-/* ── ⋯ Post Actions & Creator Tools Bottom-Sheet Modal ── */
+/* ── ⋯ Post Details, Widgets, Translation & Creator Tools Bottom-Sheet Modal ── */
+function _refreshOpenPostActionsSheetIfMatches(targetPostId = '') {
+  const modal = document.getElementById('postActionsModal');
+  const content = document.getElementById('postActionsModalContent');
+  const activeId = window._activePostActionsSheetId;
+  if (!modal || !content || !modal.classList.contains('open') || !activeId) return;
+  if (targetPostId && targetPostId !== activeId) return;
+  // Don't interrupt active typing or voice playback inside the sheet
+  const activeEl = document.activeElement;
+  if (activeEl && content.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) return;
+  const playingAudio = content.querySelector('audio');
+  if (playingAudio && !playingAudio.paused) return;
+  const p = findFeedPostById(activeId);
+  if (!p) {
+    closePostActionsModal();
+    return;
+  }
+  const prevScroll = content.scrollTop;
+  openPostActionsSheet(activeId);
+  content.scrollTop = prevScroll;
+}
+
 function openPostActionsSheet(postId) {
   const modal = document.getElementById('postActionsModal');
   const content = document.getElementById('postActionsModalContent');
@@ -11958,45 +11937,88 @@ function openPostActionsSheet(postId) {
   const p = findFeedPostById(postId);
   if (!p) return;
 
-  const city = getCityById(p.cityId) || getCityById('montreal');
+  window._activePostActionsSheetId = p.id;
+  const city = getCityById(p.cityId) || getCityById('montreal') || { id: 'montreal', name_en: 'Montreal', name_fr: 'Montréal', flag: '⚜️', code: 'MTL' };
+  const wx = (typeof REMO_WEATHER !== 'undefined' && REMO_WEATHER.getCityLiveStatus)
+    ? (REMO_WEATHER.getCityLiveStatus(city) || { icon: '🌤️', tempC: 20, isSurge: false, timeStr: '12:00' })
+    : { icon: '🌤️', tempC: 20, isSurge: false, timeStr: '12:00' };
   const isPostOwner = Boolean(u && (
     (p.uid && u.uid === p.uid) ||
     (p.authorUid && u.uid === p.authorUid) ||
     (u.email && p.authorEmail && u.email.toLowerCase() === p.authorEmail.toLowerCase()) ||
     (u.name && p.authorName && u.name.trim().toLowerCase() === p.authorName.trim().toLowerCase())
   ));
+  const mysteryMasked = Boolean(p.mysteryCity && !isPostOwner && typeof isMysteryCityMaskedForViewer === 'function' && isMysteryCityMaskedForViewer(p, u));
+  const cityMayor = (REMO_STORE && REMO_STORE.getCityMayor) ? REMO_STORE.getCityMayor(p.cityId) : null;
+  const isMayor = cityMayor && cityMayor.uid === p.uid;
+  const sealed = isPostCapsuleSealed(p);
+  const xray = isAdminXrayOpen(p.id);
+  const hiddenByCapsule = sealed && !xray;
   const isBookmarked = JSON.parse(localStorage.getItem('remo_saved_posts') || '[]').includes(p.id);
 
   const EMOJIS = ['🔥', '⚡', '💎', '🤯', '👑'];
   const rxMap = p.reactions || {};
-  const dualPair = buildPostBilingualPair(p);
-  const rawCap = String((lang === 'fr' ? (p.caption_fr || p.caption_en) : (p.caption_en || p.caption_fr)) || '').replace(/^(?:🇬🇧|🇫🇷)\s+/u, '');
+  const teaserTxt = lang === 'fr'
+    ? (p.capsuleTeaser_fr || p.capsuleTeaser_en || 'Capsule mystère scellée...')
+    : (p.capsuleTeaser_en || p.capsuleTeaser_fr || 'Mystery capsule sealed...');
+  const dualPair = hiddenByCapsule
+    ? { en: `🔒 ${p.capsuleTeaser_en || teaserTxt}`, fr: `🔒 ${p.capsuleTeaser_fr || teaserTxt}` }
+    : buildPostBilingualPair(p);
+  const rawCap = hiddenByCapsule
+    ? `🔒 ${teaserTxt}`
+    : String((lang === 'fr' ? (p.caption_fr || p.caption_en) : (p.caption_en || p.caption_fr)) || '').replace(/^(?:🇬🇧|🇫🇷)\s+/u, '');
+  const formattedCap = escapeHtmlStr(rawCap || '').replace(/#([\w\u00C0-\u024F]+)/g, `<span class="hashtag" onclick="closePostActionsModal();renderSocialFeed('#$1', true)">#$1</span>`);
+  const isDualOpen = !!(window._openTranslatedPosts && window._openTranslatedPosts[p.id]);
   const authorUser = (REMO_STORE.state.users || []).find((usr) => usr && ((p.uid && usr.uid === p.uid) || (p.authorName && usr.name && usr.name.toLowerCase() === p.authorName.toLowerCase())));
   const authorAvatarUrl = p.authorAvatar || (typeof REMO_STORE.getUserAvatar === 'function' ? REMO_STORE.getUserAvatar(p.uid || p.authorName) : '') || (authorUser && authorUser.avatarUrl) || '';
+  const detailsWidgetsHtml = (typeof _buildPostDetailsExtrasHtml === 'function')
+    ? _buildPostDetailsExtrasHtml(p, city, lang, u, isAdm, isPostOwner)
+    : '';
 
   content.innerHTML = `
     <div class="modal-hdr">
-      <div style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;" onclick="closePostActionsModal();openCitizenProfileModal('${escapeJsSingleArg(p.uid || '')}', '${escapeJsSingleArg(p.authorName || '')}');">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;" onclick="closePostActionsModal();${p.isShowcase ? `openFocusTvModal('${escapeJsSingleArg(city.id)}')` : `openCitizenProfileModal('${escapeJsSingleArg(p.uid || '')}', '${escapeJsSingleArg(p.authorName || '')}')`}">
         <div class="avatar-circle" style="width:36px;height:36px;font-size:0.95rem;flex-shrink:0;overflow:hidden;padding:0;">
           ${sanitizeSafeMediaUrl(authorAvatarUrl) ? `<img src="${sanitizeSafeMediaUrl(authorAvatarUrl)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" alt="${escapeHtmlStr(p.authorName)}">` : escapeHtmlStr((p.authorName || 'R')[0].toUpperCase())}
         </div>
         <div style="min-width:0;">
-          <div style="font-weight:900;font-size:0.92rem;color:#fff;">@${escapeHtmlStr(p.authorName)}</div>
-          <div style="font-size:0.75rem;color:var(--muted);">${city.flag} ${getCityName(city, lang)}</div>
+          <div style="font-weight:900;font-size:0.92rem;color:#fff;display:flex;align-items:center;gap:5px;">
+            <span>@${escapeHtmlStr(p.authorName)}</span>
+            ${p.authorVerified ? '<span style="color:#38bdf8;">✓</span>' : ''}
+            ${!mysteryMasked && isMayor ? '<span>👑</span>' : ''}
+          </div>
+          <div class="sheet-meta-sub">
+            ${mysteryMasked
+              ? `<span style="color:#fde047;">🕵️ ${t('guess_masked_city')}</span>`
+              : `<span style="cursor:pointer;color:#cbd5e1;" onclick="event.stopPropagation();closePostActionsModal();filterFeedByCityFromMap('${city.id}')">${city.flag} ${escapeHtmlStr(getCityName(city, lang))}</span> · <span>🕒 ${wx.timeStr}</span> · <span style="${wx.isSurge ? 'color:#fde047;font-weight:800;' : ''}">${wx.icon || '🌤️'} ${wx.tempC ?? 20}°${wx.isSurge ? ' ⚡2X' : ''}</span>`}
+            ${p.remixedFromAuthor ? ` · <span style="color:#34d399;">${t('post_remix_from')} @${escapeHtmlStr(p.remixedFromAuthor)}</span>` : ''}
+          </div>
         </div>
       </div>
       <button class="modal-close" onclick="closePostActionsModal()">✕</button>
     </div>
 
     ${rawCap ? `
-      <div style="margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:0.83rem;line-height:1.42;color:#f8fafc;">
-        <div>${escapeHtmlStr(rawCap)}</div>
-        ${dualPair.en && dualPair.fr && dualPair.en.toLowerCase() !== dualPair.fr.toLowerCase() ? `
+      <div class="sheet-caption-card">
+        <div class="sheet-caption-top">
+          <div class="post-caption" style="flex:1;margin:0;">${formattedCap}</div>
+          <button type="button" class="translate-pill-btn subtle-tr-btn ${isDualOpen ? 'active' : ''}" onclick="togglePostAutoTranslate('${p.id}')">${isDualOpen ? t('post_translate_hide') : '🌐 EN⇄FR'}</button>
+        </div>
+        ${isDualOpen ? `
+          <div class="bilingual-dual-box open" style="margin-top:8px;font-size:0.77rem;">
+            <div><b style="color:#38bdf8;">🇬🇧 EN:</b> ${escapeHtmlStr(dualPair.en)}</div>
+            <div><b style="color:#fbbf24;">🇫🇷 FR:</b> ${escapeHtmlStr(dualPair.fr)}</div>
+          </div>
+        ` : (dualPair.en && dualPair.fr && dualPair.en.toLowerCase() !== dualPair.fr.toLowerCase() ? `
           <div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.1);font-size:0.75rem;color:#94a3b8;">
             🌐 ${escapeHtmlStr(lang === 'fr' ? dualPair.en : dualPair.fr)}
           </div>
-        ` : ''}
+        ` : '')}
       </div>
+    ` : ''}
+
+    ${detailsWidgetsHtml ? `
+      <div class="sheet-details-widgets">${detailsWidgetsHtml}</div>
     ` : ''}
 
     <!-- Quick Studio Action Tools Grid -->
@@ -12152,31 +12174,50 @@ function openPostActionsSheet(postId) {
       ${isAdm ? `
         <div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(251,191,36,0.35);">
           <div style="font-size:0.75rem;font-weight:900;color:#fbbf24;margin-bottom:8px;">
-            👑 ADMIN GOD-MODE TOOLS (#${escapeHtmlStr((p.id || '').slice(-6))})
+            🛡️ ADMIN TOOLS (#${escapeHtmlStr((p.id || '').slice(-6))})
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <button type="button" class="adm-pbtn gold" onclick="closePostActionsModal(); adminPinPostInline('${p.id}');">
+            <button type="button" class="adm-pbtn gold" onclick="adminPinPostInline('${escapeJsSingleArg(p.id)}');">
               📌 ${p.pinned ? (lang === 'fr' ? 'Désépingler' : 'Unpin') : (lang === 'fr' ? 'Épingler' : 'Pin')}
             </button>
-            <button type="button" class="adm-pbtn" style="background:${isPostBoostActive(p) ? 'linear-gradient(135deg,#ef4444,#dc2626)' : 'linear-gradient(135deg,#0284c7,#ec4899)'};color:#fff;" onclick="closePostActionsModal(); adminToggleBoostPostInline('${p.id}');">
+            <button type="button" class="adm-pbtn" style="background:${isPostBoostActive(p) ? 'linear-gradient(135deg,#ef4444,#dc2626)' : 'linear-gradient(135deg,#0284c7,#ec4899)'};color:#fff;" onclick="adminToggleBoostPostInline('${escapeJsSingleArg(p.id)}');">
               🚀 ${isPostBoostActive(p) ? (lang === 'fr' ? 'Annuler Boost' : 'Cancel Boost') : (lang === 'fr' ? 'Booster 24h' : 'Boost 24h')}
             </button>
-            <button type="button" class="adm-pbtn gold" onclick="closePostActionsModal(); adminAwardFounderCrown('${p.id}');">
-              👑 Couronne (+100🪙)
+            <button type="button" class="adm-pbtn gold" onclick="closePostActionsModal(); adminAwardFounderCrown('${escapeJsSingleArg(p.id)}');">
+              👑 ${lang === 'fr' ? 'Couronne (+100🪙)' : 'Founder Crown (+100🪙)'}
             </button>
-            <button type="button" class="adm-pbtn" onclick="closePostActionsModal(); adminEditPostInline('${p.id}');">
-              ✏️ Modifier Texte
+            <button type="button" class="adm-pbtn" onclick="closePostActionsModal(); openAdminQuickModal('${escapeJsSingleArg(p.uid || '')}');">
+              ${t('adm_bar_coins')}
             </button>
-            ${p.mediaType === 'html_app' ? `
-            <button type="button" class="adm-pbtn" onclick="closePostActionsModal(); adminToggleHtmlArcadeMode('${p.id}');">
-              🎮 Mode Jeu: ${p.isArcadeGame ? 'ON' : 'OFF'}
+            <button type="button" class="adm-pbtn" onclick="closePostActionsModal(); adminEditPostInline('${escapeJsSingleArg(p.id)}');">
+              ✏️ ${lang === 'fr' ? 'Modifier Texte' : 'Edit Caption'}
             </button>
-            <button type="button" class="adm-pbtn gold" onclick="closePostActionsModal(); adminMigrateSingleHtmlPostToVault('${p.id}');">
-              🔐 ${p.vaultMode === 'server' ? 'Vault Niveau 2 ✓' : 'Sécuriser Vault'}
+            ${sealed ? `
+            <button type="button" class="adm-pbtn gold" onclick="adminUnsealCapsuleNow('${escapeJsSingleArg(p.id)}');">
+              ${t('capsule_adm_unseal')}
+            </button>
+            <button type="button" class="adm-pbtn" onclick="adminToggleCapsuleXray('${escapeJsSingleArg(p.id)}');">
+              ${t('capsule_adm_xray')}
             </button>
             ` : ''}
-            <button type="button" class="adm-pbtn danger" style="grid-column:span 2;" onclick="closePostActionsModal(); adminDeletePostInline('${p.id}');">
-              🗑️ Supprimer (Admin)
+            ${p.mediaType === 'html_app' ? `
+            <button type="button" class="adm-pbtn" onclick="adminToggleHtmlArcadeMode('${escapeJsSingleArg(p.id)}');">
+              🎮 ${lang === 'fr' ? 'Mode Jeu' : 'Arcade'}: ${p.isArcadeGame ? 'ON' : 'OFF'}
+            </button>
+            <button type="button" class="adm-pbtn gold" onclick="adminToggleHtmlDailyDrop('${escapeJsSingleArg(p.id)}');">
+              ✨ Drop: ${p.isDailyDrop ? 'ON' : 'OFF'}
+            </button>
+            ${Number(p.scheduledAt || 0) > Date.now() ? `
+            <button type="button" class="adm-pbtn" onclick="adminPublishScheduledPostNow('${escapeJsSingleArg(p.id)}');">
+              🚀 ${lang === 'fr' ? 'Publier Maintenant' : 'Publish Now'}
+            </button>
+            ` : ''}
+            <button type="button" class="adm-pbtn gold" onclick="closePostActionsModal(); adminMigrateSingleHtmlPostToVault('${escapeJsSingleArg(p.id)}');">
+              🔐 ${p.vaultMode === 'server' ? (lang === 'fr' ? 'Vault Niveau 2 ✓' : 'Vault Level 2 ✓') : (lang === 'fr' ? 'Sécuriser Vault' : 'Migrate Vault')}
+            </button>
+            ` : ''}
+            <button type="button" class="adm-pbtn danger" style="grid-column:span 2;" onclick="closePostActionsModal(); adminDeletePostInline('${escapeJsSingleArg(p.id)}');">
+              🗑️ ${lang === 'fr' ? 'Supprimer (Admin)' : 'Delete (Admin)'}
             </button>
           </div>
         </div>
@@ -12184,10 +12225,14 @@ function openPostActionsSheet(postId) {
     </div>
   `;
 
+  if (typeof RemoMediaDB !== 'undefined' && typeof RemoMediaDB.hydrateDomMedia === 'function') {
+    RemoMediaDB.hydrateDomMedia(content);
+  }
   modal.classList.add('open');
 }
 
 function closePostActionsModal() {
+  window._activePostActionsSheetId = '';
   const modal = document.getElementById('postActionsModal');
   if (modal) modal.classList.remove('open');
 }

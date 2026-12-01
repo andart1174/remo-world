@@ -11468,6 +11468,7 @@ select.remo-input option {
   #view-feed.active .feed-top-widgets .clean-feed-online-drawer,
   #view-feed.active .feed-top-widgets .clean-feed-pulse-drawer,
   #view-feed.active .feed-top-widgets .more-feed-filters-wrap,
+  #view-feed.active .feed-top-widgets .live-apps-subbar,
   #view-feed.active .feed-top-widgets .world-spotlight-bar,
   #view-feed.active .feed-top-widgets .flash-banner {
     pointer-events: auto;
@@ -12240,6 +12241,179 @@ select.remo-input option {
     max-height: 280px !important;
   }
 }
+
+/* 6. v179: Etapa 1 — Clean Minimalist Post Cards (PC & Mobile), Rich ••• Details Sheet & Zero-Overlap Mobile HTML Apps */
+.post-head-city-sub {
+  font-size: 0.71rem;
+  color: #94a3b8;
+  margin-top: 1px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.post-actions-bar .pact-more-btn.has-details,
+.tk-btn.tk-btn-more.has-details {
+  position: relative;
+}
+.post-actions-bar .pact-more-btn.has-details::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.9);
+  pointer-events: none;
+}
+.tk-btn.tk-btn-more.has-details::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.95);
+  pointer-events: none;
+}
+
+#postActionsModalContent {
+  max-height: 86dvh;
+  overflow-y: auto;
+}
+.sheet-meta-sub {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.sheet-caption-card {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.84rem;
+  line-height: 1.44;
+  color: #f8fafc;
+}
+.sheet-caption-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheet-details-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.sheet-details-widgets .city-distance-bridge {
+  margin: 0;
+}
+
+@media (min-width: 861px) {
+  body:not(.desktop-stage-active) .post-head {
+    padding: 9px 12px;
+  }
+  body:not(.desktop-stage-active) .post-body {
+    padding: 8px 10px 9px;
+    gap: 6px;
+  }
+  body.desktop-stage-active #remoPostsGrid .post-body:not(.has-sync-err) {
+    display: none !important;
+  }
+  body.desktop-stage-active #remoPostsGrid .post-body.has-sync-err {
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 860px) {
+  #view-feed.active .tiktok-overlay-info {
+    background: none !important;
+    padding: 0 64px 9px 10px !important;
+    gap: 5px !important;
+  }
+  .tk-ov-clean-owner {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: rgba(5, 8, 22, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+  .tk-ov-clean-owner .tk-ov-author-btn {
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 168px;
+    flex-shrink: 1;
+  }
+  .tk-ov-city-mini {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #cbd5e1;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+    flex-shrink: 1;
+  }
+
+  /* Zero-overlap Safe Area for Mobile HTML Live Apps (keeps Next Era & right app buttons 100% clickable!) */
+  body:not(.mobile-feed-classic) #view-feed.active .post-card.is-html-app .post-media-wrap {
+    padding: 86px 56px 46px 8px !important;
+    box-sizing: border-box !important;
+    background: #040714 !important;
+  }
+  body:not(.mobile-feed-classic) #view-feed.active.feed-live-apps-open .post-card.is-html-app .post-media-wrap,
+  body:not(.mobile-feed-classic) #view-feed.active:has(#liveAppsSubbar:not([style*="display: none"]):not([style*="display:none"])) .post-card.is-html-app .post-media-wrap {
+    padding-top: 132px !important;
+  }
+  body:not(.mobile-feed-classic) #view-feed.active .post-card.is-html-app .html-post-frame {
+    border-radius: 14px !important;
+  }
+  body:not(.mobile-feed-classic) #view-feed.active .post-card.is-html-app .post-badges-top {
+    top: 92px !important;
+    left: 14px !important;
+    right: 64px !important;
+  }
+  body:not(.mobile-feed-classic) #view-feed.active.feed-live-apps-open .post-card.is-html-app .post-badges-top,
+  body:not(.mobile-feed-classic) #view-feed.active:has(#liveAppsSubbar:not([style*="display: none"]):not([style*="display:none"])) .post-card.is-html-app .post-badges-top {
+    top: 138px !important;
+  }
+
+  /* Now that tall bottom caption text is removed, position Before/After, Carousel & Video cleanly */
+  #view-feed.active .post-card.is-before-after .ba-badge-before,
+  #view-feed.active .post-card.is-before-after .ba-badge-after,
+  #view-feed.active .post-card.is-before-after .ba-autoslide-btn {
+    bottom: 52px !important;
+  }
+  body:not(.mobile-feed-classic) #view-feed.active .post-card.is-carousel .post-media-wrap {
+    padding: 86px 0 60px !important;
+  }
+  body:not(.mobile-feed-classic) #view-feed.active .post-card.is-video-link .post-media-wrap {
+    padding: 88px 56px 64px 10px !important;
+  }
+}
+
 
 
 
