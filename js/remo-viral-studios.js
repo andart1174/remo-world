@@ -452,7 +452,7 @@
     ctx.fillText('remoworld.com/?open=travelmap', 372, fy + 122);
     ctx.font = '700 22px "Outfit", sans-serif';
     ctx.fillStyle = '#38bdf8';
-    ctx.fillText(lang === 'fr' ? 'Gratuit · 24 Villes 4D · 56 Radios Live' : 'Free · 24 World Cities 4D · 56 Live Radios', 372, fy + 174);
+    ctx.fillText(lang === 'fr' ? 'Gratuit · 24 Villes 4D · Audio Original REMO' : 'Free · 24 World Cities 4D · Original Ambient Audio', 372, fy + 174);
     ctx.fillStyle = '#10b981';
     ctx.fillText(lang === 'fr' ? '✓ +150 🪙 bonus de bienvenue' : '✓ +150 🪙 welcome bonus', 372, fy + 216);
   }

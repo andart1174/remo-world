@@ -301,8 +301,8 @@ export function buildOdysseyOgMeta(opts = {}, lang = 'en') {
     ? '🧭 REMO ODYSSEY — Jeu Officiel 4D & Duels 1v1 des 24 Villes | REMO World'
     : '🧭 REMO ODYSSEY — Official 4D World Game & 1v1 City Duels | REMO World';
   let description = isFr
-    ? 'Courez et surfez en Hover-Coin 4B à travers 24 vraies villes avec météo en direct, 56 radios FM, boss élémentaires et duels Fantôme 1v1. Gratuit PC & Mobile !'
-    : 'Sprint & Hover-Coin surf across 24 real world cities with live weather surges, 56 city FM radios, elemental bosses & 1v1 Ghost duels. Free on PC & Mobile!';
+    ? 'Courez et surfez en Hover-Coin 4B à travers 24 vraies villes avec météo en direct, ambiances originales REMO, boss élémentaires et duels Fantôme 1v1. Gratuit PC & Mobile !'
+    : 'Sprint & Hover-Coin surf across 24 real world cities with live weather surges, original REMO city soundscapes, elemental bosses & 1v1 Ghost duels. Free on PC & Mobile!';
 
   if (hasDuel) {
     const scoreStr = target.toLocaleString(isFr ? 'fr-FR' : 'en-US');

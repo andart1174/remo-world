@@ -102,7 +102,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../../fr/cities/index.html">🌍 24 Villes</a>
       <a class="pill" href="../../fr/focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../../fr/study-room.html">👥 Study Room</a>
-      <a class="pill" href="../../fr/world-radio.html">📻 Radio Monde</a>
+      <a class="pill" href="../../fr/world-radio.html">🎹 Audio Original</a>
       <a class="pill" href="../../fr/world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../../cities/seoul.html" hreflang="en">🇬🇧 EN</a>
       <a class="pill gold" href="../../?lang=fr&from=seo">🚀 Ouvrir l’App</a>
@@ -164,26 +164,46 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 
       <div class="grid-2">
         <section class="card">
-          <h2>📻 Radio Séoul en Direct (Gratuit & Sans Pub)</h2>
-          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
-            Écoutez instantanément l’ambiance sonore de Séoul directement dans votre navigateur — ou ouvrez l’application complète pour gagner +5 Pièces d’Or toutes les 10 minutes d’écoute !
-          </p>
+          <h2>🎹 Ambiance Originale REMO (100% Gratuit &amp; Sans Pub)</h2>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">Écoutez instantanément les ambiances musicales 100% originales REMO conçues pour cette ville — ou ouvrez Focus TV 4D pour gagner +5 Pièces d’Or par 10 min d’écoute !</p>
           
-          <div class="radio-item">
-            <div>
-              <strong style="color:#fff;font-size:0.92rem;">🇰🇷 Seoul K-Pop Global 24/7</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Séoul • K-Pop, K-HipHop &amp; Hits de Gangnam</div>
+          
+          <div class="radio-item"><div>
+              <strong style="color:#fff;font-size:0.92rem;">☕ REMO Lo-Fi de Minuit</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">LOFI STUDY</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Accords Rhodes chaleureux, grain vinyle & beats d’étude doux · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('seoul_kpop','https://listen.moe/kpop/stream','https://kathy.torontocast.com:3340/stream',this)">
+              onclick="playRemoSoundscape('remo_midnight_lofi',this)">
               ▶️ Écouter
-            </button>
-          </div>
+            </button></div>
+          <div class="radio-item"><div>
+              <strong style="color:#fff;font-size:0.92rem;">🏯 Tokyo Néon Synthwave</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SYNTHWAVE</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Nappes analogiques, arpèges nocturnes de Shibuya & néons · 100% REMO Original</div>
+            </div>
+            <button type="button" class="radio-btn" data-seo-rbtn="1"
+              data-play-lbl="▶️ Écouter"
+              data-stop-lbl="⏸️ Pause"
+              onclick="playRemoSoundscape('remo_tokyo_synth',this)">
+              ▶️ Écouter
+            </button></div>
+          <div class="radio-item"><div>
+              <strong style="color:#fff;font-size:0.92rem;">🌧️ Pluie & Étude Fenêtre</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">RAINY LOFI</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Pluie douce sur la vitre mêlée aux accords Lo-Fi apaisants · 100% REMO Original</div>
+            </div>
+            <button type="button" class="radio-btn" data-seo-rbtn="1"
+              data-play-lbl="▶️ Écouter"
+              data-stop-lbl="⏸️ Pause"
+              onclick="playRemoSoundscape('remo_rainy_study',this)">
+              ▶️ Écouter
+            </button></div>
           <div style="margin-top:12px;">
             <a href="../world-radio.html" style="font-size:0.84rem;font-weight:800;">
-              🎧 Explorer les 56 Stations Radio du Monde →
+              🎧 Explorer les 12 Ambiances Originales Radio du Monde →
             </a>
           </div>
         </section>
@@ -370,7 +390,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../../fr/study-room.html">Salles d’Étude</a>
       <a href="../../fr/world-blitz.html">World Blitz 60s</a>
       <a href="../../fr/cities/index.html">Annuaire des Villes</a>
-      <a href="../../fr/world-radio.html">56 Radios en Direct</a>
+      <a href="../../fr/world-radio.html">Audio Original REMO</a>
       <a href="../../fr/guess-the-city.html">Deviner la Ville</a>
       <a href="../../fr/boarding-pass.html">Billet 4D</a>
       <a href="../../fr/travel-score.html">Score Voyage /24</a>
@@ -384,66 +404,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../../sitemap.xml">Sitemap</a>
     </div>
   </footer>
-  <script>
-  (function(){
-    try {
-      var p = new URLSearchParams(window.location.search);
-      var ref = (p.get('ref') || p.get('invite') || '').trim();
-      var city = (p.get('city') || '').trim().toLowerCase();
-      var promo = (p.get('promo') || '').trim();
-      if (ref) localStorage.setItem('remo_pending_ref', ref.toUpperCase().slice(0, 24));
-      if (city && /^[a-z0-9_-]{2,24}$/.test(city)) localStorage.setItem('remo_user_picked_city', city);
-      if (ref || city || promo) {
-        document.querySelectorAll('a[href]').forEach(function(a){
-          var h = a.getAttribute('href') || '';
-          if (h.indexOf('index.html') !== -1 || h.indexOf('?from=seo') !== -1 || h.indexOf('?tv=') !== -1 || h.indexOf('?city=') !== -1 || h.indexOf('?open=') !== -1) {
-            var sep = h.indexOf('?') === -1 ? '?' : '&';
-            var tail = [];
-            if (ref && h.indexOf('ref=') === -1) tail.push('ref=' + encodeURIComponent(ref));
-            if (city && h.indexOf('city=') === -1) tail.push('city=' + encodeURIComponent(city));
-            if (promo && h.indexOf('promo=') === -1) tail.push('promo=' + encodeURIComponent(promo));
-            if (tail.length) a.setAttribute('href', h + sep + tail.join('&'));
-          }
-        });
-      }
-    } catch(e){}
-  })();
-  </script>
-  </div>
-
-  
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){
-        triedFallback = true;
-        audio.src = fallback;
-        audio.play().catch(function(){});
-      }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
-
   <script>
   (function(){
     var tz = "Asia/Seoul";
@@ -480,5 +440,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </script>
 <script defer src="../../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../../js/remo-analytics.js?v=1"></script>
+<script defer src="../../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>

@@ -11025,7 +11025,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes >550 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '180';
+const REMO_ASSET_VER = '183';
 
 let _remoLeafletPromise = null;
 function ensureLeafletLoaded() {
@@ -11078,10 +11078,12 @@ function loadRemoEngineScript(srcRel) {
 
 async function ensureRemoEngineLoaded(key) {
   if (key === 'radio') {
+    await loadRemoEngineScript('js/remo-ambient-lite.js');
     await loadRemoEngineScript('js/remo-radio-engine.js');
     return true;
   }
   if (key === 'focus_tv') {
+    await loadRemoEngineScript('js/remo-ambient-lite.js');
     await loadRemoEngineScript('js/remo-radio-engine.js');
     await loadRemoEngineScript('js/remo-focus-tv.js');
     return true;
@@ -22777,17 +22779,17 @@ function renderViralPromoTemplatesList() {
       text: `📸 Un citoyen vient de publier une photo mystère de ${focusEntry.city.flag} ${cName} ! Les vrais habitants la reconnaissent en 3 secondes. Venez tester et gagner +150 🪙 : ${targetUrl}`,
       url: targetUrl
     },
-    // 4. 38 LIVE RADIOS (3)
+    // 4. REMO ORIGINAL AMBIENT AUDIO (3)
     {
       cat: 'radio',
-      badge: '📻 10. 38 Radios du Monde en Direct (Pour Travailler / Conduire)',
-      text: `📻 Écoutez gratuitement 38 Radios des Villes du Monde en direct (Montréal, Paris, Chișinău, Bucarest, Tokyo, New York, Londres) dans une console 4D sans publicité ! 🎶🌍\n🎁 +150 🪙 offerts en entrant par ce lien VIP : ${targetUrl}`,
+      badge: '🎹 10. 12 Ambiances Originales REMO 100% Sans Pub (Travail / Étude)',
+      text: `🎹 Écoutez gratuitement les 12 ambiances musicales originales REMO (Lo-Fi, Piano Paris, Synthwave Tokyo, Pluie & Focus 40Hz) dans une console 4D 100% sans pub ! 🎶🌍\n🎁 +150 🪙 offerts en entrant par ce lien VIP : ${targetUrl}`,
       url: targetUrl
     },
     {
       cat: 'radio',
-      badge: '📻 11. Voyage Sonore Nocturne & Lo-Fi Urbain',
-      text: `🌙 Envie de voyager depuis votre salon ? Changez de ville en 1 clic et écoutez la radio live de ${focusEntry.city.flag} ${cName}, Paris ou Tokyo tout en explorant la carte 4D :\n👉 ${targetUrl}`,
+      badge: '🎹 11. Voyage Sonore Nocturne & Lo-Fi Urbain',
+      text: `🌙 Envie de voyager depuis votre salon ? Changez de ville en 1 clic et profitez de l’ambiance sonore originale de ${focusEntry.city.flag} ${cName}, Paris ou Tokyo en explorant la carte 4D :\n👉 ${targetUrl}`,
       url: targetUrl
     },
     {
@@ -22880,17 +22882,17 @@ function renderViralPromoTemplatesList() {
       text: `📸 Someone just posted a mystery street photo from ${focusEntry.city.flag} ${cName}! True locals recognize it in 3 seconds. Test your eye & claim +150 🪙 free: ${targetUrl}`,
       url: targetUrl
     },
-    // 4. 38 LIVE RADIOS (3)
+    // 4. REMO ORIGINAL AMBIENT AUDIO (3)
     {
       cat: 'radio',
-      badge: '📻 10. 38 Live World City Radios (Work / Study / Drive)',
-      text: `📻 Stream 38 Live World City Radios for free (Montréal, Paris, Chișinău, Bucharest, Tokyo, NYC, London) inside a sleek ad-free 4D console! 🎶🌍\n🎁 Claim +150 🪙 free VIP coins via this link: ${targetUrl}`,
+      badge: '🎹 10. 12 Original Ad-Free REMO Soundscapes (Work / Study / Focus)',
+      text: `🎹 Listen free to 12 100% original ad-free REMO ambient & Lo-Fi channels (Midnight Lo-Fi, Paris Café Piano, Tokyo Synthwave, Rainy Study & 40Hz Focus) inside a 4D city console! 🎶🌍\n🎁 Claim +150 🪙 free VIP coins via this link: ${targetUrl}`,
       url: targetUrl
     },
     {
       cat: 'radio',
-      badge: '📻 11. Night Drive & Global City Vibes Stream',
-      text: `🌙 Want to travel the world from your desk or car? Switch between live radio stations in ${focusEntry.city.flag} ${cName}, Paris, Tokyo and 24 world cities in 1 click:\n👉 ${targetUrl}`,
+      badge: '🎹 11. Night Focus & Global City Soundscapes',
+      text: `🌙 Want to travel the world from your desk? Switch between original ambient soundscapes for ${focusEntry.city.flag} ${cName}, Paris, Tokyo and 24 world cities in 1 click:\n👉 ${targetUrl}`,
       url: targetUrl
     },
     {

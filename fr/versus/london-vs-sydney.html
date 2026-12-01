@@ -101,7 +101,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../../fr/cities/index.html">🌍 24 Villes</a>
       <a class="pill" href="../../fr/focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../../fr/study-room.html">👥 Study Room</a>
-      <a class="pill" href="../../fr/world-radio.html">📻 Radio Monde</a>
+      <a class="pill" href="../../fr/world-radio.html">🎹 Audio Original</a>
       <a class="pill" href="../../fr/world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../../versus/london-vs-sydney.html" hreflang="en">🇬🇧 EN</a>
       <a class="pill gold" href="../../?lang=fr&from=seo">🚀 Ouvrir l’App</a>
@@ -193,30 +193,32 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 
       <div class="grid-2">
         <section class="card">
-          <h2>🏰 Londres — Radio Live & Points Clés</h2>
+          <h2>🏰 Londres — Ambiance Originale & Points Clés</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇬🇧 Capital FM London</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Londres • Top 40 UK &amp; Hits Mondiaux</div>
+              <strong style="color:#fff;font-size:0.92rem;">🌧️ Pluie & Étude Fenêtre</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">RAINY LOFI</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Pluie douce sur la vitre mêlée aux accords Lo-Fi apaisants · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('london_capital','https://media-ice.musicradio.com/CapitalMP3','https://media-ssl.musicradio.com/HeartLondonMP3',this)">
+              onclick="playRemoSoundscape('remo_rainy_study',this)">
               ▶️ Écouter
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Inauguré en 1863, le métro de Londres (« the Tube ») est le plus ancien réseau ferroviaire souterrain du monde.</span></li><li><span class="fact-num">2</span><span>La capitale abrite plus de 170 musées de renommée internationale, dont beaucoup sont accessibles gratuitement.</span></li></ul>
         </section>
 
         <section class="card">
-          <h2>⛵ Sydney — Radio Live & Points Clés</h2>
+          <h2>⛵ Sydney — Ambiance Originale & Points Clés</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇦🇺 FBi 94.5 &amp; PopAsia Sydney</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Sydney • Indie Australien, Électro &amp; Cultures du Pacifique</div>
+              <strong style="color:#fff;font-size:0.92rem;">🌅 Chill Coucher de Soleil</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SUNSET CHILL</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Accords côtiers chaleureux, brise marine & pulse détente · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('sydney_fbi','https://streamer.fbiradio.com/stream','https://sbs-ice.streamguys1.com/sbs-popasia-sbs-web',this)">
+              onclick="playRemoSoundscape('remo_sunset_chill',this)">
               ▶️ Écouter
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Les célèbres voiles blanches de l’Opéra de Sydney sont recouvertes de plus d’un million de tuiles céramiques suédoises.</span></li><li><span class="fact-num">2</span><span>La région de Sydney compte plus de 100 plages naturelles océaniques et portuaires, de Bondi à Manly.</span></li></ul>
@@ -259,7 +261,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../study-room.html">Study Rooms</a>
       <a href="../world-blitz.html">World Blitz 60s</a>
       <a href="../cities/index.html">24 Villes</a>
-      <a href="../world-radio.html">56 Radios Live</a>
+      <a href="../world-radio.html">56 ambiances originales</a>
       <a href="../boarding-pass.html">Boarding Pass</a>
       <a href="../city-versus.html">Duels de Villes</a>
       <a href="../../widget.html">Notion Widget</a>
@@ -268,33 +270,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </footer>
   </div>
 
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
 <script>
 (function(){
   var loc = 'fr-FR';
@@ -338,5 +313,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 </script>
 <script defer src="../../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../../js/remo-analytics.js?v=1"></script>
+<script defer src="../../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # REMO World (https://remoworld.com)
 
-> REMO World is a free bilingual (English & French) 4D World Cities platform combining 4D Focus TV Ambient City Windows, Synced Pomodoro Lofi Study Rooms, 56 ad-free live World City Radio stations across 24 metropolises, 1910 vs 2026 historical city Time-Warp comparisons, a 30-Second Daily City Challenge, Daily World Blitz 60s trivia with 1v1 duels, My Travel Score (/24) checklist, Soul City personality quiz, Dual-City First-Class 4D Boarding Pass generator, and a free embeddable Notion & Blog Live City Widget Studio.
+> REMO World is a free bilingual (English & French) 4D World Cities platform combining 4D Focus TV Ambient City Windows, Synced Pomodoro Lofi Study Rooms, 12 original 100% ad-free ambient & Lo-Fi soundscapes tailored to 24 metropolises, 1910 vs 2026 historical city Time-Warp comparisons, a 30-Second Daily City Challenge, Daily World Blitz 60s trivia with 1v1 duels, My Travel Score (/24) checklist, Soul City personality quiz, Dual-City First-Class 4D Boarding Pass generator, and a free embeddable Notion & Blog Live City Widget Studio.
 
 ## Key Free Features & Studios (Zero Sign-Up Required to Explore)
 - [REMO World Live Social App](https://remoworld.com/): Real-time cross-city social feed, 1910 vs 2026 Before/After visual moments, 30s Daily City Challenge (`?open=daily`), live City Wars, Citizen Passports, and collectible 4D City Cards.
@@ -12,7 +12,7 @@
 - [Free Notion & Blog Live City Widget Studio](https://remoworld.com/widget.html): Embed a live world city clock, Open-Meteo real-time °C weather, and 1-click local radio badge into Notion or any HTML site (24 cities × 4 neon themes × EN/FR).
 - [Daily World Blitz 60s & 1v1 Duels](https://remoworld.com/world-blitz.html): 5 daily world cities solved in 60 seconds with shareable Wordle-style result cards and URL-encoded 1v1 challenge links (`?open=blitz&vs=...`).
 - [REMO Odyssey Official 4D World Runner](https://remoworld.com/odyssey.html): Browser action & hover-coin game across 24 real city skylines with live weather surges and 1v1 Ghost duels.
-- [Free Live World Cities Radio (56 Stations)](https://remoworld.com/world-radio.html): Stream live radio from Paris, Montréal, Chișinău (RMO — 8 live stations), Bucharest (OTP), New York, London, Tokyo, Seoul, Berlin, Dubai, Lisbon, Amsterdam, Sydney, Rio, Singapore & Cairo + Lofi, Jazz & Synthwave.
+- [REMO Original Ambient Audio (12 Ad-Free Channels)](https://remoworld.com/world-radio.html): 100% original copyright-free Lo-Fi, Paris Café Piano, Tokyo Synthwave, Montréal Winter Ambient, Velvet Night Jazz, Sunset Chill, Deep Focus 40Hz, Rainy Study & Fireplace soundscapes directly in your browser.
 - [Guess The City Photo Game](https://remoworld.com/guess-the-city.html): Free browser geography & skyline photo guessing game created by real citizens worldwide.
 - [Top 24 World Cities Live Ranking & City Comparisons](https://remoworld.com/world-ranking.html): Real-time city standings, interactive [City Versus Duels](https://remoworld.com/city-versus.html), and 12 dedicated head-to-head city comparison guides.
 - [Official REMO City Ambassadors Program](https://remoworld.com/ambassadors.html): Founding program for city creators and Study With Me streamers.

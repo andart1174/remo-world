@@ -3,7 +3,7 @@
    Offline Shell Caching + Native Push & Incoming Call Notifications
    ════════════════════════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'remo-pwa-v181';
+const CACHE_NAME = 'remo-pwa-v183';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,12 +17,13 @@ const CORE_ASSETS = [
   './img/favicon-64x64.png',
   './img/remo_coin_front.png',
   './img/remo_coin_back_base.png',
-  './js/remo-i18n.js?v=180',
+  './js/remo-i18n.js?v=183',
   './js/remo-cities-data.js?v=180',
   './js/remo-store.js?v=180',
   './js/remo-card-engine.js?v=180',
   './js/remo-radar-arena.js?v=180',
-  './js/remo-social-comms.js?v=180',
+  './js/remo-social-comms.js?v=183',
+  './js/remo-ambient-lite.js?v=1',
   './js/remo-analytics.js?v=1'
 ];
 

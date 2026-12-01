@@ -101,7 +101,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../cities/index.html">🌍 24 Cities</a>
       <a class="pill" href="../focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../study-room.html">👥 Study Room</a>
-      <a class="pill" href="../world-radio.html">📻 World Radio</a>
+      <a class="pill" href="../world-radio.html">🎹 Ambient Audio</a>
       <a class="pill" href="../world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../fr/versus/paris-vs-berlin.html" hreflang="fr">🇫🇷 FR</a>
       <a class="pill gold" href="../?from=seo">🚀 Launch App</a>
@@ -193,31 +193,33 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 
       <div class="grid-2">
         <section class="card">
-          <h2>🗼 Paris — Live Radio & Key Highlights</h2>
+          <h2>🗼 Paris — Original Soundscape & Key Highlights</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇫🇷 FIP Radio France Paris</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Paris • Eclectic Jazz, Chanson &amp; World</div>
+              <strong style="color:#fff;font-size:0.92rem;">🗼 Paris Café Piano</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">PARIS PIANO</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Warm felt piano voicings & soft boulevard morning calm · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
-              data-play-lbl="▶️ Listen Live"
+              data-play-lbl="▶️ Play Soundscape"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('paris_fip','https://icecast.radiofrance.fr/fip-midfi.mp3','https://icecast.radiofrance.fr/fipgroove-midfi.mp3',this)">
-              ▶️ Listen Live
+              onclick="playRemoSoundscape('remo_paris_cafe',this)">
+              ▶️ Play Soundscape
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Spanned by 37 historic bridges across the Seine River, with Pont Neuf ironically being the oldest (1607).</span></li><li><span class="fact-num">2</span><span>Contains more than 450 public parks, botanical gardens, and hidden courtyard squares across 20 arrondissements.</span></li></ul>
         </section>
 
         <section class="card">
-          <h2>🎧 Berlin — Live Radio & Key Highlights</h2>
+          <h2>🎧 Berlin — Original Soundscape & Key Highlights</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇩🇪 Berlin Melodic Club</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Berlin • Melodic Techno, House &amp; Club Pulse</div>
+              <strong style="color:#fff;font-size:0.92rem;">🏯 Tokyo Neon Synthwave</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SYNTHWAVE</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Lush analog Juno pads, Shibuya night arps & neon pulse · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
-              data-play-lbl="▶️ Listen Live"
+              data-play-lbl="▶️ Play Soundscape"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('berlin_techno','https://streams.fluxfm.de/klubradio/mp3-128/audio/','https://ice1.somafm.com/cliqhop-128-mp3',this)">
-              ▶️ Listen Live
+              onclick="playRemoSoundscape('remo_tokyo_synth',this)">
+              ▶️ Play Soundscape
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Berlin spans more than 1,700 bridges over its rivers and canals — far more bridges than Venice itself.</span></li><li><span class="fact-num">2</span><span>Home to over 180 museums (including UNESCO-listed Museum Island) plus 2,500+ public parks and gardens.</span></li></ul>
         </section>
@@ -259,7 +261,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../study-room.html">Study Rooms</a>
       <a href="../world-blitz.html">World Blitz 60s</a>
       <a href="../cities/index.html">24 Cities Directory</a>
-      <a href="../world-radio.html">56 Live Radios</a>
+      <a href="../world-radio.html">56 original soundscapes</a>
       <a href="../boarding-pass.html">Boarding Pass</a>
       <a href="../city-versus.html">City Duels</a>
       <a href="../widget.html">Notion Widget</a>
@@ -268,33 +270,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </footer>
   </div>
 
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
 <script>
 (function(){
   var loc = 'en-GB';
@@ -338,5 +313,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 </script>
 <script defer src="../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../js/remo-analytics.js?v=1"></script>
+<script defer src="../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>

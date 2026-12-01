@@ -101,7 +101,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../cities/index.html">🌍 24 Cities</a>
       <a class="pill" href="../focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../study-room.html">👥 Study Room</a>
-      <a class="pill" href="../world-radio.html">📻 World Radio</a>
+      <a class="pill" href="../world-radio.html">🎹 Ambient Audio</a>
       <a class="pill" href="../world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../fr/versus/montreal-vs-newyork.html" hreflang="fr">🇫🇷 FR</a>
       <a class="pill gold" href="../?from=seo">🚀 Launch App</a>
@@ -193,31 +193,33 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 
       <div class="grid-2">
         <section class="card">
-          <h2>⚜️ Montréal — Live Radio & Key Highlights</h2>
+          <h2>⚜️ Montréal — Original Soundscape & Key Highlights</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇨🇦 CBC Radio One Montréal</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Montréal • Urban Culture &amp; Live Montreal</div>
+              <strong style="color:#fff;font-size:0.92rem;">⚜️ Montréal Winter Ambient</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">WINTER CHILL</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Soft snow drift textures, warm Rhodes bells & cozy calm · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
-              data-play-lbl="▶️ Listen Live"
+              data-play-lbl="▶️ Play Soundscape"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('montreal_cbc','https://playerservices.streamtheworld.com/api/livestream-redirect/CBMEFM_CBC.mp3','https://27033.live.streamtheworld.com/CBMEFM_CBC_SC',this)">
-              ▶️ Listen Live
+              onclick="playRemoSoundscape('remo_montreal_winter',this)">
+              ▶️ Play Soundscape
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Home to RÉSO — a 33 km climate-controlled underground pedestrian city beneath winter snow.</span></li><li><span class="fact-num">2</span><span>Second-largest French-speaking metropolis in the world after Paris, celebrated for bilingual culture.</span></li></ul>
         </section>
 
         <section class="card">
-          <h2>🗽 New York — Live Radio & Key Highlights</h2>
+          <h2>🗽 New York — Original Soundscape & Key Highlights</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇺🇸 WNYC 93.9 FM New York</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">New York • Urban Culture, NPR &amp; Indie</div>
+              <strong style="color:#fff;font-size:0.92rem;">🎷 Velvet Night Jazz</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">NIGHT JAZZ</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Smoky minor-9th piano chords, soft walking bass & swing brush · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
-              data-play-lbl="▶️ Listen Live"
+              data-play-lbl="▶️ Play Soundscape"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('newyork_wnyc','https://fm939.wnyc.org/wnycfm.mp3','https://ice1.somafm.com/indiepop-128-mp3',this)">
-              ▶️ Listen Live
+              onclick="playRemoSoundscape('remo_velvet_jazz',this)">
+              ▶️ Play Soundscape
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>More than 800 languages are spoken across New York City’s five boroughs — the highest linguistic diversity on Earth.</span></li><li><span class="fact-num">2</span><span>Central Park spans 341 hectares in the heart of Manhattan — larger than the entire principality of Monaco.</span></li></ul>
         </section>
@@ -259,7 +261,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../study-room.html">Study Rooms</a>
       <a href="../world-blitz.html">World Blitz 60s</a>
       <a href="../cities/index.html">24 Cities Directory</a>
-      <a href="../world-radio.html">56 Live Radios</a>
+      <a href="../world-radio.html">56 original soundscapes</a>
       <a href="../boarding-pass.html">Boarding Pass</a>
       <a href="../city-versus.html">City Duels</a>
       <a href="../widget.html">Notion Widget</a>
@@ -268,33 +270,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </footer>
   </div>
 
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
 <script>
 (function(){
   var loc = 'en-GB';
@@ -338,5 +313,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 </script>
 <script defer src="../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../js/remo-analytics.js?v=1"></script>
+<script defer src="../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>

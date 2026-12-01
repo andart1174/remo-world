@@ -715,31 +715,14 @@
       REMO_SFX.stopPulse();
       return;
     }
-    if (typeof global.Audio !== 'function' || REMO_SFX.muted) return;
+    if (REMO_SFX.muted) return;
     try {
-      if (!state.fmAudio) {
-        state.fmAudio = new global.Audio();
-        state.fmAudio.crossOrigin = 'anonymous';
-        state.fmAudio.volume = 0.42;
-      }
-      const a = state.fmAudio;
-      a.onerror = () => {
-        if (city.radio.fallback && a.src !== city.radio.fallback) {
-          a.src = city.radio.fallback;
-          a.play().catch(() => {
-            if (state.phase === 'run' || state.phase === 'fly') REMO_SFX.startPulse(getAudioContextState);
-          });
-        } else if (state.phase === 'run' || state.phase === 'fly') {
-          REMO_SFX.startPulse(getAudioContextState);
-        }
-      };
-      if (a.src !== city.radio.url) a.src = city.radio.url;
-      REMO_SFX.stopPulse();
-      const p = a.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => {
-          if (state.phase === 'run' || state.phase === 'fly') REMO_SFX.startPulse(getAudioContextState);
-        });
+      if (global.REMO_AMBIENT && typeof global.REMO_AMBIENT.start === 'function') {
+        global.REMO_AMBIENT.setVolume(0.45);
+        global.REMO_AMBIENT.start(city.radio.id || 'remo_midnight_lofi');
+        REMO_SFX.stopPulse();
+      } else if (state.phase === 'run' || state.phase === 'fly') {
+        REMO_SFX.startPulse(getAudioContextState);
       }
     } catch (e) {}
   }
@@ -747,6 +730,9 @@
   function stopCityFm() {
     state.activeFmStation = '';
     postToHost({ type: 'REMO_GAME_STOP_CITY_RADIO' });
+    if (global.REMO_AMBIENT && typeof global.REMO_AMBIENT.stop === 'function') {
+      try { global.REMO_AMBIENT.stop(); } catch (e) {}
+    }
     if (state.fmAudio) {
       try { state.fmAudio.pause(); } catch (e) {}
     }

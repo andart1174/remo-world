@@ -101,7 +101,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../cities/index.html">🌍 24 Cities</a>
       <a class="pill" href="../focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../study-room.html">👥 Study Room</a>
-      <a class="pill" href="../world-radio.html">📻 World Radio</a>
+      <a class="pill" href="../world-radio.html">🎹 Ambient Audio</a>
       <a class="pill" href="../world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../fr/versus/tokyo-vs-sydney.html" hreflang="fr">🇫🇷 FR</a>
       <a class="pill gold" href="../?from=seo">🚀 Launch App</a>
@@ -193,31 +193,33 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 
       <div class="grid-2">
         <section class="card">
-          <h2>🏯 Tokyo — Live Radio & Key Highlights</h2>
+          <h2>🏯 Tokyo — Original Soundscape & Key Highlights</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇯🇵 Tokyo J-Pop &amp; Shibuya Live</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Tokyo • J-Pop, City Pop, Shibuya &amp; Anime Sound</div>
+              <strong style="color:#fff;font-size:0.92rem;">🏯 Tokyo Neon Synthwave</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SYNTHWAVE</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Lush analog Juno pads, Shibuya night arps & neon pulse · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
-              data-play-lbl="▶️ Listen Live"
+              data-play-lbl="▶️ Play Soundscape"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('tokyo_jpop','https://kathy.torontocast.com:3340/stream','https://radio.plaza.one/mp3',this)">
-              ▶️ Listen Live
+              onclick="playRemoSoundscape('remo_tokyo_synth',this)">
+              ▶️ Play Soundscape
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Shibuya Scramble Crossing sees up to 3,000 pedestrians cross simultaneously during a single peak green light.</span></li><li><span class="fact-num">2</span><span>Holds more Michelin-starred restaurants than any other city on Earth, alongside legendary late-night ramen counters.</span></li></ul>
         </section>
 
         <section class="card">
-          <h2>⛵ Sydney — Live Radio & Key Highlights</h2>
+          <h2>⛵ Sydney — Original Soundscape & Key Highlights</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇦🇺 FBi 94.5 &amp; PopAsia Sydney</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Sydney • Australian Indie, Electronic &amp; Harbour Beats</div>
+              <strong style="color:#fff;font-size:0.92rem;">🌅 Sunset Balearic Chill</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SUNSET CHILL</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Warm coastal sunset chords, ocean breeze & mellow house pulse · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
-              data-play-lbl="▶️ Listen Live"
+              data-play-lbl="▶️ Play Soundscape"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('sydney_fbi','https://streamer.fbiradio.com/stream','https://sbs-ice.streamguys1.com/sbs-popasia-sbs-web',this)">
-              ▶️ Listen Live
+              onclick="playRemoSoundscape('remo_sunset_chill',this)">
+              ▶️ Play Soundscape
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>The Sydney Opera House’s sculpted white sails are covered by over 1 million self-cleaning Swedish ceramic tiles.</span></li><li><span class="fact-num">2</span><span>Greater Sydney boasts more than 100 natural ocean and harbor beaches, from Bondi to Manly.</span></li></ul>
         </section>
@@ -259,7 +261,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../study-room.html">Study Rooms</a>
       <a href="../world-blitz.html">World Blitz 60s</a>
       <a href="../cities/index.html">24 Cities Directory</a>
-      <a href="../world-radio.html">56 Live Radios</a>
+      <a href="../world-radio.html">56 original soundscapes</a>
       <a href="../boarding-pass.html">Boarding Pass</a>
       <a href="../city-versus.html">City Duels</a>
       <a href="../widget.html">Notion Widget</a>
@@ -268,33 +270,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </footer>
   </div>
 
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
 <script>
 (function(){
   var loc = 'en-GB';
@@ -338,5 +313,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 </script>
 <script defer src="../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../js/remo-analytics.js?v=1"></script>
+<script defer src="../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>

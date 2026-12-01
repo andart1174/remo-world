@@ -101,7 +101,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../../fr/cities/index.html">🌍 24 Villes</a>
       <a class="pill" href="../../fr/focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../../fr/study-room.html">👥 Study Room</a>
-      <a class="pill" href="../../fr/world-radio.html">📻 Radio Monde</a>
+      <a class="pill" href="../../fr/world-radio.html">🎹 Audio Original</a>
       <a class="pill" href="../../fr/world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../../versus/newyork-vs-miami.html" hreflang="en">🇬🇧 EN</a>
       <a class="pill gold" href="../../?lang=fr&from=seo">🚀 Ouvrir l’App</a>
@@ -193,30 +193,32 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 
       <div class="grid-2">
         <section class="card">
-          <h2>🗽 New York — Radio Live & Points Clés</h2>
+          <h2>🗽 New York — Ambiance Originale & Points Clés</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇺🇸 WNYC 93.9 FM New York</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">New York • Culture Urbaine, Jazz &amp; Indie</div>
+              <strong style="color:#fff;font-size:0.92rem;">🎷 Jazz de Minuit Velours</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">NIGHT JAZZ</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Accords jazz feutrés, basse souple & balais de nuit · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('newyork_wnyc','https://fm939.wnyc.org/wnycfm.mp3','https://ice1.somafm.com/indiepop-128-mp3',this)">
+              onclick="playRemoSoundscape('remo_velvet_jazz',this)">
               ▶️ Écouter
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Plus de 800 langues sont parlées dans les cinq arrondissements de New York, un record mondial de diversité.</span></li><li><span class="fact-num">2</span><span>Central Park couvre 341 hectares au cœur de Manhattan, soit une superficie supérieure à toute la principauté de Monaco.</span></li></ul>
         </section>
 
         <section class="card">
-          <h2>🌴 Miami — Radio Live & Points Clés</h2>
+          <h2>🌴 Miami — Ambiance Originale & Points Clés</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🌴 Miami Latin &amp; Reggaeton</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Miami • Reggaeton, Latin Hits &amp; Ocean Drive</div>
+              <strong style="color:#fff;font-size:0.92rem;">🌅 Chill Coucher de Soleil</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SUNSET CHILL</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Accords côtiers chaleureux, brise marine & pulse détente · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('miami_reggaeton','https://icecast.radiofrance.fr/fipworld-midfi.mp3','https://scdn.nrjaudio.fm/audio1/fr/30001/mp3_128.mp3',this)">
+              onclick="playRemoSoundscape('remo_sunset_chill',this)">
               ▶️ Écouter
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Miami est la seule grande métropole américaine fondée par une femme, la pionnière Julia Tuttle en 1896.</span></li><li><span class="fact-num">2</span><span>South Beach abrite la plus grande collection mondiale d’immeubles Art déco des années 1920 et 1930.</span></li></ul>
@@ -259,7 +261,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../study-room.html">Study Rooms</a>
       <a href="../world-blitz.html">World Blitz 60s</a>
       <a href="../cities/index.html">24 Villes</a>
-      <a href="../world-radio.html">56 Radios Live</a>
+      <a href="../world-radio.html">56 ambiances originales</a>
       <a href="../boarding-pass.html">Boarding Pass</a>
       <a href="../city-versus.html">Duels de Villes</a>
       <a href="../../widget.html">Notion Widget</a>
@@ -268,33 +270,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </footer>
   </div>
 
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
 <script>
 (function(){
   var loc = 'fr-FR';
@@ -338,5 +313,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 </script>
 <script defer src="../../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../../js/remo-analytics.js?v=1"></script>
+<script defer src="../../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>

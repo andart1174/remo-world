@@ -780,37 +780,9 @@ function adminDropFounderGeoVault() {
   }
 }
 
-async function _adminDiscoverRadioStreamForCity(city) {
-  if (!city || typeof fetch !== 'function') return null;
-  const cityName = String(city.name_en || city.name_fr || city.id || '').trim();
-  if (!cityName) return null;
-  try {
-    const qs = new URLSearchParams({
-      name: cityName,
-      hidebroken: 'true',
-      is_https: 'true',
-      order: 'votes',
-      reverse: 'true',
-      limit: '10'
-    }).toString();
-    const resp = await fetch(`https://de1.api.radio-browser.info/json/stations/search?${qs}`);
-    if (!resp || !resp.ok) return null;
-    const rows = await resp.json();
-    if (!Array.isArray(rows)) return null;
-    const match = rows.find((r) => {
-      if (!r || !r.url_resolved) return false;
-      const u = String(r.url_resolved).trim();
-      return /^https:\/\//i.test(u) && Number(r.hls) !== 1 && /mp3|aac|ogg/i.test(String(r.codec || 'mp3'));
-    });
-    if (!match) return null;
-    return {
-      radioStreamUrl: String(match.url_resolved).trim(),
-      radioName: String(match.name || `${cityName} FM`).trim().slice(0, 42),
-      radioBadge: '🌐 AUTO FM'
-    };
-  } catch (e) {
-    return null;
-  }
+async function _adminDiscoverRadioStreamForCity() {
+  // Disabled: REMO World uses 100% original procedural & admin-owned audio (zero third-party radio directory fetches).
+  return null;
 }
 
 async function adminAutoDiscoverCityMedia(cityId, silent = false) {

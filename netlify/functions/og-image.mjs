@@ -481,7 +481,7 @@ export function renderStudyRoomOgPngBuffer(opts = {}, lang = 'en') {
 
   const fxRaw = String(opts.fx || '').trim();
   const subTxt = fxRaw
-    ? `${fxRaw.replace(/,/g, ' • ').toUpperCase()}  •  56 LOFI RADIOS`
+    ? `${fxRaw.replace(/,/g, ' • ').toUpperCase()}  •  ORIGINAL LOFI AUDIO`
     : (isFr ? 'FENETRE 4D LIVE  •  RADIO LOFI SYNCHRONISEE' : '4D LIVE CITY WINDOW  •  SYNCED LOFI RADIO');
   drawAtlasText(buf, OG_W, OG_H, truncateClean(subTxt, 48), OG_W / 2, 355, atlas.sm, [186, 230, 253], 'center', 0.36);
 
@@ -585,7 +585,7 @@ export function renderInviteOgPngBuffer(opts = {}, lang = 'en') {
     : `VOTE FOR ${truncateClean(cityName, 16)} (+50 CITY PTS)`;
   drawAtlasText(buf, OG_W, OG_H, ctaTxt, OG_W / 2, 452, atlas.sm, [110, 231, 183], 'center', 0.36);
 
-  drawAtlasText(buf, OG_W, OG_H, isFr ? '24 VILLES • 56 RADIOS LIVE • CARTES 4D' : '24 CITIES • 56 LIVE RADIOS • 4D CARDS', 84, 528, atlas.sm, [203, 213, 225], 'left', 0.3);
+  drawAtlasText(buf, OG_W, OG_H, isFr ? '24 VILLES • AUDIO ORIGINAL • CARTES 4D' : '24 CITIES • ORIGINAL AUDIO • 4D CARDS', 84, 528, atlas.sm, [203, 213, 225], 'left', 0.3);
   drawAtlasText(buf, OG_W, OG_H, 'REMOWORLD.COM', OG_W - 84, 528, atlas.sm, [56, 189, 248], 'right', 0.3);
   return encodeRgbaToPng(buf, OG_W, OG_H);
 }
@@ -683,8 +683,8 @@ export function renderPostOgPngBuffer(post, lang = 'en', nowMs = Date.now(), rec
   let badgeLabel = isFr ? 'REMO WORLD 4D' : 'REMO WORLD 4D';
   let pagePill = 'REMOWORLD.COM';
   let mainText = isFr
-    ? 'Ouvrez une fenêtre 4D sur 24 villes du monde, 56 radios live et quiz quotidiens.'
-    : 'Open a live 4D city window across 24 world cities, 56 radios & daily blitz trivia.';
+    ? 'Ouvrez une fenêtre 4D sur 24 villes du monde, ambiances originales et quiz quotidiens.'
+    : 'Open a live 4D city window across 24 world cities, original Lo-Fi audio & daily blitz trivia.';
   let align = 'center';
 
   if (locked) {

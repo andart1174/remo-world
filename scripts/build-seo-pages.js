@@ -125,7 +125,7 @@ function getStationsForCity(city, allStations) {
     toronto: ['montreal_cbc', 'capital_chill'],
     losangeles: ['synthwave_nightdrive', 'nightwave_plaza'],
     geneva: ['swiss_pop', 'rainy_jazz_piano'],
-    singapore: ['somafm_groove', 'tokyo_jpop'],
+    singapore: ['remo_tokyo_synth', 'remo_rainy_study'],
     sydney: ['capital_chill', 'london_capital'],
     rio: ['rio_bossa', 'miami_reggaeton'],
     istanbul: ['dubai_dj', 'lagos_afrobeats'],
@@ -133,7 +133,7 @@ function getStationsForCity(city, allStations) {
     lisbon: ['ibiza_sunset', 'rio_bossa'],
     cairo: ['dubai_dj', 'lagos_afrobeats']
   };
-  const ids = fallbackMap[city.id] || ['capital_chill', 'somafm_groove'];
+  const ids = fallbackMap[city.id] || ['remo_midnight_lofi', 'remo_deep_focus'];
   return ids.map((id) => allStations.find((s) => s.id === id)).filter(Boolean);
 }
 
@@ -206,7 +206,7 @@ const INLINE_RADIO_PLAYER_JS = `
   var audio = new Audio();
   audio.preload = 'none';
   var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
+  window.playRemoSoundscape = function(id, url, fallback, btn){
     if(activeId === id && !audio.paused){
       audio.pause();
       activeId = '';
@@ -548,7 +548,7 @@ function buildCityPage(city, lang, cities, elements, stations) {
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ ${isFr ? 'Écouter' : 'Listen Live'}"
               data-stop-lbl="⏸️ ${isFr ? 'Pause' : 'Pause'}"
-              onclick="playSeoStream('${esc(st.id)}','${esc(st.streamUrl)}','${esc(st.fallbackUrl || '')}',this)">
+              onclick="playRemoSoundscape('${esc(st.id)}','${esc(st.streamUrl)}','${esc(st.fallbackUrl || '')}',this)">
               ▶️ ${isFr ? 'Écouter' : 'Listen Live'}
             </button>
           </div>`).join('')}
@@ -872,7 +872,7 @@ function buildWorldRadioHubPage(lang, stations, cities) {
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ ${isFr ? 'Écouter' : 'Listen'}"
               data-stop-lbl="⏸️ ${isFr ? 'Pause' : 'Pause'}"
-              onclick="playSeoStream('${esc(st.id)}','${esc(st.streamUrl)}','${esc(st.fallbackUrl || '')}',this)">
+              onclick="playRemoSoundscape('${esc(st.id)}','${esc(st.streamUrl)}','${esc(st.fallbackUrl || '')}',this)">
               ▶️ ${isFr ? 'Écouter' : 'Listen'}
             </button>
           </div>`).join('')}
@@ -1303,8 +1303,8 @@ function buildFocusTvHubPage(lang, cities, stations) {
             'acceptedAnswer': {
               '@type': 'Answer',
               'text': isFr
-                ? 'Focus TV 4D est un écran d’ambiance gratuit combinant silhouettes 4D de 24 villes, heure locale en direct, météo réelle, effets visuels (pluie, neige, feu, néon), 56 radios Lofi/mondiales et un mode Horloge Bureau Zen.'
-                : 'REMO 4D Focus TV is a free ambient city window combining 4D architectural skylines for 24 cities, live local clocks, real-time weather, ambient FX (rain, snow, neon, fireplace), 56 radio streams, and a fullscreen Zen Desk Clock mode.'
+                ? 'Focus TV 4D est un écran d’ambiance gratuit combinant silhouettes 4D de 24 villes, heure locale en direct, météo réelle, effets visuels (pluie, neige, feu, néon), 12 ambiances originales Lo-Fi & Focus et un mode Horloge Bureau Zen.'
+                : 'REMO 4D Focus TV is a free ambient city window combining 4D architectural skylines for 24 cities, live local clocks, real-time weather, ambient FX (rain, snow, neon, fireplace), 12 original ad-free ambient channels, and a fullscreen Zen Desk Clock mode.'
             }
           },
           {
@@ -1541,7 +1541,7 @@ function buildStudyRoomHubPage(lang, cities, stations) {
             <p style="font-size:0.85rem;color:#cbd5e1;margin-top:4px;">${isFr ? 'Pas d’inscription ni de téléchargement : un seul lien met tout le groupe au même rythme.' : 'No accounts or downloads required—one URL aligns everyone on the same focus block and city ambiance.'}</p>
           </div>
           <div>
-            <strong style="color:var(--gold);">🎧 ${isFr ? '56 Flux Audio Calmes' : 'Curated Deep-Work Audio'}</strong>
+            <strong style="color:var(--gold);">🎧 ${isFr ? '12 Ambiances Originales Sans Pub' : 'Curated Deep-Work Audio'}</strong>
             <p style="font-size:0.85rem;color:#cbd5e1;margin-top:4px;">${isFr ? 'Lofi Beats, Piano Nocturne, Jazz et radios locales sans coupures publicitaires.' : 'Blend Chill Lofi, Night Jazz, Synthwave, or regional stations ad-free in your browser.'}</p>
           </div>
           <div>
@@ -1724,7 +1724,7 @@ function buildWidgetHtml(cities, stations) {
       lat: c.lat,
       lng: c.lng,
       tz: CITY_TIMEZONES[c.id] || 'UTC',
-      stream: st ? st.streamUrl : 'https://media-ssl.musicradio.com/CapitalChill',
+      stream: st ? st.streamUrl : '',
       fallback: st ? (st.fallbackUrl || '') : '',
       stName: st ? st.name : 'REMO Live Radio'
     };
@@ -2311,7 +2311,7 @@ function buildVersusPairPage(duel, lang, cities, stations) {
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ ${isFr ? 'Écouter' : 'Listen'}"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('${esc(stA.id)}','${esc(stA.streamUrl)}','${esc(stA.fallbackUrl || '')}',this)">
+              onclick="playRemoSoundscape('${esc(stA.id)}','${esc(stA.streamUrl)}','${esc(stA.fallbackUrl || '')}',this)">
               ▶️ ${isFr ? 'Écouter' : 'Listen'}
             </button>
           </div>` : ''}
@@ -2328,7 +2328,7 @@ function buildVersusPairPage(duel, lang, cities, stations) {
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ ${isFr ? 'Écouter' : 'Listen'}"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('${esc(stB.id)}','${esc(stB.streamUrl)}','${esc(stB.fallbackUrl || '')}',this)">
+              onclick="playRemoSoundscape('${esc(stB.id)}','${esc(stB.streamUrl)}','${esc(stB.fallbackUrl || '')}',this)">
               ▶️ ${isFr ? 'Écouter' : 'Listen'}
             </button>
           </div>` : ''}
@@ -2387,7 +2387,7 @@ function buildVersusPairPage(duel, lang, cities, stations) {
 /* ── 6B. Build French Root Hub Page (/fr/index.html) to eliminate /fr/ 404 & hreflang conflict ── */
 function buildFrenchHomePage(cities, stations) {
   const canonical = `${DOMAIN}/fr/`;
-  const title = 'REMO World 🌐 Focus TV 4D, Réseau Social des Villes & 56 Radios Live (FR)';
+  const title = 'REMO World 🌐 Focus TV 4D, Réseau Social des Villes & Audio Original (FR)';
   const desc = `Ouvrez votre fenêtre 4D Focus TV sur ${cities.length} villes du monde (Montréal, Paris, New York, Tokyo, Chișinău), écoutez ${stations.length} radios sans pub, collectionnez les Cartes 4D et gagnez des Pièces d’Or.`;
 
   const jsonLd = {
@@ -2475,7 +2475,7 @@ function buildFrenchHomePage(cities, stations) {
 /* ── 7. Build Sitemap.xml (All Canonical Bilingual URLs + hreflang + Google Images) & Robots.txt ── */
 function buildSitemapXml(cities) {
   const pairs = [
-    { en: `${DOMAIN}/`, fr: `${DOMAIN}/fr/`, prio: '1.0', freq: 'daily', imgs: [{ loc: `${DOMAIN}/img/remo_og_cover.jpg`, title: 'REMO World — 4D World Cities, 56 Live Radios & Focus TV' }] },
+    { en: `${DOMAIN}/`, fr: `${DOMAIN}/fr/`, prio: '1.0', freq: 'daily', imgs: [{ loc: `${DOMAIN}/img/remo_og_cover.jpg`, title: 'REMO World — 4D World Cities, Original Ambient Audio & Focus TV' }] },
     { en: `${DOMAIN}/focus-tv.html`, fr: `${DOMAIN}/fr/focus-tv.html`, prio: '0.96', freq: 'daily' },
     { en: `${DOMAIN}/study-room.html`, fr: `${DOMAIN}/fr/study-room.html`, prio: '0.94', freq: 'daily' },
     { en: `${DOMAIN}/world-blitz.html`, fr: `${DOMAIN}/fr/world-blitz.html`, prio: '0.94', freq: 'daily' },

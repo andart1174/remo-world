@@ -1,698 +1,20 @@
 /* ════════════════════════════════════════════════════════════════════
-   REMO WORLD RADIO ENGINE™ 2.0 (v60) — 38+ Live World & Vibe Streams
-   Zero-Stutter Direct Streaming, Smart 20% Audio Ducking, Listen-to-Earn,
-   Inline Header Mini-Controls & Weekly City Jukebox
-   Strict Bilingual (EN / FR Only)
+   🎹 REMO ORIGINAL RADIO ENGINE 3.0 — 100% Copyright-Free Audio Studio
+   - 12 Studio-Crafted REMO Original Soundscape & Music Channels (Zero External Servers)
+   - 24 City-Matched Original Soundscapes (Focus TV & Weather-Adaptive Tuning)
+   - Official REMO Live 24/7 Audio Playlist (Admin-Only MP3/Audio Uploads via Firebase)
+   - Private Admin-Only FM Bookmarks (Stored strictly in Admin-protected Firestore doc)
+   - Listen-to-Earn, Smart 20% Audio Ducking, CarPlay/MediaSession & Weekly City Jukebox
+   - Strict Bilingual (EN / FR Only) · Zero Third-Party Radio URLs in Public Code
    ════════════════════════════════════════════════════════════════════ */
 
 (function () {
   'use strict';
 
-  const REMO_RADIO_STATIONS = [
-    // 🎧 1. VIBES & CHILL STATIONS (12 CURATED STREAMS)
-    {
-      id: 'capital_chill',
-      category: 'vibe',
-      name: 'Capital Chill UK',
-      desc_fr: 'Downtempo, Chillhop & Lofi Beats 24/7',
-      desc_en: 'Downtempo, Chillhop & Chilled Beats 24/7',
-      icon: '☕',
-      streamUrl: 'https://media-ssl.musicradio.com/CapitalChill',
-      fallbackUrl: 'https://ice1.somafm.com/groovesalad-128-mp3',
-      badge: 'LOFI & CHILL',
-      cityId: null
-    },
-    {
-      id: 'somafm_groove',
-      category: 'vibe',
-      name: 'SomaFM Groove Salad',
-      desc_fr: 'Ambient, Downtempo & Chillout Électronique',
-      desc_en: 'Ambient, Downtempo & Chilled Electronica',
-      icon: '🥗',
-      streamUrl: 'https://ice1.somafm.com/groovesalad-128-mp3',
-      fallbackUrl: 'https://ice2.somafm.com/groovesalad-128-mp3',
-      badge: 'AMBIENT CHILL',
-      cityId: null
-    },
-    {
-      id: 'lofi_study_box',
-      category: 'vibe',
-      name: 'Lush Lofi & Focus',
-      desc_fr: 'Beats doux, voix aériennes & concentration',
-      desc_en: 'Mellow beats, dreamy vocals & study flow',
-      icon: '📚',
-      streamUrl: 'https://ice1.somafm.com/lush-128-mp3',
-      fallbackUrl: 'https://ice2.somafm.com/lush-128-mp3',
-      badge: 'STUDY LOFI',
-      cityId: null
-    },
-    {
-      id: 'rainy_jazz_piano',
-      category: 'vibe',
-      name: 'Rainy Night Jazz & Piano',
-      desc_fr: 'Jazz feutré, piano nocturne & soul 24/7',
-      desc_en: 'Velvet midnight jazz, piano & soul 24/7',
-      icon: '🎷',
-      streamUrl: 'https://stream.srg-ssr.ch/m/rsj/mp3_128',
-      fallbackUrl: 'https://ice1.somafm.com/sonicuniverse-128-mp3',
-      badge: 'NIGHT JAZZ',
-      cityId: null
-    },
-    {
-      id: 'nightwave_plaza',
-      category: 'vibe',
-      name: 'Nightwave Plaza',
-      desc_fr: 'Vaporwave, Future Funk & Électro Rétro',
-      desc_en: 'Vaporwave, Future Funk & Retro Electronic',
-      icon: '🌆',
-      streamUrl: 'https://radio.plaza.one/mp3',
-      fallbackUrl: 'https://ice1.somafm.com/vaporwaves-128-mp3',
-      badge: 'VAPORWAVE',
-      cityId: null
-    },
-    {
-      id: 'synthwave_nightdrive',
-      category: 'vibe',
-      name: 'Midnight Synthwave Drive',
-      desc_fr: 'Synthwave 80s, Outrun & Autoroute Néon',
-      desc_en: '80s Synthwave, Outrun & Neon Nightdrive',
-      icon: '🏎️',
-      streamUrl: 'https://ice1.somafm.com/u80s-128-mp3',
-      fallbackUrl: 'https://ice2.somafm.com/spacestation-128-mp3',
-      badge: 'NIGHTDRIVE',
-      cityId: null
-    },
-    {
-      id: 'somafm_defcon',
-      category: 'vibe',
-      name: 'DEF CON Cyber Radio',
-      desc_fr: 'Cyberpunk, Synthé & Beats Underground',
-      desc_en: 'Cyberpunk, Synth & Underground Hacker Beats',
-      icon: '⚡',
-      streamUrl: 'https://ice2.somafm.com/defcon-128-mp3',
-      fallbackUrl: 'https://ice1.somafm.com/defcon-128-mp3',
-      badge: 'CYBERPUNK',
-      cityId: null
-    },
-    {
-      id: 'gym_phonk_energy',
-      category: 'vibe',
-      name: 'Gym Phonk & Bass Boost',
-      desc_fr: 'Drift Phonk, Electro Bass & Haute Énergie',
-      desc_en: 'Drift Phonk, Club Bass & High Workout Energy',
-      icon: '💪',
-      streamUrl: 'https://radiorecord.hostingradio.ru/phonk96.aacp',
-      fallbackUrl: 'https://ice1.somafm.com/beatblender-128-mp3',
-      badge: 'PHONK & GYM',
-      cityId: null
-    },
-    {
-      id: 'record_chillout',
-      category: 'vibe',
-      name: 'Deep Sunset Lounge',
-      desc_fr: 'Ambiance Café Del Mar & Sunset Relax',
-      desc_en: 'Café Del Mar Sunset & Balearic Lounge',
-      icon: '🌙',
-      streamUrl: 'https://radiorecord.hostingradio.ru/chil96.aacp',
-      fallbackUrl: 'https://ice1.somafm.com/fluid-128-mp3',
-      badge: 'DEEP LOUNGE',
-      cityId: null
-    },
-    {
-      id: 'somafm_deepspace',
-      category: 'vibe',
-      name: 'Deep Space Cosmos 4D',
-      desc_fr: 'Exploration spatiale & Ambient atmosphérique',
-      desc_en: 'Deep ambient space & atmospheric soundscapes',
-      icon: '🪐',
-      streamUrl: 'https://ice1.somafm.com/deepspaceone-128-mp3',
-      fallbackUrl: 'https://ice2.somafm.com/dronezone-128-mp3',
-      badge: 'SPACE 4D',
-      cityId: null
-    },
-    {
-      id: 'classical_symphony',
-      category: 'vibe',
-      name: 'Grand Cinema & Classical',
-      desc_fr: 'Symphonies, Piano & Musiques de Prestige',
-      desc_en: 'Timeless Symphonies, Piano & Prestige Strings',
-      icon: '🎻',
-      streamUrl: 'https://stream.srg-ssr.ch/m/rsc_fr/mp3_128',
-      fallbackUrl: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128',
-      badge: 'CLASSICAL',
-      cityId: null
-    },
-    {
-      id: 'remo_synth_offline',
-      category: 'vibe',
-      name: 'Cyber-Lofi REMO 4D',
-      desc_fr: 'Synthé Cyber-Lofi, Chillwave & Beats Futuristes 24/7',
-      desc_en: 'Cyber-Lofi Synth, Chillwave & Futuristic Beats 24/7',
-      icon: '🤖',
-      streamUrl: 'https://ice1.somafm.com/vaporwaves-128-mp3',
-      fallbackUrl: 'https://ice1.somafm.com/groovesalad-128-mp3',
-      badge: 'CYBER LOFI',
-      cityId: null
-    },
-
-    // 🌍 2. LIVE WORLD CITIES STATIONS (26 GLOBAL STREAMS)
-    {
-      id: 'paris_fip',
-      category: 'city',
-      name: 'FIP Radio France Paris',
-      desc_fr: 'Paris • Jazz, Chanson, Électro & Monde',
-      desc_en: 'Paris • Eclectic Jazz, Chanson & World',
-      icon: '🇫🇷',
-      streamUrl: 'https://icecast.radiofrance.fr/fip-midfi.mp3',
-      fallbackUrl: 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3',
-      badge: 'PARIS',
-      cityId: 'paris'
-    },
-    {
-      id: 'paris_fip_electro',
-      category: 'city',
-      name: 'FIP Electro French Touch',
-      desc_fr: 'Paris • French Touch, House & Électro Chic',
-      desc_en: 'Paris • French Touch, House & Chic Electronica',
-      icon: '🗼',
-      streamUrl: 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3',
-      fallbackUrl: 'https://icecast.radiofrance.fr/fip-midfi.mp3',
-      badge: 'FRENCH TOUCH',
-      cityId: 'paris'
-    },
-    {
-      id: 'paris_mouv',
-      category: 'city',
-      name: 'Mouv’ Radio Paris',
-      desc_fr: 'Paris • Hip-Hop, Rap, RnB & Urbain',
-      desc_en: 'Paris • Hip-Hop, Rap, RnB & Urban Beats',
-      icon: '🎧',
-      streamUrl: 'https://icecast.radiofrance.fr/mouv-midfi.mp3',
-      fallbackUrl: 'https://icecast.skyrock.net/s/natio_aac_64k',
-      badge: 'PARIS URBAN',
-      cityId: 'paris'
-    },
-    {
-      id: 'nrj_france',
-      category: 'city',
-      name: 'NRJ Paris Hits',
-      desc_fr: 'Paris • Hit Music Only & Top 40 Mondial',
-      desc_en: 'Paris • Hit Music Only & Global Top 40',
-      icon: '🔥',
-      streamUrl: 'https://scdn.nrjaudio.fm/audio1/fr/30001/mp3_128.mp3',
-      fallbackUrl: 'https://icecast.radiofrance.fr/mouv-midfi.mp3',
-      badge: 'PARIS HITS',
-      cityId: 'paris'
-    },
-    {
-      id: 'skyrock_paris',
-      category: 'city',
-      name: 'Skyrock FM Paris',
-      desc_fr: 'Paris • Premier sur le Rap & Urbain',
-      desc_en: 'Paris • Leading French Rap & Urban Hits',
-      icon: '🎙️',
-      streamUrl: 'https://icecast.skyrock.net/s/natio_aac_64k',
-      fallbackUrl: 'https://icecast.radiofrance.fr/mouv-midfi.mp3',
-      badge: 'SKYROCK',
-      cityId: 'paris'
-    },
-    {
-      id: 'montreal_cbc',
-      category: 'city',
-      name: 'CBC Radio One Montréal',
-      desc_fr: 'Montréal • Culture Urbaine & Direct QC',
-      desc_en: 'Montréal • Urban Culture & Live Montreal',
-      icon: '🇨🇦',
-      streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CBMEFM_CBC.mp3',
-      fallbackUrl: 'https://27033.live.streamtheworld.com/CBMEFM_CBC_SC',
-      badge: 'MONTRÉAL',
-      cityId: 'montreal'
-    },
-    {
-      id: 'montreal_francophonie',
-      category: 'city',
-      name: 'Montréal Francophonie Pop',
-      desc_fr: 'Montréal • Chanson Franco, Indie & Pop QC',
-      desc_en: 'Montréal • Francophone Pop, Indie & QC Vibes',
-      icon: '⚜️',
-      streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CBF_2FM_SRC.mp3',
-      fallbackUrl: 'https://icecast.radiofrance.fr/fip-midfi.mp3',
-      badge: 'MONTRÉAL QC',
-      cityId: 'montreal'
-    },
-    {
-      id: 'chisinau_kiss',
-      category: 'city',
-      name: 'Kiss FM Chișinău',
-      desc_fr: 'Chișinău • Hits En Direct, Dance & Énergie',
-      desc_en: 'Chișinău • Live Top Hits, Dance & Fresh Energy',
-      icon: '🇲🇩',
-      streamUrl: 'https://live.kissfm.ro/kissfm.aacp',
-      fallbackUrl: 'https://live.magicfm.ro/magicfm.aacp',
-      badge: 'CHIȘINĂU',
-      cityId: 'chisinau'
-    },
-    {
-      id: 'chisinau_onefm',
-      category: 'city',
-      name: 'One FM Dance Moldova & RO',
-      desc_fr: 'Chișinău • Clubbing, Dancefloor & Électro',
-      desc_en: 'Chișinău • Non-Stop Dancefloor & Club Hits',
-      icon: '💃',
-      streamUrl: 'https://live.onefm.ro/onefm.aacp',
-      fallbackUrl: 'https://live.kissfm.ro/kissfm.aacp',
-      badge: 'CLUB MD/RO',
-      cityId: 'chisinau'
-    },
-    {
-      id: 'bucarest_magic',
-      category: 'city',
-      name: 'Magic FM Bucarest',
-      desc_fr: 'Bucarest • Grands Classiques & Soft Hits',
-      desc_en: 'Bucharest • Timeless Classics & Soft Hits',
-      icon: '🇷🇴',
-      streamUrl: 'https://live.magicfm.ro/magicfm.aacp',
-      fallbackUrl: 'https://stream.srg-ssr.ch/m/rsp/mp3_128',
-      badge: 'BUCHAREST',
-      cityId: 'bucharest'
-    },
-    {
-      id: 'bucarest_dancefm',
-      category: 'city',
-      name: 'Dance FM 89.5 Bucharest',
-      desc_fr: 'Bucarest • House, Deep & Clubbing 24/7',
-      desc_en: 'Bucharest • House, Deep & Club Mixes 24/7',
-      icon: '🪩',
-      streamUrl: 'https://edge126.rdsnet.ro:84/profm/dancefm.mp3',
-      fallbackUrl: 'https://live.onefm.ro/onefm.aacp',
-      badge: 'DANCE 89.5',
-      cityId: 'bucharest'
-    },
-    {
-      id: 'bucarest_rockfm',
-      category: 'city',
-      name: 'Rock FM Classics',
-      desc_fr: 'Bucarest • Légendes du Rock & Alternative',
-      desc_en: 'Bucharest • Classic Rock Legends & Anthems',
-      icon: '🎸',
-      streamUrl: 'https://live.rockfm.ro/rockfm.aacp',
-      fallbackUrl: 'https://ice1.somafm.com/indiepop-128-mp3',
-      badge: 'ROCK FM',
-      cityId: 'bucharest'
-    },
-    {
-      id: 'newyork_wnyc',
-      category: 'city',
-      name: 'WNYC 93.9 FM New York',
-      desc_fr: 'New York • Culture Urbaine, Jazz & Indie',
-      desc_en: 'New York • Urban Culture, NPR & Indie',
-      icon: '🇺🇸',
-      streamUrl: 'https://fm939.wnyc.org/wnycfm.mp3',
-      fallbackUrl: 'https://ice1.somafm.com/indiepop-128-mp3',
-      badge: 'NEW YORK',
-      cityId: 'newyork'
-    },
-    {
-      id: 'newyork_jazz88',
-      category: 'city',
-      name: 'NYC Manhattan Groove',
-      desc_fr: 'New York • Funk, Soul, Nu-Jazz & Brooklyn Vibes',
-      desc_en: 'New York • Funk, Soul, Nu-Jazz & Brooklyn Vibes',
-      icon: '🗽',
-      streamUrl: 'https://ice1.somafm.com/seventies-128-mp3',
-      fallbackUrl: 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3',
-      badge: 'NYC GROOVE',
-      cityId: 'newyork'
-    },
-    {
-      id: 'london_capital',
-      category: 'city',
-      name: 'Capital FM London',
-      desc_fr: 'Londres • Top 40 UK & Hits Mondiaux',
-      desc_en: 'London • The UK’s No.1 Hit Music Station',
-      icon: '🇬🇧',
-      streamUrl: 'https://media-ice.musicradio.com/CapitalMP3',
-      fallbackUrl: 'https://media-ssl.musicradio.com/HeartLondonMP3',
-      badge: 'LONDON',
-      cityId: 'london'
-    },
-    {
-      id: 'london_heart',
-      category: 'city',
-      name: 'Heart Dance London',
-      desc_fr: 'Londres • Club Classics & Feel-Good Dance',
-      desc_en: 'London • Feel-Good Club Classics & Dance',
-      icon: '💓',
-      streamUrl: 'https://media-ssl.musicradio.com/HeartDanceMP3',
-      fallbackUrl: 'https://media-ice.musicradio.com/CapitalMP3',
-      badge: 'UK DANCE',
-      cityId: 'london'
-    },
-    {
-      id: 'ibiza_sunset',
-      category: 'city',
-      name: 'Ibiza & Barcelona Sunset House',
-      desc_fr: 'Barcelone & Ibiza • Deep House & Plage',
-      desc_en: 'Barcelona & Ibiza • Balearic Deep House',
-      icon: '🏖️',
-      streamUrl: 'https://radiorecord.hostingradio.ru/deep96.aacp',
-      fallbackUrl: 'https://ice1.somafm.com/beatblender-128-mp3',
-      badge: 'IBIZA HOUSE',
-      cityId: 'barcelona'
-    },
-    {
-      id: 'berlin_techno',
-      category: 'city',
-      name: 'Berlin Melodic Club',
-      desc_fr: 'Berlin • Melodic Techno, House & Underground',
-      desc_en: 'Berlin • Melodic Techno, House & Club Pulse',
-      icon: '🇩🇪',
-      streamUrl: 'https://streams.fluxfm.de/klubradio/mp3-128/audio/',
-      fallbackUrl: 'https://ice1.somafm.com/cliqhop-128-mp3',
-      badge: 'BERLIN',
-      cityId: 'berlin'
-    },
-    {
-      id: 'roma_italia',
-      category: 'city',
-      name: 'Roma Italia Pop & Dolce Vita',
-      desc_fr: 'Rome • Grands Hits Italiens & Pop Méditerranéenne',
-      desc_en: 'Rome • Italian Pop Hits & Mediterranean Vibes',
-      icon: '🇮🇹',
-      streamUrl: 'https://icy.unitedradio.it/Subasio.mp3',
-      fallbackUrl: 'https://stream.srg-ssr.ch/m/rsi_r3/mp3_128',
-      badge: 'ROMA',
-      cityId: 'rome'
-    },
-    {
-      id: 'tokyo_jpop',
-      category: 'city',
-      name: 'Tokyo J-Pop & Shibuya Live',
-      desc_fr: 'Tokyo • J-Pop, City Pop, Shibuya & Anime',
-      desc_en: 'Tokyo • J-Pop, City Pop, Shibuya & Anime Sound',
-      icon: '🇯🇵',
-      streamUrl: 'https://kathy.torontocast.com:3340/stream',
-      fallbackUrl: 'https://radio.plaza.one/mp3',
-      badge: 'TOKYO',
-      cityId: 'tokyo'
-    },
-    {
-      id: 'seoul_kpop',
-      category: 'city',
-      name: 'Seoul K-Pop Global 24/7',
-      desc_fr: 'Séoul • K-Pop, K-HipHop & Hits de Gangnam',
-      desc_en: 'Seoul • Non-Stop K-Pop, K-R&B & Gangnam Hits',
-      icon: '🇰🇷',
-      streamUrl: 'https://listen.moe/kpop/stream',
-      fallbackUrl: 'https://kathy.torontocast.com:3340/stream',
-      badge: 'SEOUL K-POP',
-      cityId: 'seoul'
-    },
-    {
-      id: 'miami_reggaeton',
-      category: 'city',
-      name: 'Miami Latin & Reggaeton',
-      desc_fr: 'Miami • Reggaeton, Latin Hits & Ocean Drive',
-      desc_en: 'Miami • Reggaeton, Urban Latin & Ocean Drive',
-      icon: '🌴',
-      streamUrl: 'https://icecast.radiofrance.fr/fipworld-midfi.mp3',
-      fallbackUrl: 'https://scdn.nrjaudio.fm/audio1/fr/30001/mp3_128.mp3',
-      badge: 'MIAMI LATIN',
-      cityId: 'miami'
-    },
-    {
-      id: 'rio_bossa',
-      category: 'city',
-      name: 'Rio Bossa & Ipanema Breeze',
-      desc_fr: 'Rio • Bossa Nova, Samba Soul & Plage d’Ipanema',
-      desc_en: 'Rio • Bossa Nova, Samba Soul & Ipanema Sunset',
-      icon: '🇧🇷',
-      streamUrl: 'https://ice1.somafm.com/bossa-128-mp3',
-      fallbackUrl: 'https://icecast.radiofrance.fr/fipworld-midfi.mp3',
-      badge: 'RIO BOSSA',
-      cityId: 'rio'
-    },
-    {
-      id: 'lagos_afrobeats',
-      category: 'city',
-      name: 'Afrobeats & Amapiano Pulse',
-      desc_fr: 'Lagos & Monde • Afrobeats, Amapiano & Groove',
-      desc_en: 'Lagos & World • Afrobeats, Amapiano & Warm Groove',
-      icon: '🌍',
-      streamUrl: 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3',
-      fallbackUrl: 'https://ice1.somafm.com/suburbsofgoa-128-mp3',
-      badge: 'AFROBEATS',
-      cityId: null
-    },
-    {
-      id: 'dubai_dj',
-      category: 'city',
-      name: 'Dubai Desert Lounge & Club',
-      desc_fr: 'Dubaï • Oriental Deep House & Rooftop Lounge',
-      desc_en: 'Dubai • Oriental Deep House & Marina Lounge',
-      icon: '🇦🇪',
-      streamUrl: 'https://listen.radioking.com/radio/623812/stream/685903',
-      fallbackUrl: 'https://ice1.somafm.com/suburbsofgoa-128-mp3',
-      badge: 'DUBAI',
-      cityId: 'dubai'
-    },
-    {
-      id: 'swiss_pop',
-      category: 'city',
-      name: 'Monaco & Geneva Riviera Pop',
-      desc_fr: 'Monaco & Genève • Pop Chic & Doux Classiques',
-      desc_en: 'Monaco & Geneva • Riviera Pop & Chic Classics',
-      icon: '🇲🇨',
-      streamUrl: 'https://stream.srg-ssr.ch/m/rsp/mp3_128',
-      fallbackUrl: 'https://stream.srg-ssr.ch/m/rsj/mp3_128',
-      badge: 'RIVIERA',
-      cityId: 'monaco'
-    },
-
-    // === 🇲🇩 CHIȘINĂU / MOLDOVA LIVE PACK ===
-    {
-      id: 'chisinau_zum1',
-      category: 'city',
-      name: 'Radio ZUM 1 Chișinău',
-      desc_fr: 'Chișinău • Hits Urbains, Dance & Ambiance Live',
-      desc_en: 'Chișinău • Urban Hits, Dance & Live Energy',
-      icon: '🇲🇩',
-      streamUrl: 'https://streams.radiozum.md/listen/zum1/ZUM1',
-      fallbackUrl: 'https://streams.radiozum.md/listen/zum2/ZUM2',
-      badge: 'ZUM 1',
-      cityId: 'chisinau'
-    },
-    {
-      id: 'chisinau_hitfm',
-      category: 'city',
-      name: 'Hit FM Chișinău',
-      desc_fr: 'Chișinău • Hot Hits Pop & Dance Non-Stop',
-      desc_en: 'Chișinău • Hot Pop Hits & 24/7 Dance Energy',
-      icon: '🇲🇩',
-      streamUrl: 'https://radio3.dixi.md/listen/hit_fm_hot_hits/hitfm_hothits128.aac',
-      fallbackUrl: 'https://radio4.dixi.md/listen/hit_fm_dance_hits/hitfmdancehits128.aac',
-      badge: 'HIT FM MD',
-      cityId: 'chisinau'
-    },
-    {
-      id: 'chisinau_retro',
-      category: 'city',
-      name: 'Retro FM Moldova',
-      desc_fr: 'Chișinău • Classiques Rétro & Souvenirs Dorés',
-      desc_en: 'Chișinău • Golden Retro Classics & Timeless Hits',
-      icon: '🇲🇩',
-      streamUrl: 'https://efir.retrofm.md:8000/retro',
-      fallbackUrl: 'https://radio3.dixi.md/listen/hit_fm_2000s_hits/hitfm2000hit128.aac',
-      badge: 'RETRO MD',
-      cityId: 'chisinau'
-    },
-    {
-      id: 'chisinau_jurnal',
-      category: 'city',
-      name: 'Jurnal FM Chișinău',
-      desc_fr: 'Chișinău • Pop Adulte, Acoustic & Actualités Locales',
-      desc_en: 'Chișinău • Adult Pop, Acoustic & Local Pulse',
-      icon: '🇲🇩',
-      streamUrl: 'https://audio.jurnalfm.md/hq',
-      fallbackUrl: 'https://asculta.radiorfi.ro/live.mp3',
-      badge: 'JURNAL FM',
-      cityId: 'chisinau'
-    },
-    {
-      id: 'chisinau_muzfm',
-      category: 'city',
-      name: 'Muz FM & ROKS Moldova',
-      desc_fr: 'Chișinău • Électro Fresh, Pop Moderne & Rock',
-      desc_en: 'Chișinău • Fresh Electro, Modern Pop & Rock',
-      icon: '🇲🇩',
-      streamUrl: 'https://live.muzfm.md/muzfm',
-      fallbackUrl: 'https://stream.dixi.md:9443/Roks',
-      badge: 'MUZ FM',
-      cityId: 'chisinau'
-    },
-    {
-      id: 'chisinau_noroc',
-      category: 'city',
-      name: 'Radio Noroc Moldova',
-      desc_fr: 'Chișinău • Folk Authentique & Culture Moldave',
-      desc_en: 'Chișinău • Authentic Folk & Moldovan Soul',
-      icon: '🇲🇩',
-      streamUrl: 'https://stream.noroc.tv/radionoroc_aac',
-      fallbackUrl: 'https://stream.radioplai.md/live',
-      badge: 'NOROC MD',
-      cityId: 'chisinau'
-    },
-
-    // === 🌍 GLOBAL CITIES COMPLETION (24/24 COVERAGE) ===
-    {
-      id: 'toronto_cbc',
-      category: 'city',
-      name: 'CBC Music Toronto',
-      desc_fr: 'Toronto • Indie, Jazz, Folk & Scène Canadienne',
-      desc_en: 'Toronto • Indie, Jazz, Folk & Canadian Sounds',
-      icon: '🇨🇦',
-      streamUrl: 'https://27033.live.streamtheworld.com/CBLFM_CBC_SC',
-      fallbackUrl: 'https://443-1.autopo.st/107/stream/',
-      badge: 'TORONTO',
-      cityId: 'toronto'
-    },
-    {
-      id: 'losangeles_kcrw',
-      category: 'city',
-      name: 'KCRW Eclectic 24 L.A.',
-      desc_fr: 'Los Angeles • Indie, Électro & Sessions Live',
-      desc_en: 'Los Angeles • Eclectic Indie, Electronic & Live Sets',
-      icon: '🇺🇸',
-      streamUrl: 'https://streams.kcrw.com/e24_mp3',
-      fallbackUrl: 'https://streams.kcrw.com/kcrw_aac',
-      badge: 'LA KCRW',
-      cityId: 'losangeles'
-    },
-    {
-      id: 'geneva_onefm',
-      category: 'city',
-      name: 'One FM & Radio Lac Genève',
-      desc_fr: 'Genève • Pop Romande, Groove & Hits du Léman',
-      desc_en: 'Geneva • French-Swiss Pop, Groove & Lake Léman Vibes',
-      icon: '🇨🇭',
-      streamUrl: 'https://onefm.ice.infomaniak.ch/onefm-high.mp3',
-      fallbackUrl: 'https://radiolac.ice.infomaniak.ch/radiolac-high.mp3',
-      badge: 'GENEVA',
-      cityId: 'geneva'
-    },
-    {
-      id: 'amsterdam_sublime',
-      category: 'city',
-      name: 'Sublime & Intense Amsterdam',
-      desc_fr: 'Amsterdam • Nu-Jazz, Soul, Funk & Deep House',
-      desc_en: 'Amsterdam • Nu-Jazz, Soul, Funk & Canal House Beats',
-      icon: '🇳🇱',
-      streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3',
-      fallbackUrl: 'https://secure.live-streams.nl/main',
-      badge: 'AMSTERDAM',
-      cityId: 'amsterdam'
-    },
-    {
-      id: 'lisbon_comercial',
-      category: 'city',
-      name: 'Rádio Comercial Lisboa',
-      desc_fr: 'Lisbonne • Pop Portugaise, Soleils Atlantiques & Hits',
-      desc_en: 'Lisbon • Portuguese Pop, Atlantic Sun & Top Hits',
-      icon: '🇵🇹',
-      streamUrl: 'https://stream-icy.bauermedia.pt/comercial.mp3',
-      fallbackUrl: 'https://stream-icy.bauermedia.pt/m80.mp3',
-      badge: 'LISBON',
-      cityId: 'lisbon'
-    },
-    {
-      id: 'lisbon_fado',
-      category: 'city',
-      name: 'Antena 3 & Fado Lisboa',
-      desc_fr: 'Lisbonne • Musique Alternative, Fado & Acoustique',
-      desc_en: 'Lisbon • Alternative Music, Fado & Acoustic Soul',
-      icon: '🇵🇹',
-      streamUrl: 'https://radiocast.rtp.pt/antena380a.mp3',
-      fallbackUrl: 'https://nl.digitalrm.pt:8048/stream',
-      badge: 'FADO & ALT',
-      cityId: 'lisbon'
-    },
-    {
-      id: 'istanbul_fenomen',
-      category: 'city',
-      name: 'Radyo Fenomen Istanbul',
-      desc_fr: 'Istanbul • Bosphore Beats, Pop Turque & Club Mix',
-      desc_en: 'Istanbul • Bosphorus Beats, Turkish Pop & Club Mix',
-      icon: '🇹🇷',
-      streamUrl: 'https://live.radyofenomen.com/fenomen/128/icecast.audio',
-      fallbackUrl: 'https://turkmedya.radyotvonline.net/alemfmaac',
-      badge: 'ISTANBUL',
-      cityId: 'istanbul'
-    },
-    {
-      id: 'singapore_987fm',
-      category: 'city',
-      name: 'Singapore 987FM Live',
-      desc_fr: 'Singapour • Marina Bay Pop, R&B & Hits Asie-Pacifique',
-      desc_en: 'Singapore • Marina Bay Pop, R&B & APAC Top Hits',
-      icon: '🇸🇬',
-      streamUrl: 'https://22393.live.streamtheworld.com/987FM_PREM.aac',
-      fallbackUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/POWER98_LOVESONGS.mp3',
-      badge: 'SINGAPORE',
-      cityId: 'singapore'
-    },
-    {
-      id: 'sydney_fbi',
-      category: 'city',
-      name: 'FBi 94.5 & PopAsia Sydney',
-      desc_fr: 'Sydney • Indie Australien, Électro & Cultures du Pacifique',
-      desc_en: 'Sydney • Australian Indie, Electronic & Harbour Beats',
-      icon: '🇦🇺',
-      streamUrl: 'https://streamer.fbiradio.com/stream',
-      fallbackUrl: 'https://sbs-ice.streamguys1.com/sbs-popasia-sbs-web',
-      badge: 'SYDNEY',
-      cityId: 'sydney'
-    },
-    {
-      id: 'sydney_finemusic',
-      category: 'city',
-      name: '2MBS Fine Music Sydney',
-      desc_fr: 'Sydney • Jazz Nocturne, Classique & Musique Instrumentale',
-      desc_en: 'Sydney • Late-Night Jazz, Classical & Instrumental',
-      icon: '🇦🇺',
-      streamUrl: 'https://radio12.shoutcast.net.au:2020/stream/2MBS-ICE',
-      fallbackUrl: 'https://www.miblradio.com.au/mibl2',
-      badge: 'FINE MUSIC',
-      cityId: 'sydney'
-    },
-    {
-      id: 'cairo_hits',
-      category: 'city',
-      name: 'Radio Hits 88.2 Cairo',
-      desc_fr: 'Le Caire • Hits Arabes Modernes & Nuits du Nil',
-      desc_en: 'Cairo • Modern Arabic Hits & Nile Night Vibes',
-      icon: '🇪🇬',
-      streamUrl: 'https://radiohits882.radioca.st/;',
-      fallbackUrl: 'https://9090streaming.mobtada.com/9090FMEGYPT',
-      badge: 'CAIRO',
-      cityId: 'cairo'
-    },
-    {
-      id: 'rio_melodia',
-      category: 'city',
-      name: 'Rádio Melodia & Rio FM',
-      desc_fr: 'Rio • Groove Carioca, Soul & Douceur Tropicale',
-      desc_en: 'Rio • Carioca Groove, Soul & Tropical Breezes',
-      icon: '🇧🇷',
-      streamUrl: 'https://26573.live.streamtheworld.com/MELODIAFMAAC.aac?1771864900231',
-      fallbackUrl: 'https://server01.ouvir.radio.br:8033/stream',
-      badge: 'RIO FM',
-      cityId: 'rio'
-    }
-  ];
-
   const L2E_MAX_DAILY_COINS = 30;
   const L2E_COINS_PER_CYCLE = 5;
-  const L2E_SECONDS_PER_CYCLE = 600; // 10 minutes active listening = +5 Coins
+  const L2E_SECONDS_PER_CYCLE = 600;
+  const ADMIN_PRIVATE_CACHE_KEY = 'remo_admin_private_fm_v1';
 
   function escHtml(s) {
     return String(s || '')
@@ -702,50 +24,153 @@
       .replace(/"/g, '&quot;');
   }
 
+  function _lang() {
+    return (window.REMO_I18N && window.REMO_I18N.getLang) ? window.REMO_I18N.getLang() : 'en';
+  }
+
+  function _isAdmin() {
+    try {
+      return Boolean(
+        window.REMO_STORE &&
+        ((typeof window.REMO_STORE.isAdminUnlocked === 'function' && window.REMO_STORE.isAdminUnlocked()) ||
+         (typeof window.REMO_STORE.isCurrentUserAdmin === 'function' && window.REMO_STORE.isCurrentUserAdmin()))
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function _getDb() {
+    try {
+      if (window.REMO_STORE && window.REMO_STORE.fbDb) return window.REMO_STORE.fbDb;
+      if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.firestore) {
+        return firebase.firestore();
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function _getStorage() {
+    try {
+      if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.storage) {
+        return firebase.storage();
+      }
+    } catch (_) {}
+    return null;
+  }
+
   function _radioFlagHtml(iconOrObj, fallback, w, h) {
     if (window.REMO_FLAGS && typeof window.REMO_FLAGS.renderFlagOrIconHtml === 'function') {
       return window.REMO_FLAGS.renderFlagOrIconHtml(iconOrObj, fallback, w, h);
     }
     if (iconOrObj && typeof iconOrObj === 'object') {
-      return escHtml(iconOrObj.flag || iconOrObj.icon || fallback || '📻');
+      return escHtml(iconOrObj.flag || iconOrObj.icon || fallback || '🎹');
     }
-    return escHtml(iconOrObj || fallback || '📻');
+    return escHtml(iconOrObj || fallback || '🎹');
+  }
+
+  // Fallback original channel list in case remo-ambient-lite.js hasn't loaded yet
+  const FALLBACK_CHANNELS = [
+    {
+      id: 'remo_midnight_lofi',
+      icon: '☕',
+      badge: 'LOFI STUDY',
+      name_en: 'REMO Midnight Lo-Fi',
+      name_fr: 'REMO Lo-Fi de Minuit',
+      desc_en: 'Warm Rhodes chords, soft vinyl dust & mellow study beats',
+      desc_fr: 'Accords Rhodes chaleureux, grain vinyle & beats d’étude doux'
+    }
+  ];
+
+  function buildOriginalStations() {
+    const raw = (window.REMO_AMBIENT && Array.isArray(window.REMO_AMBIENT.channels) && window.REMO_AMBIENT.channels.length)
+      ? window.REMO_AMBIENT.channels
+      : FALLBACK_CHANNELS;
+    return raw.map((ch) => ({
+      id: ch.id,
+      category: 'vibe',
+      kind: 'synth',
+      synthId: ch.id,
+      name: ch.name_en,
+      name_en: ch.name_en,
+      name_fr: ch.name_fr,
+      desc_en: ch.desc_en,
+      desc_fr: ch.desc_fr,
+      icon: ch.icon || '🎹',
+      badge: ch.badge || 'REMO ORIGINAL',
+      cityId: null
+    }));
+  }
+
+  function buildCitySoundscapeStations() {
+    const map = (window.REMO_AMBIENT && window.REMO_AMBIENT.cityMap) || {};
+    const cities = (typeof window.getRemoCities === 'function') ? window.getRemoCities() : [];
+    const out = [];
+    cities.forEach((c) => {
+      if (!c || !c.id) return;
+      const cid = String(c.id).toLowerCase();
+      const chIds = map[cid] || ['remo_midnight_lofi', 'remo_deep_focus'];
+      const primary = (window.REMO_AMBIENT && window.REMO_AMBIENT.getChannel)
+        ? window.REMO_AMBIENT.getChannel(chIds[0])
+        : FALLBACK_CHANNELS[0];
+      const nameEn = c.name_en || cid;
+      const nameFr = c.name_fr || nameEn;
+      out.push({
+        id: 'city_vibe_' + cid,
+        category: 'city',
+        kind: 'synth',
+        synthId: primary.id,
+        name: `${nameEn} · ${primary.name_en}`,
+        name_en: `${nameEn} · ${primary.name_en}`,
+        name_fr: `${nameFr} · ${primary.name_fr}`,
+        desc_en: `${nameEn} Original Soundscape · ${primary.desc_en}`,
+        desc_fr: `Ambiance Originale ${nameFr} · ${primary.desc_fr}`,
+        icon: c.flag || primary.icon || '🌍',
+        flag: c.flag || '🌍',
+        badge: primary.badge || 'CITY VIBE',
+        cityId: cid
+      });
+    });
+    return out;
   }
 
   class RemoRadioEngine {
     constructor() {
-      this.stations = [...REMO_RADIO_STATIONS];
-      this._discoveryPromises = Object.create(null);
-      this._discoveredCityIds = new Set();
-      this._pendingAutoCityId = '';
-      this._pendingAutoFallbackStationId = '';
-      this._hydrateDynamicCityStations();
+      this.synth = (window.REMO_AMBIENT && typeof window.REMO_AMBIENT.createEngine === 'function')
+        ? window.REMO_AMBIENT.createEngine()
+        : null;
       this.audioEl = new Audio();
       this.audioEl.preload = 'none';
-      // IMPORTANT: Never set crossOrigin='anonymous' on live radio <audio> —
-      // Icecast/Shoutcast CDN redirects drop or fail CORS when crossOrigin is set!
-      this.currentCategory = 'vibe'; // 'vibe' | 'city' | 'jukebox'
+
+      this.originalStations = buildOriginalStations();
+      this.cityStations = buildCitySoundscapeStations();
+      this.officialTracks = [];      // Public REMO Official MP3 playlist (Admin-uploaded only)
+      this.adminPrivateStations = []; // Strictly Admin-only private bookmarks (Firestore remo_admin_private)
+      this.stations = [...this.originalStations, ...this.cityStations];
+
+      this.currentCategory = 'vibe'; // 'vibe' | 'city' | 'jukebox' | 'admin_fm'
       this.searchQuery = '';
 
-      const savedStationId = localStorage.getItem('remo_radio_current_station') || 'capital_chill';
-      this.currentStation = this.stations.find((s) => s.id === savedStationId) || this.stations[0];
+      const savedId = localStorage.getItem('remo_radio_current_station') || 'remo_midnight_lofi';
+      this.currentStation = this.stations.find((s) => s.id === savedId) || this.stations[0];
+
       const savedVol = parseFloat(localStorage.getItem('remo_radio_volume'));
       this.volume = !isNaN(savedVol) ? Math.max(0, Math.min(1, savedVol)) : 0.65;
       this.audioEl.volume = this.volume;
+      if (this.synth) this.synth.setVolume(this.volume);
 
-      // Continuous Playback & Freeze Detection State
       this.isPlaying = false;
       this.isLoading = false;
-      this.isSynthMode = false;
+      this.isSynthMode = true;
       this.userWantsPlaying = false;
       this.isReconnecting = false;
       this.reconnectAttempts = 0;
       this._usingFallbackUrl = false;
       this._reconnectTimer = null;
-      this._watchdogTimer = null;
       this._l2eTimer = null;
-      this._lastProgressTs = 0;
-      this._lastCurrentTime = -1;
+      this._officialLoaded = false;
+      this._adminPrivateLoaded = false;
+      this._activeOfficialTrackIdx = -1;
 
       // Smart Audio Ducking State
       this._activeExternalMediaEls = new Set();
@@ -754,21 +179,182 @@
 
       this._bindAudioEvents();
       this._initMediaSessionHandlers();
-      this._startAntiPauseWatchdog();
-      this._bindVisibilityWatchdog();
       this._bindSmartAudioDucking();
       this._startListenToEarnTicker();
+
+      // Load Admin-uploaded official REMO 24/7 tracks (public read) & private Admin bookmarks if Admin
+      this.loadOfficialPlaylist();
+      if (_isAdmin()) this.loadAdminPrivateStations();
+    }
+
+    _rebuildStationsList() {
+      const list = [];
+      // If Admin has uploaded official REMO audio tracks, put REMO Live 24/7 Sync Radio + tracks first!
+      if (this.officialTracks.length > 0) {
+        const totalDur = this.officialTracks.reduce((acc, tr) => acc + Math.max(30, Number(tr.durationSec || 180)), 0);
+        list.push({
+          id: 'remo_official_live',
+          category: 'vibe',
+          kind: 'official_live',
+          name: 'REMO Live 24/7 Official Radio',
+          name_en: 'REMO Live 24/7 Official Radio',
+          name_fr: 'REMO Radio Officielle 24/7',
+          desc_en: `Synced 24/7 Original REMO Audio (${this.officialTracks.length} tracks · 100% Ad-Free)`,
+          desc_fr: `Audio Original REMO synchronisé 24/7 (${this.officialTracks.length} titres · 100% Sans Pub)`,
+          icon: '🎙️',
+          badge: 'LIVE 24/7',
+          cityId: null,
+          totalDurationSec: totalDur
+        });
+        this.officialTracks.forEach((tr) => {
+          list.push({
+            id: 'official_tr_' + tr.id,
+            category: 'vibe',
+            kind: 'official_track',
+            trackDocId: tr.id,
+            storagePath: tr.storagePath || '',
+            streamUrl: tr.audioUrl,
+            name: tr.title || 'REMO Original Track',
+            name_en: tr.title || 'REMO Original Track',
+            name_fr: tr.title || 'Titre Original REMO',
+            desc_en: tr.subtitle || 'REMO Official Original Audio · 100% Ad-Free',
+            desc_fr: tr.subtitle || 'Audio Original Officiel REMO · 100% Sans Pub',
+            icon: '🎵',
+            badge: tr.mood || 'REMO MP3',
+            cityId: null,
+            durationSec: Math.max(30, Number(tr.durationSec || 180))
+          });
+        });
+      }
+      this.originalStations.forEach((s) => list.push(s));
+      this.cityStations.forEach((s) => list.push(s));
+      this.stations = list;
+
+      if (!this.currentStation) {
+        this.currentStation = this.stations[0];
+      }
+    }
+
+    async loadOfficialPlaylist(force = false) {
+      if (this._officialLoaded && !force) return this.officialTracks;
+      const db = _getDb();
+      if (!db) return this.officialTracks;
+      try {
+        const snap = await db.collection('remo_official_radio').orderBy('createdAt', 'asc').limit(60).get();
+        const tracks = [];
+        snap.forEach((doc) => {
+          const d = doc.data() || {};
+          if (d.audioUrl && /^https:\/\//i.test(d.audioUrl)) {
+            tracks.push({
+              id: doc.id,
+              title: String(d.title || 'REMO Track').slice(0, 80),
+              subtitle: String(d.subtitle || 'REMO Original Audio').slice(0, 100),
+              mood: String(d.mood || 'REMO MP3').slice(0, 20),
+              audioUrl: d.audioUrl,
+              storagePath: d.storagePath || '',
+              durationSec: Math.max(30, Number(d.durationSec || 180)),
+              createdAt: Number(d.createdAt || 0)
+            });
+          }
+        });
+        this.officialTracks = tracks;
+        this._officialLoaded = true;
+        this._rebuildStationsList();
+        if (document.getElementById('remoRadioModal')?.classList.contains('open')) {
+          renderRadioStationsList();
+        }
+      } catch (_) {}
+      return this.officialTracks;
+    }
+
+    async loadAdminPrivateStations(force = false) {
+      if (!_isAdmin()) {
+        this.adminPrivateStations = [];
+        return [];
+      }
+      if (this._adminPrivateLoaded && !force) return this.adminPrivateStations;
+
+      // Instant local cache for Admin while Firestore loads
+      try {
+        const cached = JSON.parse(localStorage.getItem(ADMIN_PRIVATE_CACHE_KEY) || '[]');
+        if (Array.isArray(cached) && cached.length && !this.adminPrivateStations.length) {
+          this.adminPrivateStations = cached;
+        }
+      } catch (_) {}
+
+      const db = _getDb();
+      if (db) {
+        try {
+          const doc = await db.collection('remo_admin_private').doc('radio_bookmarks').get();
+          if (doc.exists) {
+            const data = doc.data() || {};
+            if (Array.isArray(data.stations)) {
+              this.adminPrivateStations = data.stations.filter((s) => s && s.streamUrl && /^https:\/\//i.test(s.streamUrl));
+              try { localStorage.setItem(ADMIN_PRIVATE_CACHE_KEY, JSON.stringify(this.adminPrivateStations)); } catch (_) {}
+            }
+          }
+          this._adminPrivateLoaded = true;
+        } catch (_) {}
+      }
+      if (document.getElementById('remoRadioModal')?.classList.contains('open') && this.currentCategory === 'admin_fm') {
+        renderRadioStationsList();
+      }
+      return this.adminPrivateStations;
+    }
+
+    async saveAdminPrivateStations(list) {
+      if (!_isAdmin()) return false;
+      const clean = (Array.isArray(list) ? list : [])
+        .filter((s) => s && s.name && s.streamUrl && /^https:\/\//i.test(String(s.streamUrl).trim()))
+        .map((s, idx) => ({
+          id: String(s.id || ('adm_fm_' + Date.now().toString(36) + '_' + idx)).replace(/[^a-zA-Z0-9_-]/g, ''),
+          category: 'admin_fm',
+          kind: 'admin_stream',
+          name: String(s.name).trim().slice(0, 60),
+          country: String(s.country || 'Personal').trim().slice(0, 30),
+          icon: s.icon || (String(s.country || '').toLowerCase().includes('mold') ? '🇲🇩' : (String(s.country || '').toLowerCase().includes('can') ? '🇨🇦' : '📻')),
+          badge: String(s.badge || s.country || 'ADMIN FM').trim().slice(0, 18),
+          desc_en: String(s.desc_en || s.country || 'Private Admin Stream').slice(0, 90),
+          desc_fr: String(s.desc_fr || s.country || 'Flux Privé Admin').slice(0, 90),
+          streamUrl: String(s.streamUrl).trim(),
+          fallbackUrl: (s.fallbackUrl && /^https:\/\//i.test(String(s.fallbackUrl).trim())) ? String(s.fallbackUrl).trim() : ''
+        }));
+      this.adminPrivateStations = clean;
+      try { localStorage.setItem(ADMIN_PRIVATE_CACHE_KEY, JSON.stringify(clean)); } catch (_) {}
+
+      const db = _getDb();
+      if (db) {
+        try {
+          await db.collection('remo_admin_private').doc('radio_bookmarks').set({
+            stations: clean,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.warn('Admin private radio Firestore sync warning:', err);
+        }
+      }
+      renderRadioStationsList();
+      return true;
+    }
+
+    _getDisplayName(st) {
+      if (!st) return 'REMO Original Radio';
+      return _lang() === 'fr' ? (st.name_fr || st.name) : (st.name_en || st.name);
+    }
+
+    _getDisplayDesc(st) {
+      if (!st) return '';
+      return _lang() === 'fr' ? (st.desc_fr || st.desc_en || '') : (st.desc_en || st.desc_fr || '');
     }
 
     _applyEffectiveVolume() {
       const target = this._isDucked ? Math.max(0.05, this.volume * 0.2) : this.volume;
-      try {
-        this.audioEl.volume = Math.max(0, Math.min(1, target));
-      } catch (e) {}
+      const clamped = Math.max(0, Math.min(1, target));
+      try { this.audioEl.volume = clamped; } catch (_) {}
+      try { if (this.synth) this.synth.setVolume(clamped); } catch (_) {}
     }
 
     _recomputeDuckingState() {
-      // Prune ended/paused elements
       Array.from(this._activeExternalMediaEls).forEach((el) => {
         if (!el || el.paused || el.ended || el.muted || !document.contains(el)) {
           this._activeExternalMediaEls.delete(el);
@@ -800,37 +386,21 @@
         }
         this._recomputeDuckingState();
       };
-      document.addEventListener('play', checkTarget, true);
-      document.addEventListener('playing', checkTarget, true);
-      document.addEventListener('pause', checkTarget, true);
-      document.addEventListener('ended', checkTarget, true);
-      document.addEventListener('volumechange', checkTarget, true);
+      ['play', 'playing', 'pause', 'ended', 'volumechange'].forEach((evName) => {
+        document.addEventListener(evName, checkTarget, true);
+      });
     }
 
     _bindAudioEvents() {
       this.audioEl.addEventListener('playing', () => {
+        if (this.isSynthMode) return;
         this.isLoading = false;
         this.isPlaying = true;
         this.isReconnecting = false;
         this.reconnectAttempts = 0;
-        this._lastProgressTs = Date.now();
-        this._lastCurrentTime = this.audioEl.currentTime || 0;
         this._applyEffectiveVolume();
         this._updateMediaSession();
         this._updateUI();
-      });
-
-      this.audioEl.addEventListener('timeupdate', () => {
-        const ct = this.audioEl.currentTime || 0;
-        if (ct !== this._lastCurrentTime) {
-          this._lastCurrentTime = ct;
-          this._lastProgressTs = Date.now();
-        }
-        if (this.userWantsPlaying && (this.isLoading || !this.isPlaying)) {
-          this.isLoading = false;
-          this.isPlaying = true;
-          this._updateUI();
-        }
       });
 
       this.audioEl.addEventListener('waiting', () => {
@@ -840,42 +410,37 @@
         }
       });
 
-      // NOTE: Do NOT reconnect on 'stalled'! Browsers emit 'stalled' routinely when their
-      // network read pauses because the audio buffer is full while playback is healthy!
-
-      this.audioEl.addEventListener('pause', () => {
-        if (this.isSynthMode) return;
-        if (this.userWantsPlaying && !this.isReconnecting) {
-          // Try gentle resume first before tearing down the socket
-          setTimeout(() => {
-            if (!this.userWantsPlaying || this.isSynthMode || !this.audioEl.paused || this.isReconnecting) return;
-            const resumeAttempt = this.audioEl.play();
-            if (resumeAttempt && typeof resumeAttempt.catch === 'function') {
-              resumeAttempt.catch(() => {
-                this._scheduleAutoReconnect('unexpected_pause');
-              });
-            }
-          }, 350);
-        } else if (!this.userWantsPlaying) {
-          this.isPlaying = false;
-          this.isLoading = false;
-          this._updateMediaSession();
-          this._updateUI();
-        }
-      });
-
       this.audioEl.addEventListener('ended', () => {
-        if (this.userWantsPlaying && !this.isSynthMode) {
-          this._scheduleAutoReconnect('ended');
+        if (!this.userWantsPlaying || this.isSynthMode) return;
+        if (this.currentStation && this.currentStation.kind === 'official_live' && this.officialTracks.length > 0) {
+          this._playOfficialSyncedNow();
+        } else if (this.currentStation && this.currentStation.kind === 'official_track') {
+          // Loop cleanly to next official track or replay
+          const idx = this.officialTracks.findIndex((t) => ('official_tr_' + t.id) === this.currentStation.id);
+          if (idx >= 0 && this.officialTracks.length > 1) {
+            const nextTr = this.officialTracks[(idx + 1) % this.officialTracks.length];
+            this.selectStation('official_tr_' + nextTr.id, true);
+          } else {
+            this.audioEl.currentTime = 0;
+            this.audioEl.play().catch(() => {});
+          }
+        } else if (this.currentStation && this.currentStation.kind === 'admin_stream') {
+          this._scheduleAdminReconnect();
         }
       });
 
       this.audioEl.addEventListener('error', () => {
-        if (this.userWantsPlaying && !this.isSynthMode) {
-          if (!this._usingFallbackUrl && this.currentStation && this.currentStation.fallbackUrl) {
+        if (!this.userWantsPlaying || this.isSynthMode) {
+          this.isLoading = false;
+          this.isPlaying = false;
+          this._updateUI();
+          return;
+        }
+        if (this.currentStation && this.currentStation.kind === 'admin_stream') {
+          if (!this._usingFallbackUrl && this.currentStation.fallbackUrl) {
             this._usingFallbackUrl = true;
           }
-          this._scheduleAutoReconnect('error');
+          this._scheduleAdminReconnect();
         } else {
           this.isLoading = false;
           this.isPlaying = false;
@@ -884,111 +449,84 @@
       });
     }
 
-    _scheduleAutoReconnect(reason = 'unknown') {
-      if (!this.userWantsPlaying || this.isSynthMode) return;
-      if (this.isReconnecting) return;
-
+    _scheduleAdminReconnect() {
+      if (!this.userWantsPlaying || this.isSynthMode || this.isReconnecting) return;
+      if (this.reconnectAttempts >= 4) {
+        this.isLoading = false;
+        this.isPlaying = false;
+        this._updateUI();
+        return;
+      }
       this.isReconnecting = true;
+      this.reconnectAttempts++;
+      if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
+      this._reconnectTimer = setTimeout(() => {
+        this.isReconnecting = false;
+        if (!this.userWantsPlaying || this.isSynthMode || !this.currentStation) return;
+        const url = (this._usingFallbackUrl && this.currentStation.fallbackUrl)
+          ? this.currentStation.fallbackUrl
+          : this.currentStation.streamUrl;
+        if (!url) return;
+        this.audioEl.src = url;
+        this.audioEl.play().catch(() => {
+          this.isLoading = false;
+          this.isPlaying = false;
+          this._updateUI();
+        });
+      }, 1500);
+    }
+
+    _playOfficialSyncedNow() {
+      if (!this.officialTracks.length) {
+        this.selectStation('remo_midnight_lofi', true);
+        return;
+      }
+      const totalSec = this.officialTracks.reduce((a, t) => a + Math.max(30, Number(t.durationSec || 180)), 0);
+      const posSec = Math.floor(Date.now() / 1000) % totalSec;
+      let acc = 0;
+      let pickedIdx = 0;
+      let offsetInTrack = 0;
+      for (let i = 0; i < this.officialTracks.length; i++) {
+        const d = Math.max(30, Number(this.officialTracks[i].durationSec || 180));
+        if (posSec < acc + d) {
+          pickedIdx = i;
+          offsetInTrack = posSec - acc;
+          break;
+        }
+        acc += d;
+      }
+      const track = this.officialTracks[pickedIdx];
+      this._activeOfficialTrackIdx = pickedIdx;
+      this.isSynthMode = false;
       this.isLoading = true;
       this._updateUI();
 
-      if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
-      const delay = Math.min(5500, 900 * Math.pow(1.4, this.reconnectAttempts));
-      this.reconnectAttempts++;
-
-      if (this.reconnectAttempts >= 2 && !this._usingFallbackUrl && this.currentStation && this.currentStation.fallbackUrl) {
-        this._usingFallbackUrl = true;
-      }
-
-      this._reconnectTimer = setTimeout(() => {
-        if (!this.userWantsPlaying || this.isSynthMode) {
-          this.isReconnecting = false;
-          return;
-        }
-        this._reconnectStream(reason);
-      }, delay);
-    }
-
-    _getActiveStreamUrl() {
-      if (!this.currentStation) return '';
-      if (this._usingFallbackUrl && this.currentStation.fallbackUrl) {
-        return this.currentStation.fallbackUrl;
-      }
-      return this.currentStation.streamUrl || '';
-    }
-
-    _reconnectStream(reason = '') {
-      const rawUrl = this._getActiveStreamUrl();
-      if (!rawUrl || rawUrl === 'internal://synth') {
-        this.isReconnecting = false;
-        return;
-      }
-
-      try {
-        this.audioEl.pause();
-      } catch (e) {}
-
-      this.audioEl.src = rawUrl;
-      this._applyEffectiveVolume();
-      this._updateMediaSession();
-
-      const p = this.audioEl.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          this.isPlaying = true;
-          this.isLoading = false;
-          this.isReconnecting = false;
-          this.reconnectAttempts = 0;
-          this._lastProgressTs = Date.now();
-          this._updateMediaSession();
-          this._updateUI();
-        }).catch(() => {
-          this.isReconnecting = false;
-          if (this.userWantsPlaying && this.reconnectAttempts < 8) {
-            if (this.currentStation && this.currentStation.fallbackUrl) {
-              this._usingFallbackUrl = !this._usingFallbackUrl;
-            }
-            this._scheduleAutoReconnect('retry_' + reason);
-          } else {
-            this.isLoading = false;
-            this._updateUI();
+      this.audioEl.src = track.audioUrl;
+      const seekAndPlay = () => {
+        try {
+          if (offsetInTrack > 1 && this.audioEl.duration && offsetInTrack < this.audioEl.duration - 2) {
+            this.audioEl.currentTime = offsetInTrack;
           }
+        } catch (_) {}
+        this._applyEffectiveVolume();
+        this.audioEl.play().catch(() => {
+          this.isLoading = false;
+          this.isPlaying = false;
+          this._updateUI();
         });
+      };
+      if (this.audioEl.readyState >= 1) {
+        seekAndPlay();
+      } else {
+        this.audioEl.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+        this.audioEl.load();
       }
-    }
-
-    _startAntiPauseWatchdog() {
-      if (this._watchdogTimer) clearInterval(this._watchdogTimer);
-      this._watchdogTimer = setInterval(() => {
-        this._recomputeDuckingState();
-        if (!this.userWantsPlaying || this.isSynthMode || this.isReconnecting) return;
-
-        const now = Date.now();
-        const frozenMs = this._lastProgressTs > 0 ? (now - this._lastProgressTs) : 0;
-        if (this.audioEl.paused || this.audioEl.ended || this.audioEl.error) {
-          this._scheduleAutoReconnect('watchdog_paused');
-        } else if (frozenMs > 28000 && this.audioEl.readyState < 2) {
-          this._lastProgressTs = now;
-          this._scheduleAutoReconnect('watchdog_frozen');
-        }
-      }, 5000);
-    }
-
-    _bindVisibilityWatchdog() {
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && this.userWantsPlaying && !this.isSynthMode && this.audioEl.paused) {
-          this._reconnectStream('visibility_revive');
-        }
-      });
     }
 
     /* ── 🪙 LISTEN-TO-EARN ENGINE (+5 Coins / 10 min, max 30 Coins/day) ── */
     _getTodayL2EKey() {
       const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `remo_radio_l2e_${yyyy}-${mm}-${dd}`;
+      return `remo_radio_l2e_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     _loadL2EState() {
@@ -998,15 +536,13 @@
           sec: Math.max(0, Number(raw.sec || 0)),
           coins: Math.max(0, Math.min(L2E_MAX_DAILY_COINS, Number(raw.coins || 0)))
         };
-      } catch (e) {
+      } catch (_) {
         return { sec: 0, coins: 0 };
       }
     }
 
     _saveL2EState(st) {
-      try {
-        localStorage.setItem(this._getTodayL2EKey(), JSON.stringify(st));
-      } catch (e) {}
+      try { localStorage.setItem(this._getTodayL2EKey(), JSON.stringify(st)); } catch (_) {}
     }
 
     _startListenToEarnTicker() {
@@ -1058,95 +594,112 @@
       }
     }
 
-    /* ── 📱🚗 MEDIASESSION API (Car Bluetooth AVRCP / Apple CarPlay / Android Auto) ── */
+    /* ── 📱🚗 MEDIASESSION API (100% Original REMO Branding) ── */
     _initMediaSessionHandlers() {
       if (!('mediaSession' in navigator)) return;
       const safeSet = (action, fn) => {
-        try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) {}
+        try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
       };
       safeSet('play', () => this.play());
       safeSet('pause', () => this.pause());
       safeSet('stop', () => this.pause());
       safeSet('nexttrack', () => this.nextStation());
       safeSet('previoustrack', () => this.prevStation());
-      safeSet('seekforward', () => this.nextStation());
-      safeSet('seekbackward', () => this.prevStation());
     }
 
     _updateMediaSession() {
       if (!('mediaSession' in navigator) || !this.currentStation) return;
       try {
         this._initMediaSessionHandlers();
-        const lang = (window.REMO_I18N && window.REMO_I18N.getLang) ? window.REMO_I18N.getLang() : 'en';
-        const desc = lang === 'fr' ? this.currentStation.desc_fr : this.currentStation.desc_en;
         const base = (window.location && window.location.origin && window.location.origin.startsWith('http'))
           ? window.location.origin
           : 'https://remoworld.com';
-        const coinUrl = `${base}/img/remo_brand_coin.png`;
-        const coinFrontUrl = `${base}/img/remo_coin_front.png`;
-        const icon512Url = `${base}/img/remo_icon_512.png`;
-        const icon192Url = `${base}/img/remo_icon_192.png`;
-
+        const isAdminPrivate = this.currentStation.kind === 'admin_stream';
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: `${this.currentStation.icon || '📻'} ${this.currentStation.name}`,
-          artist: 'REMO World • remoworld.com',
-          album: `${this.currentStation.badge} • ${desc}`,
+          title: `${this.currentStation.icon || '🎹'} ${this._getDisplayName(this.currentStation)}`,
+          artist: isAdminPrivate ? (this.currentStation.name || 'Private Stream') : 'REMO World Original Audio',
+          album: `${this.currentStation.badge || 'ORIGINAL'} • ${this._getDisplayDesc(this.currentStation)}`,
           artwork: [
-            { src: coinUrl, sizes: '512x512', type: 'image/png' },
-            { src: coinUrl, sizes: '256x256', type: 'image/png' },
-            { src: coinFrontUrl, sizes: '512x512', type: 'image/png' },
-            { src: icon512Url, sizes: '512x512', type: 'image/png' },
-            { src: icon192Url, sizes: '192x192', type: 'image/png' }
+            { src: `${base}/img/remo_brand_coin.png`, sizes: '512x512', type: 'image/png' },
+            { src: `${base}/img/remo_icon_192.png`, sizes: '192x192', type: 'image/png' }
           ]
         });
         navigator.mediaSession.playbackState = (this.isPlaying || this.userWantsPlaying) ? 'playing' : 'paused';
-      } catch (e) {}
+      } catch (_) {}
+    }
+
+    _findAnyStationById(stationId) {
+      const pub = this.stations.find((s) => s.id === stationId);
+      if (pub) return pub;
+      if (_isAdmin()) {
+        const priv = this.adminPrivateStations.find((s) => s.id === stationId);
+        if (priv) return priv;
+      }
+      return null;
     }
 
     selectStation(stationId, autoPlay = true) {
-      const st = this.stations.find((s) => s.id === stationId);
+      const st = this._findAnyStationById(stationId);
       if (!st) return;
-
       this.currentStation = st;
       this._usingFallbackUrl = false;
       this.isReconnecting = false;
       if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
-      localStorage.setItem('remo_radio_current_station', st.id);
-
+      if (st.kind !== 'admin_stream') {
+        try { localStorage.setItem('remo_radio_current_station', st.id); } catch (_) {}
+      }
       if (autoPlay) {
-        // Keep the HTML5 <audio> session & Car MediaSession alive during station switch!
-        this._updateMediaSession();
         this.play();
       } else {
         this.pause();
-        this._updateMediaSession();
-        this._updateUI();
       }
     }
 
     nextStation() {
-      const curIdx = this.stations.findIndex((s) => s.id === this.currentStation.id);
-      const nextIdx = (curIdx + 1) % this.stations.length;
-      this.selectStation(this.stations[nextIdx].id, true);
+      const pool = (this.currentStation && this.currentStation.kind === 'admin_stream' && _isAdmin())
+        ? this.adminPrivateStations
+        : this.originalStations;
+      if (!pool.length) return;
+      const curIdx = pool.findIndex((s) => s.id === this.currentStation.id);
+      const next = pool[(curIdx + 1) % pool.length];
+      this.selectStation(next.id, true);
     }
 
     prevStation() {
-      const curIdx = this.stations.findIndex((s) => s.id === this.currentStation.id);
-      const prevIdx = (curIdx - 1 + this.stations.length) % this.stations.length;
-      this.selectStation(this.stations[prevIdx].id, true);
+      const pool = (this.currentStation && this.currentStation.kind === 'admin_stream' && _isAdmin())
+        ? this.adminPrivateStations
+        : this.originalStations;
+      if (!pool.length) return;
+      const curIdx = pool.findIndex((s) => s.id === this.currentStation.id);
+      const prev = pool[(curIdx - 1 + pool.length) % pool.length];
+      this.selectStation(prev.id, true);
     }
 
     play() {
+      if (!this.currentStation) this.currentStation = this.stations[0];
       if (!this.currentStation) return;
+
       this.userWantsPlaying = true;
       this.reconnectAttempts = 0;
 
-      if (this.currentStation.streamUrl === 'internal://synth') {
+      // Stop any legacy RemoAudio synth loop to prevent overlapping
+      if (window.RemoAudio && window.RemoAudio.radioPlaying) {
+        try { window.RemoAudio.stopRadio(); } catch (_) {}
+      }
+
+      const kind = this.currentStation.kind || 'synth';
+
+      if (kind === 'synth') {
+        try { this.audioEl.pause(); } catch (_) {}
         this.isSynthMode = true;
-        if (window.RemoAudio && typeof window.RemoAudio.toggleCyberLofiRadio === 'function') {
-          if (!window.RemoAudio.radioPlaying) {
-            window.RemoAudio.toggleCyberLofiRadio();
-          }
+        if (!this.synth && window.REMO_AMBIENT && typeof window.REMO_AMBIENT.createEngine === 'function') {
+          this.synth = window.REMO_AMBIENT.createEngine();
+        }
+        if (this.synth) {
+          this._applyEffectiveVolume();
+          this.synth.start(this.currentStation.synthId || this.currentStation.id);
+        } else if (window.RemoAudio && typeof window.RemoAudio.toggleCyberLofiRadio === 'function') {
+          window.RemoAudio.toggleCyberLofiRadio();
         }
         this.isPlaying = true;
         this.isLoading = false;
@@ -1155,31 +708,40 @@
         return;
       }
 
+      // Stop procedural synth before playing audio file / Admin private stream
+      if (this.synth) this.synth.stop(true);
       this.isSynthMode = false;
-      if (window.RemoAudio && window.RemoAudio.radioPlaying) {
-        window.RemoAudio.stopRadio();
+
+      if (kind === 'official_live') {
+        this._playOfficialSyncedNow();
+        return;
       }
 
+      if (kind === 'admin_stream' && !_isAdmin()) {
+        this.selectStation('remo_midnight_lofi', true);
+        return;
+      }
+
+      const url = (this._usingFallbackUrl && this.currentStation.fallbackUrl)
+        ? this.currentStation.fallbackUrl
+        : this.currentStation.streamUrl;
+      if (!url) return;
+
       this.isLoading = true;
-      this._lastProgressTs = Date.now();
-      this._updateMediaSession();
       this._updateUI();
-
-      this.audioEl.src = this._getActiveStreamUrl();
+      this.audioEl.src = url;
       this._applyEffectiveVolume();
-
       const p = this.audioEl.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
           this.isPlaying = true;
           this.isLoading = false;
-          this._lastProgressTs = Date.now();
           this._updateMediaSession();
           this._updateUI();
         }).catch(() => {
-          if (!this._usingFallbackUrl && this.currentStation.fallbackUrl) {
+          if (kind === 'admin_stream' && !this._usingFallbackUrl && this.currentStation.fallbackUrl) {
             this._usingFallbackUrl = true;
-            this._reconnectStream('initial_fallback');
+            this._scheduleAdminReconnect();
           } else {
             this.isLoading = false;
             this.isPlaying = false;
@@ -1193,18 +755,11 @@
       this.userWantsPlaying = false;
       this.isReconnecting = false;
       if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
-
-      if (this.isSynthMode) {
-        if (window.RemoAudio && window.RemoAudio.radioPlaying) {
-          window.RemoAudio.stopRadio();
-        }
-        this.isPlaying = false;
-        this._updateMediaSession();
-        this._updateUI();
-        return;
+      if (this.synth) this.synth.stop(true);
+      if (window.RemoAudio && window.RemoAudio.radioPlaying) {
+        try { window.RemoAudio.stopRadio(); } catch (_) {}
       }
-
-      this.audioEl.pause();
+      try { this.audioEl.pause(); } catch (_) {}
       this.isPlaying = false;
       this.isLoading = false;
       this._updateMediaSession();
@@ -1212,335 +767,69 @@
     }
 
     stop() {
-      this.userWantsPlaying = false;
-      this.isReconnecting = false;
-      if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
-
-      if (window.RemoAudio && window.RemoAudio.radioPlaying) {
-        window.RemoAudio.stopRadio();
-      }
-      this.isSynthMode = false;
+      this.pause();
       try {
-        this.audioEl.pause();
         this.audioEl.removeAttribute('src');
         this.audioEl.load();
-      } catch (e) {}
-      this.isPlaying = false;
-      this.isLoading = false;
-      this._updateMediaSession();
-      this._updateUI();
+      } catch (_) {}
     }
 
     toggle() {
-      if (this.isPlaying || this.userWantsPlaying) {
-        this.pause();
-      } else {
-        this.play();
-      }
+      if (this.isPlaying || this.userWantsPlaying) this.pause();
+      else this.play();
     }
 
     setVolume(val) {
       const v = Math.max(0, Math.min(1, parseFloat(val)));
-      this.volume = v;
+      this.volume = isNaN(v) ? 0.65 : v;
       this._applyEffectiveVolume();
-      localStorage.setItem('remo_radio_volume', String(v));
+      try { localStorage.setItem('remo_radio_volume', String(this.volume)); } catch (_) {}
       this._updateUI();
     }
 
-    _hydrateDynamicCityStations() {
-      try {
-        const raw = localStorage.getItem('remo_autodiscovered_stations_v1');
-        if (raw) {
-          const cached = JSON.parse(raw);
-          if (Array.isArray(cached)) {
-            cached.forEach((st) => {
-              if (
-                st &&
-                st.id &&
-                st.cityId &&
-                typeof st.streamUrl === 'string' &&
-                /^https:\/\//i.test(st.streamUrl) &&
-                !this.stations.some((x) => x.id === st.id)
-              ) {
-                this.stations.push(st);
-              }
-            });
-          }
-        }
-      } catch (e) {}
-      if (typeof getRemoCities === 'function') {
-        try {
-          getRemoCities().forEach((c) => this.ensureCustomCityStation(c));
-        } catch (e) {}
-      }
-    }
-
-    _saveDiscoveredStationsCache() {
-      try {
-        const dynamic = this.stations
-          .filter((s) => s && typeof s.id === 'string' && s.id.startsWith('auto_') && s.cityId && s.streamUrl)
-          .slice(-80);
-        localStorage.setItem('remo_autodiscovered_stations_v1', JSON.stringify(dynamic));
-      } catch (e) {}
-    }
-
-    ensureCustomCityStation(cityOrId) {
-      const city = (cityOrId && typeof cityOrId === 'object')
-        ? cityOrId
-        : (typeof getCityById === 'function' ? getCityById(cityOrId) : null);
-      if (!city || !city.id) return null;
-      const cid = String(city.id).toLowerCase();
-      const rawUrl = String(city.radioStreamUrl || '').trim();
-      if (!/^https:\/\//i.test(rawUrl)) {
-        const staleIdx = this.stations.findIndex((s) => s.id === `custom_${cid}`);
-        if (staleIdx >= 0) this.stations.splice(staleIdx, 1);
-        return null;
-      }
-
-      const stId = `custom_${cid}`;
-      // Avoid duplicate entry if auto-discovery already loaded this exact stream for this city
-      const dupAuto = this.stations.find((s) => s.cityId === cid && s.id !== stId && s.streamUrl === rawUrl);
-      if (dupAuto) return dupAuto;
-
-      const cityNameEn = city.name_en || cid;
-      const cityNameFr = city.name_fr || cityNameEn;
-      const stationObj = {
-        id: stId,
-        category: 'city',
-        cityId: cid,
-        name: city.radioName || `${cityNameEn} Local FM`,
-        desc_en: `${cityNameEn} · Custom Local Radio`,
-        desc_fr: `${cityNameFr} · Radio locale personnalisée`,
-        icon: city.flag || '📻',
-        flag: city.flag || '📻',
-        country: city.country || '',
-        streamUrl: rawUrl,
-        fallbackUrl: 'https://ice1.somafm.com/groovesalad-128-mp3',
-        badge: city.radioBadge || 'LOCAL FM'
-      };
-      const idx = this.stations.findIndex((s) => s.id === stId);
-      if (idx >= 0) this.stations[idx] = stationObj;
-      else this.stations.push(stationObj);
-      return stationObj;
-    }
-
-    getFallbackVibeStationForCity(cityOrId) {
-      const vibes = this.stations.filter((s) => s.category === 'vibe');
-      if (!vibes.length) return this.stations[0] || null;
-      const city = (cityOrId && typeof cityOrId === 'object')
-        ? cityOrId
-        : (typeof getCityById === 'function' ? getCityById(cityOrId) : null);
-      let hour = new Date().getHours();
-      if (city && typeof getCityLocalTimeInfo === 'function') {
-        try {
-          const tInfo = getCityLocalTimeInfo(city);
-          if (tInfo && typeof tInfo.hour === 'number') hour = tInfo.hour;
-        } catch (e) {}
-      }
-      const isNight = hour < 6 || hour >= 21;
-      const isFocus = hour >= 8 && hour < 17;
-      const match = vibes.find((s) => {
-        const hay = `${s.id} ${s.name} ${s.badge || ''} ${s.desc_en || ''}`.toLowerCase();
-        if (isNight) return /chill|lofi|sleep|ambient|night|groove/.test(hay);
-        if (isFocus) return /focus|chill|groove|jazz|cafe|classic|ambient/.test(hay);
-        return /electro|soul|jazz|house|lounge|chill|groove/.test(hay);
-      });
-      return match || vibes[0];
-    }
-
-    async autoDiscoverStationForCity(cityOrId, forceRefresh = false) {
-      const city = (cityOrId && typeof cityOrId === 'object')
-        ? cityOrId
-        : (typeof getCityById === 'function' ? getCityById(cityOrId) : null);
-      const cid = String((city && city.id) || (typeof cityOrId === 'string' ? cityOrId : '') || '').trim().toLowerCase();
-      if (!cid || !city) return [];
-
-      this.ensureCustomCityStation(city);
-      if (!forceRefresh) {
-        const existing = this.stations.filter((s) => s.cityId === cid);
-        if (existing.length > 0 || this._discoveredCityIds.has(cid)) return existing;
-      }
-      if (this._discoveryPromises[cid]) return this._discoveryPromises[cid];
-
-      const runDiscovery = async () => {
-        if (typeof fetch !== 'function') return [];
-        const cityName = String(city.name_en || city.name_fr || cid).trim();
-        const countryName = String(city.country || '').trim();
-        const hosts = [
-          'https://de1.api.radio-browser.info/json/stations/search',
-          'https://at1.api.radio-browser.info/json/stations/search'
-        ];
-
-        const queryApi = async (params) => {
-          for (let i = 0; i < hosts.length; i++) {
-            let timer = null;
-            try {
-              const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-              if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 5500);
-              const qs = new URLSearchParams(params).toString();
-              const resp = await fetch(`${hosts[i]}?${qs}`, ctrl ? { signal: ctrl.signal } : undefined);
-              if (resp && resp.ok) {
-                const rows = await resp.json();
-                if (Array.isArray(rows)) return rows;
-              }
-            } catch (e) {
-            } finally {
-              if (timer) clearTimeout(timer);
-            }
-          }
-          return [];
-        };
-
-        const isPlayable = (row) => {
-          if (!row || !row.url_resolved) return false;
-          const u = String(row.url_resolved).trim();
-          if (!/^https:\/\//i.test(u)) return false;
-          if (Number(row.hls) === 1) return false;
-          const codec = String(row.codec || 'mp3').toLowerCase();
-          return /mp3|aac|ogg/i.test(codec);
-        };
-
-        let raw = await queryApi({
-          name: cityName,
-          hidebroken: 'true',
-          is_https: 'true',
-          order: 'votes',
-          reverse: 'true',
-          limit: '12'
-        });
-        let filtered = raw.filter(isPlayable);
-
-        if (filtered.length === 0 && countryName && countryName.toLowerCase() !== 'world') {
-          const byCountry = await queryApi({
-            country: countryName,
-            hidebroken: 'true',
-            is_https: 'true',
-            order: 'votes',
-            reverse: 'true',
-            limit: '20'
-          });
-          const cityLower = cityName.toLowerCase();
-          filtered = byCountry.filter(isPlayable).sort((a, b) => {
-            const aHit = `${a.name || ''} ${a.state || ''} ${a.tags || ''}`.toLowerCase().includes(cityLower) ? 1 : 0;
-            const bHit = `${b.name || ''} ${b.state || ''} ${b.tags || ''}`.toLowerCase().includes(cityLower) ? 1 : 0;
-            return bHit - aHit;
-          });
-        }
-
-        const seenUrls = new Set();
-        const picked = [];
-        for (let i = 0; i < filtered.length && picked.length < 2; i++) {
-          const row = filtered[i];
-          const url = String(row.url_resolved).trim();
-          if (seenUrls.has(url)) continue;
-          seenUrls.add(url);
-          const cleanTitle = String(row.name || `${cityName} FM`).trim().slice(0, 42);
-          const tags = String(row.tags || '').split(',').filter(Boolean).slice(0, 2).join(', ');
-          picked.push({
-            id: `auto_${cid}_${picked.length + 1}`,
-            category: 'city',
-            cityId: cid,
-            name: cleanTitle,
-            desc_en: tags ? `${cityName} · ${tags}` : `${cityName} · Live Local FM`,
-            desc_fr: tags ? `${cityName} · ${tags}` : `${cityName} · FM locale en direct`,
-            icon: city.flag || '📻',
-            flag: city.flag || '📻',
-            country: row.country || countryName || '',
-            streamUrl: url,
-            fallbackUrl: 'https://ice1.somafm.com/groovesalad-128-mp3',
-            badge: '🌐 AUTO FM'
-          });
-        }
-
-        this._discoveredCityIds.add(cid);
-        if (picked.length > 0) {
-          this.stations = this.stations.filter((s) => !(s.cityId === cid && String(s.id).startsWith('auto_')));
-          picked.forEach((st) => this.stations.push(st));
-          this._saveDiscoveredStationsCache();
-          if (!city.radioStreamUrl && typeof updateRemoCityMedia === 'function') {
-            updateRemoCityMedia(cid, {
-              radioStreamUrl: picked[0].streamUrl,
-              radioName: picked[0].name,
-              radioBadge: picked[0].badge
-            });
-          }
-          if (typeof window.syncFocusTvUI === 'function') window.syncFocusTvUI();
-          if (document.getElementById('remoRadioModal')?.classList.contains('open')) {
-            renderRadioStationsList();
-          }
-        }
-        return this.stations.filter((s) => s.cityId === cid);
-      };
-
-      this._discoveryPromises[cid] = runDiscovery().finally(() => {
-        delete this._discoveryPromises[cid];
-      });
-      return this._discoveryPromises[cid];
-    }
+    // Compatibility stubs for Focus TV & City modules (100% REMO Original Channels)
+    ensureCustomCityStation() { return null; }
+    async autoDiscoverStationForCity(cityOrId) { return this.getStationsForCity(typeof cityOrId === 'string' ? cityOrId : (cityOrId && cityOrId.id)); }
 
     getStationsForCity(cityId) {
-      if (!cityId) return [];
-      const cid = String(cityId).toLowerCase();
-      this.ensureCustomCityStation(cid);
-      return this.stations
-        .filter((s) => s.cityId === cid)
-        .sort((a, b) => {
-          const ac = String(a.id || '').startsWith('custom_') ? 0 : 1;
-          const bc = String(b.id || '').startsWith('custom_') ? 0 : 1;
-          return ac - bc;
-        });
+      const cid = String(cityId || '').toLowerCase();
+      const map = (window.REMO_AMBIENT && window.REMO_AMBIENT.cityMap) || {};
+      const chIds = map[cid] || ['remo_midnight_lofi', 'remo_deep_focus', 'remo_rainy_study'];
+      const matched = chIds
+        .map((id) => this.originalStations.find((s) => s.id === id))
+        .filter(Boolean);
+      return matched.length ? matched : [this.originalStations[0]];
     }
 
     cycleCityStation(cityId, forcePlay = true) {
       const list = this.getStationsForCity(cityId);
       if (!list.length) return null;
       const curIdx = this.currentStation ? list.findIndex((s) => s.id === this.currentStation.id) : -1;
-      const nextStation = list[(curIdx + 1) % list.length];
-      this.selectStation(nextStation.id, forcePlay ? true : this.isPlaying);
-      return nextStation;
+      const next = list[(curIdx + 1) % list.length];
+      this.selectStation(next.id, forcePlay ? true : this.isPlaying);
+      return next;
     }
 
     tuneToCity(cityId, forcePlay = false) {
       if (!cityId) return false;
-      const cid = String(cityId).toLowerCase();
-      const localList = this.getStationsForCity(cid);
-      const match = localList[0];
-      if (match) {
-        this._pendingAutoCityId = '';
-        this._pendingAutoFallbackStationId = '';
-        this.selectStation(match.id, forcePlay ? true : this.isPlaying);
-        return true;
-      }
-
-      // New/custom city without local station yet: play time-matched Vibe immediately while discovering local FM
-      const vibeFallback = this.getFallbackVibeStationForCity(cid);
-      this._pendingAutoCityId = cid;
-      if (vibeFallback) {
-        this._pendingAutoFallbackStationId = vibeFallback.id;
-        this.selectStation(vibeFallback.id, forcePlay ? true : this.isPlaying);
-      }
-      this.autoDiscoverStationForCity(cid).then((discovered) => {
-        if (
-          discovered &&
-          discovered.length &&
-          this._pendingAutoCityId === cid &&
-          (!this._pendingAutoFallbackStationId || (this.currentStation && this.currentStation.id === this._pendingAutoFallbackStationId))
-        ) {
-          this._pendingAutoCityId = '';
-          this._pendingAutoFallbackStationId = '';
-          this.selectStation(discovered[0].id, this.isPlaying);
-        }
-        if (typeof window.syncFocusTvUI === 'function') window.syncFocusTvUI();
-      }).catch(() => {});
-
-      return Boolean(vibeFallback);
+      const list = this.getStationsForCity(cityId);
+      if (!list.length) return false;
+      this.selectStation(list[0].id, forcePlay ? true : this.isPlaying);
+      return true;
     }
 
     _updateUI() {
-      const lang = (window.REMO_I18N && window.REMO_I18N.getLang) ? window.REMO_I18N.getLang() : 'en';
-      const st = this.currentStation;
+      const lang = _lang();
+      const st = this.currentStation || this.stations[0];
+      if (!st) return;
+      const stName = this._getDisplayName(st);
+      let stDesc = this._getDisplayDesc(st);
+      if (st.kind === 'official_live' && this._activeOfficialTrackIdx >= 0 && this.officialTracks[this._activeOfficialTrackIdx]) {
+        const curTr = this.officialTracks[this._activeOfficialTrackIdx];
+        stDesc = `🎵 ${curTr.title} · ${curTr.subtitle || 'REMO Original'}`;
+      }
 
-      // 1. Zero-Clutter Header Pill (#btnRadioToggle) with inline 1-click Pause & Next!
+      // 1. Header Pill (#btnRadioToggle)
       const btn = document.getElementById('btnRadioToggle');
       if (btn) {
         if (this.isPlaying) {
@@ -1550,12 +839,8 @@
           btn.style.padding = '5px 8px';
           btn.innerHTML = `
             <span class="hdr-radio-capsule">
-              <span class="radio-eq-bars">
-                <span class="bar b1"></span>
-                <span class="bar b2"></span>
-                <span class="bar b3"></span>
-              </span>
-              <span class="hdr-radio-st-lbl">${_radioFlagHtml(st, '📻', 16, 11)}<span class="hdr-radio-st-name">${escHtml(st.name)}</span></span>
+              <span class="radio-eq-bars"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>
+              <span class="hdr-radio-st-lbl">${_radioFlagHtml(st, '🎹', 16, 11)}<span class="hdr-radio-st-name">${escHtml(stName)}</span></span>
               <span class="hdr-radio-mini-act" onclick="headerRadioPlayPauseInline(event)" title="Pause">⏸️</span>
               <span class="hdr-radio-mini-act" onclick="headerRadioNextInline(event)" title="Next">⏭️</span>
             </span>
@@ -1579,8 +864,8 @@
       const mbTxt = document.getElementById('mbRadioBtnTxt');
       if (mbTxt) {
         mbTxt.innerHTML = this.isPlaying
-          ? `🟢 ${_radioFlagHtml(st, '📻', 16, 11)} ${escHtml(st.name)}`
-          : (lang === 'fr' ? `📻 Radio & Jukebox` : `📻 Radio & Jukebox`);
+          ? `🟢 ${_radioFlagHtml(st, '🎹', 16, 11)} ${escHtml(stName)}`
+          : (lang === 'fr' ? '🎹 Audio Original REMO' : '🎹 REMO Original Audio');
       }
 
       // 3. Modal Now-Playing Card
@@ -1592,30 +877,27 @@
       const volSlider = document.getElementById('radioVolumeSlider');
       const volValue = document.getElementById('radioVolumeVal');
 
-      if (npIcon) npIcon.innerHTML = _radioFlagHtml(st, '📻', 28, 19);
-      if (npName) npName.textContent = st.name || 'REMO Radio';
-      if (npDesc) npDesc.textContent = lang === 'fr' ? st.desc_fr : st.desc_en;
+      if (npIcon) npIcon.innerHTML = _radioFlagHtml(st, '🎹', 28, 19);
+      if (npName) npName.textContent = stName;
+      if (npDesc) npDesc.textContent = stDesc;
       if (npBadge) {
         npBadge.textContent = this.isPlaying
-          ? (lang === 'fr' ? '🟢 EN DIRECT' : '🟢 ON AIR')
-          : (this.isLoading ? (lang === 'fr' ? '⏳ CONNEXION' : '⏳ BUFFERING') : (lang === 'fr' ? '⏸️ EN PAUSE' : '⏸️ PAUSED'));
+          ? (lang === 'fr' ? '🟢 EN DIRECT · 100% ORIGINAL' : '🟢 ON AIR · 100% ORIGINAL')
+          : (this.isLoading ? (lang === 'fr' ? '⏳ CHARGEMENT' : '⏳ LOADING') : (lang === 'fr' ? '⏸️ EN PAUSE' : '⏸️ PAUSED'));
         npBadge.style.color = this.isPlaying ? '#10b981' : (this.isLoading ? '#fbbf24' : '#94a3b8');
       }
-
       if (playBtn) {
         playBtn.innerHTML = this.isPlaying
-          ? `<span>⏸️</span> <span>${lang === 'fr' ? 'Pause' : 'Pause'}</span>`
-          : (this.isLoading ? `<span>⏳</span> <span>${lang === 'fr' ? 'Connexion...' : 'Tuning...'}</span>` : `<span>▶️</span> <span>${lang === 'fr' ? 'Écouter' : 'Play Live'}</span>`);
+          ? `<span>⏸️</span> <span>Pause</span>`
+          : (this.isLoading ? `<span>⏳</span> <span>${lang === 'fr' ? 'Connexion...' : 'Tuning...'}</span>` : `<span>▶️</span> <span>${lang === 'fr' ? 'Écouter' : 'Play'}</span>`);
         playBtn.classList.toggle('btn-gold', !this.isPlaying);
       }
-
       if (volSlider) volSlider.value = Math.round(this.volume * 100);
       if (volValue) volValue.textContent = `${Math.round(this.volume * 100)}%`;
 
       this._updateL2EBarDOM();
       if (typeof window.syncActivePostAudioDOM === 'function') window.syncActivePostAudioDOM();
 
-      // 4. Station Cards Active State
       document.querySelectorAll('.radio-station-card').forEach((card) => {
         const sId = card.getAttribute('data-station-id');
         const isActive = sId === st.id;
@@ -1623,7 +905,7 @@
         const stStatus = card.querySelector('.st-status');
         if (stStatus) {
           if (isActive && this.isPlaying) {
-            stStatus.innerHTML = '<span class="pulse-dot"></span> ' + (lang === 'fr' ? 'En direct' : 'Playing');
+            stStatus.innerHTML = '<span class="pulse-dot"></span> ' + (lang === 'fr' ? 'En cours' : 'Playing');
             stStatus.style.color = '#10b981';
           } else if (isActive && this.isLoading) {
             stStatus.textContent = lang === 'fr' ? 'Connexion...' : 'Tuning...';
@@ -1634,16 +916,14 @@
         }
       });
 
-      if (typeof window.syncFocusTvUI === 'function') {
-        window.syncFocusTvUI();
-      }
+      if (typeof window.syncFocusTvUI === 'function') window.syncFocusTvUI();
     }
   }
 
   const radioEngine = new RemoRadioEngine();
   window.REMO_RADIO = radioEngine;
 
-  /* ── GLOBAL RADIO & JUKEBOX UI CONTROLLERS ── */
+  /* ── GLOBAL RADIO UI CONTROLLERS ── */
   window.headerRadioPlayPauseInline = function (ev) {
     if (ev) ev.stopPropagation();
     radioEngine.toggle();
@@ -1657,9 +937,20 @@
   window.openRemoRadioModal = function () {
     const modal = document.getElementById('remoRadioModal');
     if (!modal) return;
-    const isAdm = window.REMO_STORE && (window.REMO_STORE.isAdminUnlocked?.() || window.REMO_STORE.isCurrentUserAdmin?.());
+    const isAdm = _isAdmin();
     const beatBtn = document.getElementById('radioBeatStudioBtn');
     if (beatBtn) beatBtn.style.display = isAdm ? 'inline-flex' : 'none';
+
+    const adminTabBtn = document.getElementById('radioAdminPrivateTabBtn');
+    if (adminTabBtn) adminTabBtn.style.display = isAdm ? 'inline-flex' : 'none';
+
+    const adminMp3Box = document.getElementById('radioAdminMp3UploaderBox');
+    if (adminMp3Box) adminMp3Box.style.display = isAdm ? 'block' : 'none';
+
+    radioEngine.loadOfficialPlaylist(false);
+    if (isAdm) radioEngine.loadAdminPrivateStations(false);
+    else if (radioEngine.currentCategory === 'admin_fm') radioEngine.currentCategory = 'vibe';
+
     populateJukeboxCitySelect();
     if (radioEngine.currentCategory === 'jukebox') {
       renderRadioJukeboxView();
@@ -1676,42 +967,29 @@
   };
 
   window.openBeatStudioFromRadio = function () {
-    const isAdm = window.REMO_STORE && (window.REMO_STORE.isAdminUnlocked?.() || window.REMO_STORE.isCurrentUserAdmin?.());
-    if (!isAdm) {
+    if (!_isAdmin()) {
       if (typeof window.remoToast === 'function') {
-        const lang = window.REMO_I18N ? window.REMO_I18N.getLang() : 'en';
-        window.remoToast(lang === 'fr' ? 'La création de Beats est réservée aux administrateurs !' : 'Beat creation is reserved for administrators!');
+        window.remoToast(_lang() === 'fr' ? 'Réservé aux administrateurs !' : 'Reserved for administrators!');
       }
       return;
     }
     window.closeRemoRadioModal();
     if (typeof window.openCreatePostModal === 'function') {
       window.openCreatePostModal('#RemoBeat');
-      if (typeof window.switchCreateStudioTab === 'function') {
-        window.switchCreateStudioTab('beat');
-      }
+      if (typeof window.switchCreateStudioTab === 'function') window.switchCreateStudioTab('beat');
     }
   };
 
-  window.toggleRadioPlayPause = function () {
-    radioEngine.toggle();
-  };
-
-  window.selectRadioStation = function (stationId) {
-    radioEngine.selectStation(stationId, true);
-  };
-
-  window.setRadioVolume = function (sliderEl) {
-    if (!sliderEl) return;
-    radioEngine.setVolume(Number(sliderEl.value) / 100);
-  };
-
+  window.toggleRadioPlayPause = function () { radioEngine.toggle(); };
+  window.selectRadioStation = function (stationId) { radioEngine.selectStation(stationId, true); };
+  window.setRadioVolume = function (sliderEl) { if (sliderEl) radioEngine.setVolume(Number(sliderEl.value) / 100); };
   window.filterRadioStationsByQuery = function (q) {
     radioEngine.searchQuery = String(q || '').trim().toLowerCase();
     renderRadioStationsList();
   };
 
   window.setRadioCategoryTab = function (cat, btnEl) {
+    if (cat === 'admin_fm' && !_isAdmin()) return;
     radioEngine.currentCategory = cat;
     document.querySelectorAll('#radioCategoryTabs .fchip').forEach((b) => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
@@ -1719,17 +997,21 @@
     const grid = document.getElementById('radioStationsGrid');
     const searchWrap = document.getElementById('radioStationSearchWrap');
     const jukeboxWrap = document.getElementById('radioJukeboxWrap');
+    const adminMp3Box = document.getElementById('radioAdminMp3UploaderBox');
 
     if (cat === 'jukebox') {
       if (grid) grid.style.display = 'none';
       if (searchWrap) searchWrap.style.display = 'none';
+      if (adminMp3Box) adminMp3Box.style.display = 'none';
       if (jukeboxWrap) jukeboxWrap.classList.add('active');
       populateJukeboxCitySelect();
       renderRadioJukeboxView();
     } else {
       if (grid) grid.style.display = '';
       if (searchWrap) searchWrap.style.display = 'block';
+      if (adminMp3Box) adminMp3Box.style.display = (_isAdmin() && cat === 'vibe') ? 'block' : 'none';
       if (jukeboxWrap) jukeboxWrap.classList.remove('active');
+      if (cat === 'admin_fm') radioEngine.loadAdminPrivateStations(false);
       renderRadioStationsList();
     }
   };
@@ -1742,43 +1024,268 @@
     window.openRemoRadioModal();
   };
 
+  /* ── 🛡️ ADMIN-ONLY OFFICIAL REMO MP3 UPLOADER (Strictly Admin Only!) ── */
+  function readAudioDurationSec(file) {
+    return new Promise((resolve) => {
+      try {
+        const url = URL.createObjectURL(file);
+        const a = new Audio();
+        a.preload = 'metadata';
+        a.onloadedmetadata = () => {
+          const d = Math.round(a.duration || 180);
+          URL.revokeObjectURL(url);
+          resolve(Math.max(15, d));
+        };
+        a.onerror = () => { URL.revokeObjectURL(url); resolve(180); };
+        a.src = url;
+      } catch (_) {
+        resolve(180);
+      }
+    });
+  }
+
+  window.adminUploadOfficialRadioTrack = async function () {
+    if (!_isAdmin()) return;
+    const lang = _lang();
+    const fileInp = document.getElementById('adminRadioMp3FileInp');
+    const titleInp = document.getElementById('adminRadioMp3TitleInp');
+    const moodInp = document.getElementById('adminRadioMp3MoodInp');
+    const statusEl = document.getElementById('adminRadioMp3Status');
+
+    const file = fileInp && fileInp.files && fileInp.files[0];
+    if (!file) {
+      if (typeof window.remoToast === 'function') window.remoToast(lang === 'fr' ? 'Choisissez un fichier MP3/Audio d’abord.' : 'Please choose an MP3/audio file first.');
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      if (typeof window.remoToast === 'function') window.remoToast(lang === 'fr' ? 'Fichier trop grand (max 25 Mo).' : 'File too large (max 25 MB).');
+      return;
+    }
+
+    const storage = _getStorage();
+    const db = _getDb();
+    if (!storage || !db) {
+      if (typeof window.remoToast === 'function') window.remoToast('Firebase Storage/Firestore unavailable.');
+      return;
+    }
+
+    const rawTitle = (titleInp && titleInp.value.trim()) || file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+    const mood = (moodInp && moodInp.value.trim()) || 'REMO ORIGINAL';
+    if (statusEl) statusEl.textContent = lang === 'fr' ? '⏳ Téléversement en cours...' : '⏳ Uploading official audio...';
+
+    try {
+      const durationSec = await readAudioDurationSec(file);
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
+      const storagePath = `remo_radio_audio/${Date.now()}_${safeName}`;
+      const ref = storage.ref().child(storagePath);
+      await ref.put(file, { contentType: file.type || 'audio/mpeg' });
+      const audioUrl = await ref.getDownloadURL();
+
+      await db.collection('remo_official_radio').add({
+        title: rawTitle.slice(0, 80),
+        subtitle: `REMO Original · ${Math.floor(durationSec / 60)}:${String(durationSec % 60).padStart(2, '0')}`,
+        mood: mood.slice(0, 20),
+        audioUrl,
+        storagePath,
+        durationSec,
+        createdAt: Date.now()
+      });
+
+      if (fileInp) fileInp.value = '';
+      if (titleInp) titleInp.value = '';
+      if (statusEl) statusEl.textContent = lang === 'fr' ? '✅ Piste officielle ajoutée à REMO Live 24/7 !' : '✅ Official track added to REMO Live 24/7!';
+      await radioEngine.loadOfficialPlaylist(true);
+      if (typeof window.remoToast === 'function') window.remoToast('🎵 Official REMO track live!', 'coin');
+    } catch (err) {
+      if (statusEl) statusEl.textContent = '⚠️ ' + (err && err.message ? err.message : 'Upload failed');
+    }
+  };
+
+  window.adminDeleteOfficialRadioTrack = async function (ev, trackDocId, storagePath) {
+    if (ev) ev.stopPropagation();
+    if (!_isAdmin() || !trackDocId) return;
+    const db = _getDb();
+    if (!db) return;
+    try {
+      await db.collection('remo_official_radio').doc(trackDocId).delete();
+      if (storagePath) {
+        const storage = _getStorage();
+        if (storage) storage.ref().child(storagePath).delete().catch(() => {});
+      }
+      if (radioEngine.currentStation && radioEngine.currentStation.trackDocId === trackDocId) {
+        radioEngine.stop();
+        radioEngine.currentStation = radioEngine.originalStations[0];
+      }
+      await radioEngine.loadOfficialPlaylist(true);
+      if (typeof window.remoToast === 'function') window.remoToast('🗑️ Track removed.');
+    } catch (err) {
+      if (typeof window.remoToast === 'function') window.remoToast('⚠️ ' + (err.message || 'Delete failed'));
+    }
+  };
+
+  /* ── 🛡️ ADMIN-ONLY PRIVATE FM CONTROLS (Moldova & Canada — Zero Public URLs!) ── */
+  window.adminImportPrivateFmJson = function (inputEl) {
+    if (!_isAdmin() || !inputEl || !inputEl.files || !inputEl.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = async function () {
+      try {
+        const parsed = JSON.parse(String(reader.result || '[]'));
+        if (!Array.isArray(parsed)) throw new Error('Invalid JSON list');
+        const merged = [...radioEngine.adminPrivateStations];
+        parsed.forEach((item) => {
+          if (item && item.streamUrl && !merged.some((x) => x.streamUrl === item.streamUrl)) {
+            merged.push(item);
+          }
+        });
+        await radioEngine.saveAdminPrivateStations(merged);
+        if (typeof window.remoToast === 'function') {
+          window.remoToast(`🛡️ Imported ${merged.length} private Admin stations!`, 'coin');
+        }
+      } catch (e) {
+        if (typeof window.remoToast === 'function') window.remoToast('⚠️ Invalid JSON file.');
+      }
+      inputEl.value = '';
+    };
+    reader.readAsText(inputEl.files[0]);
+  };
+
+  window.adminAddPrivateFmStation = async function () {
+    if (!_isAdmin()) return;
+    const nameEl = document.getElementById('admPrivFmName');
+    const countryEl = document.getElementById('admPrivFmCountry');
+    const urlEl = document.getElementById('admPrivFmUrl');
+    const name = (nameEl && nameEl.value.trim()) || '';
+    const country = (countryEl && countryEl.value.trim()) || 'Moldova';
+    const streamUrl = (urlEl && urlEl.value.trim()) || '';
+    if (!name || !/^https:\/\//i.test(streamUrl)) {
+      if (typeof window.remoToast === 'function') window.remoToast('Enter station name + valid https:// URL.');
+      return;
+    }
+    const next = [...radioEngine.adminPrivateStations, { name, country, streamUrl }];
+    await radioEngine.saveAdminPrivateStations(next);
+    if (nameEl) nameEl.value = '';
+    if (urlEl) urlEl.value = '';
+    if (typeof window.remoToast === 'function') window.remoToast('🛡️ Private station saved!', 'coin');
+  };
+
+  window.adminDeletePrivateFmStation = async function (ev, stId) {
+    if (ev) ev.stopPropagation();
+    if (!_isAdmin()) return;
+    const next = radioEngine.adminPrivateStations.filter((s) => s.id !== stId);
+    if (radioEngine.currentStation && radioEngine.currentStation.id === stId) {
+      radioEngine.stop();
+      radioEngine.currentStation = radioEngine.originalStations[0];
+    }
+    await radioEngine.saveAdminPrivateStations(next);
+  };
+
   function renderRadioStationsList() {
     const grid = document.getElementById('radioStationsGrid');
     if (!grid) return;
-    const lang = (window.REMO_I18N && window.REMO_I18N.getLang) ? window.REMO_I18N.getLang() : 'en';
-    const cat = radioEngine.currentCategory === 'city' ? 'city' : 'vibe';
+    const lang = _lang();
+    const isAdm = _isAdmin();
+    const cat = radioEngine.currentCategory || 'vibe';
     const q = radioEngine.searchQuery || '';
 
-    // When user types a search query, search across ALL 38 stations so they find any city or genre immediately!
+    // Private Admin FM Tab (strictly Admin only!)
+    if (cat === 'admin_fm') {
+      if (!isAdm) {
+        grid.innerHTML = '';
+        return;
+      }
+      const list = q
+        ? radioEngine.adminPrivateStations.filter((s) =>
+            (s.name || '').toLowerCase().includes(q) ||
+            (s.country || '').toLowerCase().includes(q) ||
+            (s.badge || '').toLowerCase().includes(q))
+        : radioEngine.adminPrivateStations;
+
+      const controlsHtml = `
+        <div style="grid-column:1/-1;background:rgba(245,158,11,0.08);border:1px dashed rgba(251,191,36,0.45);border-radius:12px;padding:10px 12px;margin-bottom:4px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <b style="font-size:0.78rem;color:#fde047;">🛡️ Admin Private FM (🇲🇩 Moldova &amp; 🇨🇦 Canada · Only visible to Admin)</b>
+            <label class="btn-ghost" style="cursor:pointer;padding:4px 10px;font-size:0.72rem;border-color:#38bdf8;color:#7dd3fc;">
+              📥 Import JSON
+              <input type="file" accept=".json,application/json" style="display:none;" onchange="adminImportPrivateFmJson(this)">
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 110px 1.2fr auto;gap:6px;align-items:center;">
+            <input type="text" id="admPrivFmName" class="remo-input" style="padding:6px 8px;font-size:0.74rem;" placeholder="Station name...">
+            <select id="admPrivFmCountry" class="remo-input" style="padding:6px 6px;font-size:0.74rem;">
+              <option value="Moldova">🇲🇩 Moldova</option>
+              <option value="Canada">🇨🇦 Canada</option>
+              <option value="Other">🌍 Other</option>
+            </select>
+            <input type="url" id="admPrivFmUrl" class="remo-input" style="padding:6px 8px;font-size:0.74rem;" placeholder="https://stream-url...">
+            <button type="button" class="btn-cyber btn-gold" style="padding:6px 10px;font-size:0.74rem;" onclick="adminAddPrivateFmStation()">➕</button>
+          </div>
+        </div>
+      `;
+
+      const cardsHtml = list.length
+        ? list.map((s) => {
+            const isActive = radioEngine.currentStation && radioEngine.currentStation.id === s.id;
+            return `
+              <div class="radio-station-card ${isActive ? 'active' : ''}" data-station-id="${escHtml(s.id)}" onclick="selectRadioStation('${escHtml(s.id)}')">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="st-icon">${escHtml(s.icon || '📻')}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <b style="color:#fff;font-size:0.88rem;">${escHtml(s.name)}</b>
+                      <span class="st-badge">${escHtml(s.badge || s.country || 'PRIVATE')}</span>
+                    </div>
+                    <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">${escHtml(s.country || 'Admin Private')}</div>
+                  </div>
+                  <div class="st-status" style="font-size:0.72rem;font-weight:800;white-space:nowrap;">
+                    ${isActive && radioEngine.isPlaying ? '<span class="pulse-dot"></span> Playing' : ''}
+                  </div>
+                  <button type="button" class="btn-ghost" style="padding:3px 7px;font-size:0.72rem;color:#fda4af;" onclick="adminDeletePrivateFmStation(event,'${escHtml(s.id)}')" title="Remove">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div style="grid-column:1/-1;text-align:center;padding:18px;font-size:0.78rem;color:var(--muted);">No private stations synced yet. Click <b>📥 Import JSON</b> and select your local <code>promo-kit/admin-private-radio-md-ca.json</code> file once to sync all 11 Moldova &amp; Canada stations privately to your Admin account.</div>`;
+
+      grid.innerHTML = controlsHtml + cardsHtml;
+      return;
+    }
+
+    // Public REMO Original Channels & City Soundscapes (100% copyright-free)
     const pool = q
       ? radioEngine.stations.filter((s) =>
-          s.name.toLowerCase().includes(q) ||
-          s.badge.toLowerCase().includes(q) ||
-          s.desc_en.toLowerCase().includes(q) ||
-          s.desc_fr.toLowerCase().includes(q) ||
+          (s.name_en || s.name || '').toLowerCase().includes(q) ||
+          (s.name_fr || '').toLowerCase().includes(q) ||
+          (s.badge || '').toLowerCase().includes(q) ||
+          (s.desc_en || '').toLowerCase().includes(q) ||
+          (s.desc_fr || '').toLowerCase().includes(q) ||
           (s.cityId && s.cityId.toLowerCase().includes(q))
         )
-      : radioEngine.stations.filter((s) => s.category === cat);
+      : radioEngine.stations.filter((s) => s.category === (cat === 'city' ? 'city' : 'vibe'));
 
     grid.innerHTML = pool.map((s) => {
       const isActive = radioEngine.currentStation && radioEngine.currentStation.id === s.id;
-      const desc = lang === 'fr' ? s.desc_fr : s.desc_en;
+      const dispName = radioEngine._getDisplayName(s);
+      const dispDesc = radioEngine._getDisplayDesc(s);
+      const delBtn = (isAdm && s.kind === 'official_track' && s.trackDocId)
+        ? `<button type="button" class="btn-ghost" style="padding:3px 7px;font-size:0.72rem;color:#fda4af;" onclick="adminDeleteOfficialRadioTrack(event,'${escHtml(s.trackDocId)}','${escHtml(s.storagePath || '')}')" title="Delete track">🗑️</button>`
+        : '';
       return `
-        <div class="radio-station-card ${isActive ? 'active' : ''}" data-station-id="${s.id}" onclick="selectRadioStation('${s.id}')">
+        <div class="radio-station-card ${isActive ? 'active' : ''}" data-station-id="${escHtml(s.id)}" onclick="selectRadioStation('${escHtml(s.id)}')">
           <div style="display:flex;align-items:center;gap:12px;">
-            <div class="st-icon">${_radioFlagHtml(s, '📻', 24, 16)}</div>
+            <div class="st-icon">${_radioFlagHtml(s, '🎹', 24, 16)}</div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <b style="color:#fff;font-size:0.9rem;">${escHtml(s.name)}</b>
+                <b style="color:#fff;font-size:0.9rem;">${escHtml(dispName)}</b>
                 <span class="st-badge">${escHtml(s.badge)}</span>
               </div>
               <div style="font-size:0.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">
-                ${escHtml(desc)}
+                ${escHtml(dispDesc)}
               </div>
             </div>
             <div class="st-status" style="font-size:0.74rem;font-weight:800;white-space:nowrap;">
-              ${isActive && radioEngine.isPlaying ? '<span class="pulse-dot"></span> ' + (lang === 'fr' ? 'En direct' : 'Playing') : ''}
+              ${isActive && radioEngine.isPlaying ? '<span class="pulse-dot"></span> ' + (lang === 'fr' ? 'En cours' : 'Playing') : ''}
             </div>
+            ${delBtn}
           </div>
         </div>
       `;
@@ -1786,11 +1293,11 @@
   }
   window.renderRadioStationsList = renderRadioStationsList;
 
-  /* ── 🏆 TAB #3: WEEKLY CITY JUKEBOX (CITIZEN NOMINATIONS & FIRE VOTES) ── */
+  /* ── 🏆 TAB #3: WEEKLY CITY JUKEBOX (100% REMO Procedural Soundtracks) ── */
   function populateJukeboxCitySelect() {
     const sel = document.getElementById('jukeboxCitySel');
     if (!sel || typeof window.getRemoCities !== 'function') return;
-    const lang = (window.REMO_I18N && window.REMO_I18N.getLang) ? window.REMO_I18N.getLang() : 'en';
+    const lang = _lang();
     const u = (window.REMO_STORE && window.REMO_STORE.getCurrentUser) ? window.REMO_STORE.getCurrentUser() : null;
     const prefCity = (u && u.homeCity) || 'montreal';
     sel.innerHTML = window.getRemoCities().map((c) => {
@@ -1801,14 +1308,13 @@
 
   window.toggleJukeboxAddForm = function () {
     const f = document.getElementById('jukeboxAddForm');
-    if (!f) return;
-    f.classList.toggle('open');
+    if (f) f.classList.toggle('open');
   };
 
   window.renderRadioJukeboxView = function () {
     const listEl = document.getElementById('jukeboxTracksList');
     if (!listEl || !window.REMO_STORE || !window.REMO_STORE.state) return;
-    const lang = (window.REMO_I18N && window.REMO_I18N.getLang) ? window.REMO_I18N.getLang() : 'en';
+    const lang = _lang();
     const u = window.REMO_STORE.getCurrentUser();
     const voterKey = (u && u.uid) || localStorage.getItem('remo_guest_vid') || 'guest';
     const tracks = (window.REMO_STORE.state.jukeboxTracks || []).slice().sort((a, b) => (Number(b.votes || 0) - Number(a.votes || 0)));
@@ -1871,12 +1377,9 @@
     }
     if (!Array.isArray(tr.voters)) tr.voters = [];
     if (tr.voters.includes(voterKey) || localStorage.getItem('remo_jb_vote_' + tr.id) === '1') {
-      if (typeof window.remoToast === 'function') {
-        window.remoToast((window.t && window.t('jukebox_already_voted')) || '✓ Already voted!');
-      }
+      if (typeof window.remoToast === 'function') window.remoToast((window.t && window.t('jukebox_already_voted')) || '✓ Already voted!');
       return;
     }
-
     tr.voters.push(voterKey);
     localStorage.setItem('remo_jb_vote_' + tr.id, '1');
     tr.votes = Number(tr.votes || 0) + 1;
@@ -1901,16 +1404,13 @@
     const artist = (artistEl && artistEl.value.trim()) || '';
     const cityId = (cityEl && cityEl.value) || 'montreal';
     const rawUrl = (urlEl && urlEl.value.trim()) || '';
-
     if (!title || !artist) return;
     const cleanUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
     const u = window.REMO_STORE.getCurrentUser() || window.REMO_STORE.ensureGuestOrCitizen('Citizen', '', cityId);
     const presets = ['sunset_house', 'shibuya_neon', 'lofi_rain', 'afro_groove', 'french_cafe', 'cyber_pulse'];
     const pickPreset = presets[title.length % presets.length];
 
-    if (!Array.isArray(window.REMO_STORE.state.jukeboxTracks)) {
-      window.REMO_STORE.state.jukeboxTracks = [];
-    }
+    if (!Array.isArray(window.REMO_STORE.state.jukeboxTracks)) window.REMO_STORE.state.jukeboxTracks = [];
     window.REMO_STORE.state.jukeboxTracks.unshift({
       id: 'jb_' + Date.now().toString(36),
       title,
@@ -1924,15 +1424,11 @@
       createdAt: Date.now()
     });
     window.REMO_STORE.state.jukeboxTracks = window.REMO_STORE.state.jukeboxTracks.slice(0, 30);
-
-    if (u && u.uid) {
-      window.REMO_STORE.addCoins(u.uid, 5, 5);
-    }
+    if (u && u.uid) window.REMO_STORE.addCoins(u.uid, 5, 5);
     if (titleEl) titleEl.value = '';
     if (artistEl) artistEl.value = '';
     if (urlEl) urlEl.value = '';
     document.getElementById('jukeboxAddForm')?.classList.remove('open');
-
     window.REMO_STORE.save(true, 'jukebox_add');
     if (typeof window.syncHeaderAndSidebars === 'function') window.syncHeaderAndSidebars();
     window.renderRadioJukeboxView();

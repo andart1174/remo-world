@@ -456,10 +456,10 @@ const REMO_DICT = {
     wheel_spin_btn: 'SPIN NOW (FREE DAILY)',
     wheel_extra_btn: 'Spin Again (50 🪙)',
     radio_label: '📻 REMO Cyber-Lofi Radio 24/7',
-    radio_modal_title: 'REMO WORLD RADIO™',
-    radio_modal_sub: 'Live World Cities & Chill Vibe Streams',
-    radio_tab_vibes: '🎧 Vibes & Chill (Lofi / Synth)',
-    radio_tab_cities: '🌍 World Cities Live',
+    radio_modal_title: 'REMO ORIGINAL AUDIO',
+    radio_modal_sub: '100% Original Ad-Free Soundscapes & Focus Channels',
+    radio_tab_vibes: '🎹 REMO Original (12)',
+    radio_tab_cities: '🌍 City Soundscapes',
     radio_on_air: '🟢 ON AIR',
     radio_buffering: '⏳ BUFFERING',
     radio_paused: '⏸️ PAUSED',
@@ -854,7 +854,7 @@ const REMO_DICT = {
     radio_l2e_maxed: '✓ Daily Listen Bonus Maxed (30/30 🪙)!',
     radio_l2e_toast: '📻 +5 🪙 Listen-to-Earn Radio Bonus!',
     radio_open_beat_btn: '🎛️ Beat Studio',
-    radio_search_ph: '🔍 Search 36+ live stations, cities or genres...',
+    radio_search_ph: '🔍 Filter original channels, cities or moods...',
     jukebox_hdr: '🏆 Weekly City Jukebox — Vote the Hottest City Tracks',
     jukebox_add_btn: '➕ Suggest a Track',
     jukebox_title_ph: 'Track title (e.g. Midnight City)...',
@@ -1157,7 +1157,7 @@ const REMO_DICT = {
     cup_secs_short: 's',
     cup_leader_lbl: 'Leading',
     pwa_install_title: 'Install REMO World App',
-    pwa_install_sub: '1-tap Focus TV, 56 Radios, REMO Odyssey & live City Alerts.',
+    pwa_install_sub: '1-tap Focus TV, Original Lo-Fi Audio, REMO Odyssey & live City Alerts.',
     pwa_install_btn: '📱 Install App',
     pwa_ios_hint: '📱 On iPhone/iPad: tap Share (⎙) at the bottom, then "Add to Home Screen".',
     pwa_installed_toast: '📱 REMO World App installed! Welcome to full 4D speed!',
@@ -1766,10 +1766,10 @@ const REMO_DICT = {
     wheel_spin_btn: 'TOURNER (GRATUIT DU JOUR)',
     wheel_extra_btn: 'Retourner (50 🪙)',
     radio_label: '📻 Radio REMO Cyber-Lofi 24/7',
-    radio_modal_title: 'REMO WORLD RADIO™',
-    radio_modal_sub: 'Flux en direct des villes mondiales & ambiances chill',
-    radio_tab_vibes: '🎧 Ambiances & Chill (Lofi / Synth)',
-    radio_tab_cities: '🌍 Villes du Monde en Direct',
+    radio_modal_title: 'AUDIO ORIGINAL REMO',
+    radio_modal_sub: '12 Ambiances Originales 100% Sans Pub & Focus',
+    radio_tab_vibes: '🎹 REMO Original (12)',
+    radio_tab_cities: '🌍 Ambiances Villes',
     radio_on_air: '🟢 EN DIRECT',
     radio_buffering: '⏳ CONNEXION',
     radio_paused: '⏸️ EN PAUSE',
@@ -2164,7 +2164,7 @@ const REMO_DICT = {
     radio_l2e_maxed: '✓ Bonus Écoute Quotidien Complet (30/30 🪙) !',
     radio_l2e_toast: '📻 +5 🪙 Bonus Radio Écouter & Gagner !',
     radio_open_beat_btn: '🎛️ Studio Beat',
-    radio_search_ph: '🔍 Filtrer 36+ stations, villes ou styles...',
+    radio_search_ph: '🔍 Filtrer chaînes originales, villes ou ambiances...',
     jukebox_hdr: '🏆 Jukebox Hebdo des Villes — Votez les Sons Urbains',
     jukebox_add_btn: '➕ Proposer un Son',
     jukebox_title_ph: 'Titre du morceau (ex : Midnight City)...',
@@ -2465,7 +2465,7 @@ const REMO_DICT = {
     cup_secs_short: 's',
     cup_leader_lbl: 'En tête',
     pwa_install_title: 'Installer l’App REMO World',
-    pwa_install_sub: 'Focus TV 1-clic, 56 Radios, REMO Odyssey & alertes villes live.',
+    pwa_install_sub: 'Focus TV 1-clic, Audio Lo-Fi Original, REMO Odyssey & alertes villes.',
     pwa_install_btn: '📱 Installer App',
     pwa_ios_hint: '📱 Sur iPhone/iPad : touchez Partager (⎙) puis « Sur l’écran d’accueil ».',
     pwa_installed_toast: '📱 App REMO World installée ! Bienvenue à pleine vitesse 4D !',
@@ -2695,8 +2695,8 @@ const REMO_I18N = {
           : 'REMO 🛡️ Admin Executive Office & World City Card Factory';
       } else if (document.getElementById('remoPostsGrid')) {
         document.title = this.current === 'fr'
-          ? 'REMO World 🌐 24 Villes du Monde en 4D, 56 Radios Live, Focus TV & Quiz'
-          : 'REMO World 🌐 4D World Cities, 56 Live Radios, Focus TV & Trivia';
+          ? 'REMO World 🌐 24 Villes du Monde en 4D, Audio Original, Focus TV & Quiz'
+          : 'REMO World 🌐 4D World Cities, Original Ambient Audio, Focus TV & Trivia';
       }
     }
   }

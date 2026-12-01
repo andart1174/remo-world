@@ -135,6 +135,17 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // 1C. REMO Official 24/7 Original Audio Playlist (Public read, strictly Admin-only upload/delete!)
+    match /remo_official_radio/{trackId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 1D. Private Admin-Only Vault & Bookmarks (Zero public read/write!)
+    match /remo_admin_private/{docId} {
+      allow read, write: if isAdmin();
+    }
+
     // 1B. 24h Stories & Focus Study Rooms
     match /remo_stories/{storyId} {
       allow read: if true;

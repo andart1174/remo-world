@@ -101,7 +101,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../../fr/cities/index.html">🌍 24 Villes</a>
       <a class="pill" href="../../fr/focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../../fr/study-room.html">👥 Study Room</a>
-      <a class="pill" href="../../fr/world-radio.html">📻 Radio Monde</a>
+      <a class="pill" href="../../fr/world-radio.html">🎹 Audio Original</a>
       <a class="pill" href="../../fr/world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../../versus/barcelona-vs-lisbon.html" hreflang="en">🇬🇧 EN</a>
       <a class="pill gold" href="../../?lang=fr&from=seo">🚀 Ouvrir l’App</a>
@@ -193,30 +193,32 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 
       <div class="grid-2">
         <section class="card">
-          <h2>☀️ Barcelone — Radio Live & Points Clés</h2>
+          <h2>☀️ Barcelone — Ambiance Originale & Points Clés</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🏖️ Ibiza &amp; Barcelona Sunset House</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Barcelone &amp; Ibiza • Deep House &amp; Plage</div>
+              <strong style="color:#fff;font-size:0.92rem;">🌅 Chill Coucher de Soleil</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SUNSET CHILL</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Accords côtiers chaleureux, brise marine & pulse détente · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('ibiza_sunset','https://radiorecord.hostingradio.ru/deep96.aacp','https://ice1.somafm.com/beatblender-128-mp3',this)">
+              onclick="playRemoSoundscape('remo_sunset_chill',this)">
               ▶️ Écouter
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>La basilique de la Sagrada Família d’Antoni Gaudí est en construction continue depuis 1882.</span></li><li><span class="fact-num">2</span><span>Barcelone réunit à elle seule neuf sites inscrits au patrimoine mondial de l’UNESCO.</span></li></ul>
         </section>
 
         <section class="card">
-          <h2>🚋 Lisbonne — Radio Live & Points Clés</h2>
+          <h2>🚋 Lisbonne — Ambiance Originale & Points Clés</h2>
           <div class="radio-item"><div>
-              <strong style="color:#fff;font-size:0.92rem;">🇵🇹 Rádio Comercial Lisboa</strong>
-              <div style="font-size:0.78rem;color:var(--muted);">Lisbonne • Pop Portugaise, Soleils Atlantiques &amp; Hits</div>
+              <strong style="color:#fff;font-size:0.92rem;">☀️ Matin Méditerranéen</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">ACOUSTIC</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Arpèges acoustiques ensoleillés & harmonies lumineuses · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('lisbon_comercial','https://stream-icy.bauermedia.pt/comercial.mp3','https://stream-icy.bauermedia.pt/m80.mp3',this)">
+              onclick="playRemoSoundscape('remo_morning_acoustic',this)">
               ▶️ Écouter
             </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Fondée des siècles avant Rome, Lisbonne est l’une des plus anciennes capitales d’Europe occidentale.</span></li><li><span class="fact-num">2</span><span>Le mythique Tram 28 jaune gravit des ruelles pavées historiques affichant des pentes jusqu’à 13,5 %.</span></li></ul>
@@ -259,7 +261,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../study-room.html">Study Rooms</a>
       <a href="../world-blitz.html">World Blitz 60s</a>
       <a href="../cities/index.html">24 Villes</a>
-      <a href="../world-radio.html">56 Radios Live</a>
+      <a href="../world-radio.html">56 ambiances originales</a>
       <a href="../boarding-pass.html">Boarding Pass</a>
       <a href="../city-versus.html">Duels de Villes</a>
       <a href="../../widget.html">Notion Widget</a>
@@ -268,33 +270,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </footer>
   </div>
 
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
 <script>
 (function(){
   var loc = 'fr-FR';
@@ -338,5 +313,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 </script>
 <script defer src="../../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../../js/remo-analytics.js?v=1"></script>
+<script defer src="../../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>

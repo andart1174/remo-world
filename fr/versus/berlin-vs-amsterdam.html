@@ -102,7 +102,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../../fr/cities/index.html">🌍 24 Villes</a>
       <a class="pill" href="../../fr/focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../../fr/study-room.html">👥 Study Room</a>
-      <a class="pill" href="../../fr/world-radio.html">📻 Radio Monde</a>
+      <a class="pill" href="../../fr/world-radio.html">🎹 Audio Original</a>
       <a class="pill" href="../../fr/world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../../versus/berlin-vs-amsterdam.html" hreflang="en">🇬🇧 EN</a>
       <a class="pill gold" href="../../?lang=fr&from=seo">🚀 Ouvrir l’App</a>
@@ -194,35 +194,33 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <div class="grid-2">
         <section class="card">
           <h2>🎧 Berlin — Radio Live & Faits Clés</h2>
-          <div class="radio-item">
-            <div>
-              <strong style="color:#fff;font-size:0.9rem;">🇩🇪 Berlin Melodic Club</strong>
-              <div style="font-size:0.76rem;color:var(--muted);">Berlin • Melodic Techno, House &amp; Underground</div>
+          <div class="radio-item"><div>
+              <strong style="color:#fff;font-size:0.92rem;">🏯 Tokyo Néon Synthwave</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SYNTHWAVE</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Nappes analogiques, arpèges nocturnes de Shibuya & néons · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('berlin_techno','https://streams.fluxfm.de/klubradio/mp3-128/audio/','https://ice1.somafm.com/cliqhop-128-mp3',this)">
+              onclick="playRemoSoundscape('remo_tokyo_synth',this)">
               ▶️ Écouter
-            </button>
-          </div>
+            </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Berlin compte plus de 1 700 ponts enjambant ses rivières et canaux, soit bien davantage que Venise.</span></li><li><span class="fact-num">2</span><span>La capitale réunit plus de 180 musées — dont l’Île aux Musées classée à l’UNESCO — et plus de 2 500 parcs.</span></li></ul>
         </section>
 
         <section class="card">
           <h2>🚲 Amsterdam — Radio Live & Faits Clés</h2>
-          <div class="radio-item">
-            <div>
-              <strong style="color:#fff;font-size:0.9rem;">🇳🇱 Sublime &amp; Intense Amsterdam</strong>
-              <div style="font-size:0.76rem;color:var(--muted);">Amsterdam • Nu-Jazz, Soul, Funk &amp; Deep House</div>
+          <div class="radio-item"><div>
+              <strong style="color:#fff;font-size:0.92rem;">🌧️ Pluie & Étude Fenêtre</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">RAINY LOFI</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Pluie douce sur la vitre mêlée aux accords Lo-Fi apaisants · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
               data-play-lbl="▶️ Écouter"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('amsterdam_sublime','https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3','https://secure.live-streams.nl/main',this)">
+              onclick="playRemoSoundscape('remo_rainy_study',this)">
               ▶️ Écouter
-            </button>
-          </div>
+            </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Amsterdam compte davantage de vélos que d’habitants, circulant sur plus de 400 km de pistes cyclables dédiées.</span></li><li><span class="fact-num">2</span><span>Son réseau classé à l’UNESCO comprend 165 canaux pittoresques franchis par 1 281 ponts historiques.</span></li></ul>
         </section>
       </div>
@@ -260,7 +258,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../../fr/study-room.html">Salles d’Étude</a>
       <a href="../../fr/world-blitz.html">World Blitz 60s</a>
       <a href="../../fr/cities/index.html">Annuaire des Villes</a>
-      <a href="../../fr/world-radio.html">56 Radios en Direct</a>
+      <a href="../../fr/world-radio.html">Audio Original REMO</a>
       <a href="../../fr/guess-the-city.html">Deviner la Ville</a>
       <a href="../../fr/boarding-pass.html">Billet 4D</a>
       <a href="../../fr/travel-score.html">Score Voyage /24</a>
@@ -274,65 +272,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../../sitemap.xml">Sitemap</a>
     </div>
   </footer>
-  <script>
-  (function(){
-    try {
-      var p = new URLSearchParams(window.location.search);
-      var ref = (p.get('ref') || p.get('invite') || '').trim();
-      var city = (p.get('city') || '').trim().toLowerCase();
-      var promo = (p.get('promo') || '').trim();
-      if (ref) localStorage.setItem('remo_pending_ref', ref.toUpperCase().slice(0, 24));
-      if (city && /^[a-z0-9_-]{2,24}$/.test(city)) localStorage.setItem('remo_user_picked_city', city);
-      if (ref || city || promo) {
-        document.querySelectorAll('a[href]').forEach(function(a){
-          var h = a.getAttribute('href') || '';
-          if (h.indexOf('index.html') !== -1 || h.indexOf('?from=seo') !== -1 || h.indexOf('?tv=') !== -1 || h.indexOf('?city=') !== -1 || h.indexOf('?open=') !== -1) {
-            var sep = h.indexOf('?') === -1 ? '?' : '&';
-            var tail = [];
-            if (ref && h.indexOf('ref=') === -1) tail.push('ref=' + encodeURIComponent(ref));
-            if (city && h.indexOf('city=') === -1) tail.push('city=' + encodeURIComponent(city));
-            if (promo && h.indexOf('promo=') === -1) tail.push('promo=' + encodeURIComponent(promo));
-            if (tail.length) a.setAttribute('href', h + sep + tail.join('&'));
-          }
-        });
-      }
-    } catch(e){}
-  })();
-  </script>
-  </div>
-  
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){
-        triedFallback = true;
-        audio.src = fallback;
-        audio.play().catch(function(){});
-      }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
-
   <script>
   (function(){
     var loc = 'fr-FR';
@@ -356,5 +295,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </script>
 <script defer src="../../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../../js/remo-analytics.js?v=1"></script>
+<script defer src="../../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>

@@ -102,7 +102,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a class="pill" href="../cities/index.html">🌍 24 Cities</a>
       <a class="pill" href="../focus-tv.html">📺 Focus TV</a>
       <a class="pill" href="../study-room.html">👥 Study Room</a>
-      <a class="pill" href="../world-radio.html">📻 World Radio</a>
+      <a class="pill" href="../world-radio.html">🎹 Ambient Audio</a>
       <a class="pill" href="../world-blitz.html">⚡ World Blitz</a>
       <a class="pill" href="../fr/versus/barcelona-vs-rome.html" hreflang="fr">🇫🇷 FR</a>
       <a class="pill gold" href="../?from=seo">🚀 Launch App</a>
@@ -193,36 +193,34 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
 
       <div class="grid-2">
         <section class="card">
-          <h2>☀️ Barcelona — Live Radio & Key Highlights</h2>
-          <div class="radio-item">
-            <div>
-              <strong style="color:#fff;font-size:0.9rem;">🏖️ Ibiza &amp; Barcelona Sunset House</strong>
-              <div style="font-size:0.76rem;color:var(--muted);">Barcelona &amp; Ibiza • Balearic Deep House</div>
+          <h2>☀️ Barcelona — Original Soundscape & Key Highlights</h2>
+          <div class="radio-item"><div>
+              <strong style="color:#fff;font-size:0.92rem;">🌅 Sunset Balearic Chill</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">SUNSET CHILL</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Warm coastal sunset chords, ocean breeze & mellow house pulse · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
-              data-play-lbl="▶️ Listen"
+              data-play-lbl="▶️ Play Soundscape"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('ibiza_sunset','https://radiorecord.hostingradio.ru/deep96.aacp','https://ice1.somafm.com/beatblender-128-mp3',this)">
-              ▶️ Listen
-            </button>
-          </div>
+              onclick="playRemoSoundscape('remo_sunset_chill',this)">
+              ▶️ Play Soundscape
+            </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Antoni Gaudí’s Sagrada Família basilica has been continuously under construction since 1882.</span></li><li><span class="fact-num">2</span><span>Barcelona contains nine separate UNESCO World Heritage sites within a single compact coastal city.</span></li></ul>
         </section>
 
         <section class="card">
-          <h2>🏛️ Rome — Live Radio & Key Highlights</h2>
-          <div class="radio-item">
-            <div>
-              <strong style="color:#fff;font-size:0.9rem;">🇮🇹 Roma Italia Pop &amp; Dolce Vita</strong>
-              <div style="font-size:0.76rem;color:var(--muted);">Rome • Italian Pop Hits &amp; Mediterranean Vibes</div>
+          <h2>🏛️ Rome — Original Soundscape & Key Highlights</h2>
+          <div class="radio-item"><div>
+              <strong style="color:#fff;font-size:0.92rem;">☀️ Mediterranean Morning</strong>
+              <span class="pill" style="padding:2px 8px;font-size:0.66rem;margin-left:6px;">ACOUSTIC</span>
+              <div style="font-size:0.78rem;color:var(--muted);">Sunlit plucked acoustic arpeggios & warm open harmonies · 100% REMO Original</div>
             </div>
             <button type="button" class="radio-btn" data-seo-rbtn="1"
-              data-play-lbl="▶️ Listen"
+              data-play-lbl="▶️ Play Soundscape"
               data-stop-lbl="⏸️ Pause"
-              onclick="playSeoStream('roma_italia','https://icy.unitedradio.it/Subasio.mp3','https://stream.srg-ssr.ch/m/rsi_r3/mp3_128',this)">
-              ▶️ Listen
-            </button>
-          </div>
+              onclick="playRemoSoundscape('remo_morning_acoustic',this)">
+              ▶️ Play Soundscape
+            </button></div>
           <ul class="fact-list"><li><span class="fact-num">1</span><span>Over 2,000 ornate and drinking fountains flow continuously across Rome, many fed by ancient Roman aqueduct routes.</span></li><li><span class="fact-num">2</span><span>Completed nearly 1,900 years ago, the Pantheon still holds the world’s largest unreinforced concrete dome.</span></li></ul>
         </section>
       </div>
@@ -260,7 +258,7 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../study-room.html">Study Rooms</a>
       <a href="../world-blitz.html">World Blitz 60s</a>
       <a href="../cities/index.html">24 Cities Directory</a>
-      <a href="../world-radio.html">56 Live Radios</a>
+      <a href="../world-radio.html">56 original soundscapes</a>
       <a href="../guess-the-city.html">Guess City</a>
       <a href="../boarding-pass.html">Boarding Pass</a>
       <a href="../travel-score.html">Travel Score /24</a>
@@ -274,65 +272,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
       <a href="../sitemap.xml">Sitemap</a>
     </div>
   </footer>
-  <script>
-  (function(){
-    try {
-      var p = new URLSearchParams(window.location.search);
-      var ref = (p.get('ref') || p.get('invite') || '').trim();
-      var city = (p.get('city') || '').trim().toLowerCase();
-      var promo = (p.get('promo') || '').trim();
-      if (ref) localStorage.setItem('remo_pending_ref', ref.toUpperCase().slice(0, 24));
-      if (city && /^[a-z0-9_-]{2,24}$/.test(city)) localStorage.setItem('remo_user_picked_city', city);
-      if (ref || city || promo) {
-        document.querySelectorAll('a[href]').forEach(function(a){
-          var h = a.getAttribute('href') || '';
-          if (h.indexOf('index.html') !== -1 || h.indexOf('?from=seo') !== -1 || h.indexOf('?tv=') !== -1 || h.indexOf('?city=') !== -1 || h.indexOf('?open=') !== -1) {
-            var sep = h.indexOf('?') === -1 ? '?' : '&';
-            var tail = [];
-            if (ref && h.indexOf('ref=') === -1) tail.push('ref=' + encodeURIComponent(ref));
-            if (city && h.indexOf('city=') === -1) tail.push('city=' + encodeURIComponent(city));
-            if (promo && h.indexOf('promo=') === -1) tail.push('promo=' + encodeURIComponent(promo));
-            if (tail.length) a.setAttribute('href', h + sep + tail.join('&'));
-          }
-        });
-      }
-    } catch(e){}
-  })();
-  </script>
-  </div>
-  
-<script>
-(function(){
-  var audio = new Audio();
-  audio.preload = 'none';
-  var activeId = '';
-  window.playSeoStream = function(id, url, fallback, btn){
-    if(activeId === id && !audio.paused){
-      audio.pause();
-      activeId = '';
-      document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-      return;
-    }
-    activeId = id;
-    document.querySelectorAll('[data-seo-rbtn]').forEach(function(b){ b.classList.remove('playing'); b.textContent = b.getAttribute('data-play-lbl'); });
-    btn.classList.add('playing');
-    btn.textContent = btn.getAttribute('data-stop-lbl');
-    var triedFallback = false;
-    audio.onerror = function(){
-      if(!triedFallback && fallback && fallback !== url){
-        triedFallback = true;
-        audio.src = fallback;
-        audio.play().catch(function(){});
-      }
-    };
-    audio.src = url;
-    audio.play().catch(function(){
-      if(!triedFallback && fallback){ triedFallback = true; audio.src = fallback; audio.play().catch(function(){}); }
-    });
-  };
-})();
-</script>
-
   <script>
   (function(){
     var loc = 'en-GB';
@@ -356,5 +295,6 @@ footer{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.
   </script>
 <script defer src="../js/remo-pwa-init.js?v=1"></script>
 <script defer src="../js/remo-analytics.js?v=1"></script>
+<script defer src="../js/remo-ambient-lite.js?v=1"></script>
 </body>
 </html>
