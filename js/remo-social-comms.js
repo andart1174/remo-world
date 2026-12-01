@@ -7506,6 +7506,9 @@ function switchCreateStudioTab(tabId) {
     remoToast(REMO_I18N.getLang() === 'fr' ? 'Le studio HTML Live est réservé aux administrateurs !' : 'Live HTML Studio is reserved for administrators!');
     tabId = 'photo';
   }
+  if (tabId === 'html' && typeof ensureRemoEngineLoaded === 'function' && !window.REMO_LIVE_DISCOVERY_APPS) {
+    ensureRemoEngineLoaded('live_apps');
+  }
   activeCreateStudioTab = tabId;
   document.querySelectorAll('.studio-tab-btn').forEach((b) => {
     b.classList.toggle('active', b.getAttribute('data-studio-tab') === tabId);
@@ -8212,26 +8215,69 @@ function loadStudioHtmlTemplate(tplKey) {
     remoToast(REMO_I18N.getLang() === 'fr' ? 'Les modèles officiels sont réservés aux administrateurs.' : 'Official templates are admin only.');
     return;
   }
-  const code = REMO_HTML_TEMPLATES[tplKey];
+  const rawTpl = REMO_HTML_TEMPLATES[tplKey];
+  const code = typeof rawTpl === 'string' ? rawTpl : (rawTpl && rawTpl.code ? String(rawTpl.code) : '');
   if (!code) return;
+  const lang = REMO_I18N.getLang();
   const area = document.getElementById('createHtmlCodeArea');
   if (area) area.value = code;
   const arcT = document.getElementById('createHtmlArcadeToggle');
   if (arcT) arcT.checked = (tplKey === 'racer');
+  const catSel = document.getElementById('createHtmlAppCategory');
+  if (catSel) catSel.value = tplKey === 'racer' ? 'game' : 'viral';
+  window._pendingLiveAppKey = '';
+  const tplMeta = {
+    fireworks: {
+      en: '🎆 3D City Fireworks — Tap the sky to launch interactive cyber fireworks! #REMO #LiveHTML',
+      fr: '🎆 Feux d’Artifice 3D — Touchez le ciel pour lancer des feux cyber interactifs ! #REMO #LiveHTML'
+    },
+    racer: {
+      en: '🏎️ Neon Mini-Game — Steer to catch coins and dodge obstacles! #REMO #Arcade',
+      fr: '🏎️ Mini-Jeu Néon — Dirigez pour attraper les pièces et éviter les obstacles ! #REMO #Arcade'
+    },
+    globe: {
+      en: '🌀 4D REMO World Globe — Drag to spin the interactive 3D planet! #REMO #LiveHTML',
+      fr: '🌀 Globe 4D REMO World — Faites glisser pour tourner la planète 3D interactive ! #REMO #LiveHTML'
+    },
+    beatpad: {
+      en: '🎹 REMO Cyber Synth Pad — Tap the pads to make a live beat! #REMO #LiveHTML',
+      fr: '🎹 Synthé Cyber REMO — Touchez les pads pour créer un rythme en direct ! #REMO #LiveHTML'
+    }
+  };
+  const capInp = document.getElementById('createCaptionInp');
+  if (capInp && !capInp.value.trim() && tplMeta[tplKey]) {
+    capInp.value = lang === 'fr' ? tplMeta[tplKey].fr : tplMeta[tplKey].en;
+  }
   refreshStudioHtmlPreview();
+  const msg = lang === 'fr' ? `✨ Modèle « ${tplKey} » chargé & prêt !` : `✨ Template "${tplKey}" loaded & ready!`;
+  const statusEl = document.getElementById('createMediaPreviewStatus');
+  if (statusEl) statusEl.textContent = msg;
+  remoToast(msg, 'fanfare');
 }
 
 function handleStudioHtmlFileUpload(ev) {
-  const file = ev.target.files && ev.target.files[0];
+  const inputEl = ev && ev.target;
+  const file = inputEl && inputEl.files && inputEl.files[0];
   if (!file) return;
   const rd = new FileReader();
   rd.onload = (e) => {
+    const htmlStr = String(e.target.result || '');
     const area = document.getElementById('createHtmlCodeArea');
-    if (area) area.value = String(e.target.result || '');
+    if (area) area.value = htmlStr;
     const arcT = document.getElementById('createHtmlArcadeToggle');
     if (arcT) arcT.checked = false;
+    window._pendingLiveAppKey = '';
+    const capInp = document.getElementById('createCaptionInp');
+    if (capInp && !capInp.value.trim()) {
+      const titleMatch = htmlStr.match(/<title[^>]*>([^<]{1,120})<\/title>/i);
+      const cleanName = (titleMatch && titleMatch[1] ? titleMatch[1] : file.name.replace(/\.html?$/i, '').replace(/[_-]+/g, ' ')).trim();
+      if (cleanName) capInp.value = `✨ ${cleanName} #REMO #LiveApp`;
+    }
     refreshStudioHtmlPreview();
-    document.getElementById('createMediaPreviewStatus').textContent = `✓ ${file.name} loaded!`;
+    const statusEl = document.getElementById('createMediaPreviewStatus');
+    if (statusEl) statusEl.textContent = `✓ ${file.name} loaded!`;
+    remoToast(`✓ ${file.name} loaded!`, 'coin');
+    if (inputEl) inputEl.value = '';
   };
   rd.readAsText(file);
 }
@@ -8346,6 +8392,18 @@ async function publishNewRemoPost() {
     cap = lang === 'fr'
       ? `🪞 Avant / Après à ${getCityName(cObj, 'fr')} ! Faites glisser pour comparer ✨ #AvantApres #GlowUp`
       : `🪞 Before / After in ${getCityName(cObj, 'en')}! Slide to compare ✨ #BeforeAfter #GlowUp`;
+  }
+  if (!cap && activeCreateStudioTab === 'html') {
+    const htmlDraft = document.getElementById('createHtmlCodeArea')?.value.trim() || '';
+    if (htmlDraft) {
+      const titleMatch = htmlDraft.match(/<title[^>]*>([^<]{1,120})<\/title>/i);
+      const cObj = getCityById(cityId);
+      cap = (titleMatch && titleMatch[1] && titleMatch[1].trim())
+        ? `✨ ${titleMatch[1].trim()} #REMO #LiveApp`
+        : (lang === 'fr'
+          ? `✨ Application interactive en direct — ${getCityName(cObj, 'fr')} #REMO #LiveApp`
+          : `✨ Live Interactive App — ${getCityName(cObj, 'en')} #REMO #LiveApp`);
+    }
   }
 
   let textCardPayload = null;
@@ -11001,7 +11059,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes 377 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '174';
+const REMO_ASSET_VER = '178';
 
 function loadRemoEngineScript(srcRel) {
   if (_remoEnginePromises[srcRel]) return _remoEnginePromises[srcRel];
@@ -11070,6 +11128,26 @@ if (typeof window.openRemoRadioModal !== 'function') {
     });
   };
   window.openRemoRadioModal._isLazyStub = true;
+}
+if (typeof window.loadLiveDiscoveryAppPreset !== 'function') {
+  window.loadLiveDiscoveryAppPreset = function (...args) {
+    ensureRemoEngineLoaded('live_apps').then(() => {
+      if (typeof window.loadLiveDiscoveryAppPreset === 'function' && !window.loadLiveDiscoveryAppPreset._isLazyStub) {
+        window.loadLiveDiscoveryAppPreset(...args);
+      }
+    });
+  };
+  window.loadLiveDiscoveryAppPreset._isLazyStub = true;
+}
+if (typeof window.setLiveAppCategory !== 'function') {
+  window.setLiveAppCategory = function (...args) {
+    ensureRemoEngineLoaded('live_apps').then(() => {
+      if (typeof window.setLiveAppCategory === 'function' && !window.setLiveAppCategory._isLazyStub) {
+        window.setLiveAppCategory(...args);
+      }
+    });
+  };
+  window.setLiveAppCategory._isLazyStub = true;
 }
 
 function scheduleIdleEnginePrefetch() {
@@ -11719,7 +11797,7 @@ function ensureInlineAdminStudioLoaded(onReady) {
   }
   _remoAdminInlineLoading = true;
   const s = document.createElement('script');
-  s.src = 'js/remo-admin-inline.js?v=174';
+  s.src = 'js/remo-admin-inline.js?v=178';
   s.async = true;
   s.onload = () => {
     _remoAdminInlineLoading = false;
@@ -12892,6 +12970,218 @@ function copilotAutoTranslateStudio() {
 
 let _cityHtmlTemplateCycleIdx = 0;
 
+function _buildArcadeHtmlByGenre(genre, rawCol = '#38bdf8', rawFlag = '🌍', rawName = 'REMO') {
+  const col = /^#[0-9a-f]{6}$/i.test(String(rawCol || '')) ? String(rawCol) : '#38bdf8';
+  const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const flag = escHtml(rawFlag || '🌍');
+  const cNameHtml = escHtml(rawName || 'REMO');
+  const cNameJs = String(rawName || 'REMO').replace(/[\\'"><`\r\n]/g, '').slice(0, 32) || 'REMO';
+
+  if (genre === 'defense') {
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#040714;font-family:system-ui,sans-serif;user-select:none;touch-action:none;color:#fff;}
+canvas{display:block;width:100%;height:100%;cursor:crosshair;}
+.hud{position:fixed;top:40px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-weight:900;font-size:12px;}
+.pill{background:rgba(8,14,34,0.88);border:1px solid ${col};padding:4px 10px;border-radius:99px;}
+</style></head><body>
+<div class="hud"><span class="pill">🏙️ ${flag} ${cNameHtml} LASER DEFENSE</span><span class="pill" id="st">🛡️ 100% · 🪙 0</span></div>
+<canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let w,h,sc=0,hp=100,meteors=[],lasers=[],sparks=[],ac=null;
+function rs(){w=cv.width=innerWidth;h=cv.height=innerHeight;}addEventListener('resize',rs);rs();
+function sfx(f1,f2,d){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}}
+setInterval(()=>{if(hp<=0)return;meteors.push({x:24+Math.random()*(w-48),y:-18,vx:(Math.random()-0.5)*1.2,vy:1.3+Math.random()*1.8+sc*0.004,r:13+Math.random()*9,boss:Math.random()>0.82});},680);
+cv.addEventListener('pointerdown',e=>{
+  if(hp<=0){hp=100;sc=0;meteors=[];return;}
+  lasers.push({tx:e.clientX,ty:e.clientY,life:1});sfx(880,180,0.14);
+  for(let i=meteors.length-1;i>=0;i--){
+    const m=meteors[i];
+    if(Math.hypot(e.clientX-m.x,e.clientY-m.y)<m.r+34){
+      sc+=m.boss?40:15;if(window.remoSubmitScore)window.remoSubmitScore(sc);sfx(260,55,0.22);
+      for(let k=0;k<18;k++){const a=Math.random()*6.28,s=1.5+Math.random()*4;sparks.push({x:m.x,y:m.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,c:m.boss?'#fbbf24':'${col}'});}
+      meteors.splice(i,1);
+    }
+  }
+  document.getElementById('st').textContent='🛡️ '+hp+'% · 🪙 '+sc;
+});
+function draw(){
+  x.fillStyle='rgba(4,7,20,0.32)';x.fillRect(0,0,w,h);
+  for(let i=0;i<11;i++){
+    const bw=w/11,bh=38+((i*29)%58)+(i===5?28:0),bx=i*bw+2;
+    x.fillStyle=i===5?'${col}44':'#0d1633';x.strokeStyle=i===5?'#fbbf24':'${col}66';
+    x.fillRect(bx,h-bh,bw-4,bh);x.strokeRect(bx,h-bh,bw-4,bh);
+  }
+  lasers.forEach(l=>{x.strokeStyle='#fbbf24';x.lineWidth=3*l.life;x.beginPath();x.moveTo(w/2,h-66);x.lineTo(l.tx,l.ty);x.stroke();l.life-=0.14;});
+  lasers=lasers.filter(l=>l.life>0);
+  for(let i=meteors.length-1;i>=0;i--){
+    const m=meteors[i];m.x+=m.vx;m.y+=m.vy;
+    x.shadowColor=m.boss?'#fbbf24':'#f43f5e';x.shadowBlur=16;
+    x.fillStyle=m.boss?'#fbbf24':'#f43f5e';x.beginPath();x.arc(m.x,m.y,m.r,0,6.28);x.fill();x.shadowBlur=0;
+    if(m.y>h-46){hp=Math.max(0,hp-15);meteors.splice(i,1);document.getElementById('st').textContent='🛡️ '+hp+'% · 🪙 '+sc;}
+  }
+  sparks.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=0.04;x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.c;x.fillRect(p.x,p.y,4,4);});
+  x.globalAlpha=1;sparks=sparks.filter(p=>p.life>0);
+  if(hp<=0){x.fillStyle='#fbbf24';x.font='900 18px sans-serif';x.textAlign='center';x.fillText('💥 TAP TO REBUILD ${cNameJs} (SCORE: '+sc+')',w/2,h/2);}
+  requestAnimationFrame(draw);
+}draw();<\/script></body></html>`;
+  }
+  if (genre === 'stacker') {
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#040716,#131b3a);font-family:system-ui,sans-serif;user-select:none;touch-action:none;color:#fff;}
+canvas{display:block;width:100%;height:100%;cursor:pointer;}
+.hud{position:fixed;top:40px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-weight:900;font-size:12px;}
+.pill{background:rgba(8,14,34,0.88);border:1px solid #fbbf24;padding:4px 10px;border-radius:99px;}
+</style></head><body>
+<div class="hud"><span class="pill">🏗️ ${flag} ${cNameHtml} TOWER STACKER</span><span class="pill" id="fl">FLOOR: 1</span></div>
+<canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let w,h,stack=[],cur=null,camY=0,over=false,ac=null;
+function rs(){w=cv.width=innerWidth;h=cv.height=innerHeight;reset();}addEventListener('resize',rs);
+function reset(){stack=[{x:w/2-70,w:140,c:'${col}'}];spawn();camY=0;over=false;document.getElementById('fl').textContent='FLOOR: 1';}
+function spawn(){const top=stack[stack.length-1];cur={x:20,w:top.w,vx:3.2+stack.length*0.22,dir:1};}
+function note(n){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=260+n*28;g.gain.setValueAtTime(0.13,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.25);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.26);}catch(e){}}
+cv.addEventListener('pointerdown',()=>{
+  if(over){reset();return;}
+  const top=stack[stack.length-1];
+  const left=Math.max(top.x,cur.x),right=Math.min(top.x+top.w,cur.x+cur.w),nw=right-left;
+  if(nw<=8){over=true;return;}
+  stack.push({x:left,w:nw,c:stack.length%2?'#fbbf24':'${col}'});
+  note(stack.length);document.getElementById('fl').textContent='FLOOR: '+stack.length+' 🏙️';
+  if(window.remoSubmitScore)window.remoSubmitScore(stack.length*10);
+  spawn();
+});
+rs();
+function loop(){
+  x.clearRect(0,0,w,h);
+  const bh=24,targetCam=Math.max(0,(stack.length-6)*bh);camY+=(targetCam-camY)*0.12;
+  if(!over&&cur){cur.x+=cur.vx*cur.dir;if(cur.x+cur.w>w-14)cur.dir=-1;if(cur.x<14)cur.dir=1;}
+  stack.forEach((b,i)=>{
+    const by=h-56-i*bh+camY;
+    x.fillStyle=b.c;x.fillRect(b.x,by,b.w,bh-2);
+    x.fillStyle='rgba(255,255,255,0.55)';
+    for(let wx=b.x+8;wx<b.x+b.w-10;wx+=16)x.fillRect(wx,by+6,7,10);
+  });
+  if(!over&&cur){
+    const cy=h-56-stack.length*bh+camY;
+    x.strokeStyle='#94a3b8';x.beginPath();x.moveTo(cur.x+cur.w/2,0);x.lineTo(cur.x+cur.w/2,cy);x.stroke();
+    x.fillStyle='#ec4899';x.fillRect(cur.x,cy,cur.w,bh-2);
+  }
+  if(over){x.fillStyle='#fbbf24';x.font='900 17px sans-serif';x.textAlign='center';x.fillText('🏆 '+stack.length+' FLOORS IN ${cNameJs}! TAP TO PLAY AGAIN',w/2,h/2);}
+  requestAnimationFrame(loop);
+}loop();<\/script></body></html>`;
+  }
+  if (genre === 'drone') {
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050816;font-family:system-ui,sans-serif;user-select:none;touch-action:none;color:#fff;}
+canvas{display:block;width:100%;height:100%;cursor:pointer;}
+.hud{position:fixed;top:40px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-weight:900;font-size:12px;}
+.pill{background:rgba(8,14,34,0.88);border:1px solid ${col};padding:4px 10px;border-radius:99px;}
+</style></head><body>
+<div class="hud"><span class="pill">🛸 ${flag} ${cNameHtml} DRONE FLIER</span><span class="pill" id="sc">🪙 0</span></div>
+<canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let w,h,dy=180,vy=0,gates=[],sc=0,dead=false,frame=0;
+function rs(){w=cv.width=innerWidth;h=cv.height=innerHeight;dy=h*0.45;}addEventListener('resize',rs);rs();
+cv.addEventListener('pointerdown',()=>{if(dead){dead=false;gates=[];sc=0;dy=h*0.45;vy=-5.5;document.getElementById('sc').textContent='🪙 0';return;}vy=-6.2;});
+function loop(){
+  x.fillStyle='#050816';x.fillRect(0,0,w,h);frame++;
+  if(!dead){
+    vy+=0.32;dy+=vy;
+    if(frame%85===0)gates.push({x:w+20,gapY:90+Math.random()*(h-210),gapH:118,passed:false});
+    if(dy<12||dy>h-48)dead=true;
+  }
+  for(let i=gates.length-1;i>=0;i--){
+    const g=gates[i];if(!dead)g.x-=2.8;
+    x.fillStyle='${col}';x.fillRect(g.x,0,26,g.gapY);x.fillRect(g.x,g.gapY+g.gapH,26,h);
+    if(!g.passed&&g.x<76){g.passed=true;sc+=10;if(window.remoSubmitScore)window.remoSubmitScore(sc);document.getElementById('sc').textContent='🪙 '+sc;}
+    if(78>g.x&&58<g.x+26&&(dy-12<g.gapY||dy+12>g.gapY+g.gapH))dead=true;
+    if(g.x<-40)gates.splice(i,1);
+  }
+  x.shadowColor='#fbbf24';x.shadowBlur=16;x.fillStyle='#fbbf24';
+  x.beginPath();x.ellipse(68,dy,18,10,0,0,6.28);x.fill();x.shadowBlur=0;
+  if(dead){x.fillStyle='#fff';x.font='900 17px sans-serif';x.textAlign='center';x.fillText('⚡ SCORE '+sc+' — TAP TO FLY OVER ${cNameJs}!',w/2,h/2);}
+  requestAnimationFrame(loop);
+}loop();<\/script></body></html>`;
+  }
+  if (genre === 'metro') {
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050714;font-family:system-ui,sans-serif;user-select:none;touch-action:none;color:#fff;}
+canvas{display:block;width:100%;height:100%;cursor:pointer;}
+.hud{position:fixed;top:40px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-weight:900;font-size:12px;}
+.pill{background:rgba(8,14,34,0.88);border:1px solid #10b981;padding:4px 10px;border-radius:99px;}
+</style></head><body>
+<div class="hud"><span class="pill">🚇 ${flag} ${cNameHtml} 3-LANE DASH</span><span class="pill" id="sc">🪙 0</span></div>
+<canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let w,h,lane=1,sc=0,objs=[],t=0;
+function rs(){w=cv.width=innerWidth;h=cv.height=innerHeight;}addEventListener('resize',rs);rs();
+addEventListener('message',e=>{if(e.data&&e.data.type==='REMO_GYRO_TILT'){const g=Number(e.data.gamma||0);lane=g<-8?0:g>8?2:1;}});
+cv.addEventListener('pointerdown',e=>{lane=e.clientX<w*0.35?0:e.clientX>w*0.65?2:1;});
+setInterval(()=>{objs.push({l:Math.floor(Math.random()*3),z:0.05,coin:Math.random()>0.38});},480);
+function loop(){
+  x.fillStyle='#050714';x.fillRect(0,0,w,h);t=(t+0.04)%1;
+  const hy=h*0.32;
+  x.fillStyle='${col}44';for(let i=0;i<14;i++){const bh=22+((i*19)%45);x.fillRect(i*(w/14),hy-bh,(w/14)-3,bh);}
+  x.strokeStyle='${col}';x.lineWidth=2;
+  [-1.5,-0.5,0.5,1.5].forEach(k=>{x.beginPath();x.moveTo(w/2+k*24,hy);x.lineTo(w/2+k*(w*0.3),h);x.stroke();});
+  for(let i=objs.length-1;i>=0;i--){
+    const o=objs[i];o.z+=0.022;
+    const py=hy+(h-hy)*o.z,px=w/2+(o.l-1)*(24+(w*0.28)*o.z),sz=8+26*o.z;
+    x.fillStyle=o.coin?'#fbbf24':'#f43f5e';
+    if(o.coin){x.beginPath();x.arc(px,py,sz*0.6,0,6.28);x.fill();}
+    else x.fillRect(px-sz,py-sz*0.4,sz*2,sz*0.8);
+    if(o.z>0.82&&o.z<0.95&&o.l===lane){
+      sc=o.coin?sc+20:Math.max(0,sc-25);if(window.remoSubmitScore)window.remoSubmitScore(sc);document.getElementById('sc').textContent='🪙 '+sc;objs.splice(i,1);continue;
+    }
+    if(o.z>1.05)objs.splice(i,1);
+  }
+  const carX=w/2+(lane-1)*(w*0.26);
+  x.shadowColor='#38bdf8';x.shadowBlur=16;x.fillStyle='#38bdf8';
+  x.beginPath();x.moveTo(carX,h-64);x.lineTo(carX-22,h-26);x.lineTo(carX+22,h-26);x.closePath();x.fill();x.shadowBlur=0;
+  requestAnimationFrame(loop);
+}loop();<\/script></body></html>`;
+  }
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050816;font-family:system-ui,sans-serif;user-select:none;touch-action:none;color:#fff;}
+canvas{display:block;width:100%;height:100%;cursor:pointer;}
+.hud{position:fixed;top:40px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;font-weight:900;font-size:12px;}
+.pill{background:rgba(8,14,34,0.88);border:1px solid #ec4899;padding:4px 10px;border-radius:99px;}
+</style></head><body>
+<div class="hud"><span class="pill">🎹 ${flag} ${cNameHtml} RHYTHM PIANO</span><span class="pill" id="sc">🎵 SCORE: 0</span></div>
+<canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let w,h,tiles=[],combo=0,sc=0,ac=null;
+const notes=[261.6,329.6,392.0,523.25],cols=['#38bdf8','#ec4899','#fbbf24','#10b981'];
+function rs(){w=cv.width=innerWidth;h=cv.height=innerHeight;}addEventListener('resize',rs);rs();
+setInterval(()=>{tiles.push({col:Math.floor(Math.random()*4),y:-70,hit:false});},460);
+function play(f){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.35);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.36);}catch(e){}}
+cv.addEventListener('pointerdown',e=>{
+  const lane=Math.min(3,Math.floor(e.clientX/(w/4)));
+  for(let i=0;i<tiles.length;i++){
+    const tl=tiles[i];
+    if(!tl.hit&&tl.col===lane&&tl.y>h-190&&tl.y<h-20){
+      tl.hit=true;combo++;sc+=10*Math.min(5,combo);play(notes[lane]);
+      if(window.remoSubmitScore)window.remoSubmitScore(sc);
+      document.getElementById('sc').textContent='🎵 SCORE: '+sc+' ('+combo+'x)';break;
+    }
+  }
+});
+function loop(){
+  x.fillStyle='#050816';x.fillRect(0,0,w,h);
+  const lw=w/4;
+  for(let i=1;i<4;i++){x.strokeStyle='rgba(255,255,255,0.08)';x.beginPath();x.moveTo(i*lw,0);x.lineTo(i*lw,h);x.stroke();}
+  x.fillStyle='rgba(251,191,36,0.14)';x.fillRect(0,h-105,w,48);
+  for(let i=tiles.length-1;i>=0;i--){
+    const tl=tiles[i];tl.y+=3.4;
+    if(!tl.hit){
+      x.fillStyle=cols[tl.col];x.fillRect(tl.col*lw+6,tl.y,lw-12,64);
+    }
+    if(tl.y>h+20){if(!tl.hit)combo=0;tiles.splice(i,1);}
+  }
+  requestAnimationFrame(loop);
+}loop();<\/script></body></html>`;
+}
+
 function copilotGenerateCityHtmlGame(forcedGenre = '') {
   if (!REMO_STORE.isAdminUnlocked() && !REMO_STORE.isCurrentUserAdmin()) {
     remoToast(REMO_I18N.getLang() === 'fr' ? 'La génération d’animations HTML est réservée aux administrateurs.' : 'HTML interactive generation is admin only.');
@@ -12900,29 +13190,55 @@ function copilotGenerateCityHtmlGame(forcedGenre = '') {
   const lang = REMO_I18N.getLang();
   const cityId = document.getElementById('createCitySelect')?.value || 'chisinau';
   const city = getCityById(cityId);
+  const col = city.themeColor || '#38bdf8';
+  const cName = String(city.name_en || city.name_fr || 'REMO').toUpperCase();
   switchCreateStudioTab('html');
 
-  const tplKeys = ['fireworks', 'racer', 'globe', 'beatpad'];
-  const key = forcedGenre && REMO_HTML_TEMPLATES && REMO_HTML_TEMPLATES[forcedGenre]
-    ? forcedGenre
-    : tplKeys[(_cityHtmlTemplateCycleIdx++) % tplKeys.length];
-  const tpl = (typeof REMO_HTML_TEMPLATES !== 'undefined' && REMO_HTML_TEMPLATES[key])
-    ? REMO_HTML_TEMPLATES[key]
-    : null;
-  if (!tpl) return;
+  const arcadeMeta = {
+    defense: ['Skyline Laser Defense', 'Défense Laser Skyline'],
+    stacker: ['4D Tower Builder', 'Constructeur Tour 4D'],
+    drone: ['Cyber Drone Flier', 'Vol de Drone Cyber'],
+    metro: ['3D Neon Street Dash', 'Course Néon 3 Voies'],
+    rhythm: ['City Rhythm Piano', 'Piano Rythmique Néon']
+  };
+  const arcadeKeys = Object.keys(arcadeMeta);
+  const tplMeta = {
+    fireworks: ['3D City Fireworks', 'Feux d’Artifice 3D'],
+    racer: ['Neon Mini-Game', 'Mini-Jeu Néon'],
+    globe: ['4D Matrix Globe', 'Globe 4D REMO'],
+    beatpad: ['Cyber Synth Pad', 'Synthé Cyber REMO']
+  };
 
-  const titleEn = tpl.title_en || 'REMO 4D Interactive Visual';
-  const titleFr = tpl.title_fr || titleEn;
-  const code = String(tpl.code || '');
+  let titleEn = 'REMO 4D Interactive Game';
+  let titleFr = 'Jeu Interactif 4D REMO';
+  let code = '';
+
+  if (forcedGenre && typeof REMO_HTML_TEMPLATES !== 'undefined' && REMO_HTML_TEMPLATES[forcedGenre]) {
+    const rawTpl = REMO_HTML_TEMPLATES[forcedGenre];
+    code = typeof rawTpl === 'string' ? rawTpl : String((rawTpl && rawTpl.code) || '');
+    const m = tplMeta[forcedGenre];
+    titleEn = (rawTpl && rawTpl.title_en) || (m && m[0]) || titleEn;
+    titleFr = (rawTpl && rawTpl.title_fr) || (m && m[1]) || titleFr;
+  } else {
+    const genre = (forcedGenre && arcadeMeta[forcedGenre])
+      ? forcedGenre
+      : arcadeKeys[(_cityHtmlTemplateCycleIdx++) % arcadeKeys.length];
+    [titleEn, titleFr] = arcadeMeta[genre];
+    code = _buildArcadeHtmlByGenre(genre, col, city.flag || '🌍', cName);
+  }
+  if (!code) return;
 
   const area = document.getElementById('createHtmlCodeArea');
   if (area) area.value = code;
   const arcT = document.getElementById('createHtmlArcadeToggle');
   if (arcT) arcT.checked = true;
+  const catSel = document.getElementById('createHtmlAppCategory');
+  if (catSel) catSel.value = 'game';
+  window._pendingLiveAppKey = '';
   refreshStudioHtmlPreview();
 
-  const enCap = `✨ Experience this ${city.flag} ${city.name_en} "${titleEn}" interactive 4D moment directly inside this post! #${city.code} #LiveHTML`;
-  const frCap = `✨ Découvrez cette création interactive 4D ${city.flag} ${city.name_fr || city.name_en} « ${titleFr} » directement dans ce post ! #${city.code} #LiveHTML`;
+  const enCap = `🎮 Play this ${city.flag} ${city.name_en} "${titleEn}" interactive game directly inside this post! Can you beat the top score? #${city.code} #LiveHTML`;
+  const frCap = `🎮 Jouez à « ${titleFr} » (${city.flag} ${city.name_fr || city.name_en}) directement dans ce post ! Pouvez-vous battre le record ? #${city.code} #LiveHTML`;
   const inp = document.getElementById('createCaptionInp');
   if (inp) inp.value = lang === 'fr' ? frCap : enCap;
   const drawer = document.getElementById('bilingualCaptionDrawer');
@@ -12931,8 +13247,11 @@ function copilotGenerateCityHtmlGame(forcedGenre = '') {
     document.getElementById('createCaptionEnBox').value = enCap;
     document.getElementById('createCaptionFrBox').value = frCap;
   }
+  const readyMsg = lang === 'fr' ? `🎮 « ${titleFr} » (${city.flag}) prêt à publier !` : `🎮 "${titleEn}" (${city.flag}) ready to publish!`;
+  const statusEl = document.getElementById('createMediaPreviewStatus');
+  if (statusEl) statusEl.textContent = readyMsg;
   RemoAudio.play('fanfare');
-  remoToast(lang === 'fr' ? `✨ Création « ${titleFr} » (${city.flag}) prête !` : `✨ "${titleEn}" (${city.flag}) ready!`, 'fanfare');
+  remoToast(readyMsg, 'fanfare');
 }
 
 /* ── 11. 🌍 USER-FOUNDED MISSING CITIES (+75 🪙 + MAYOR CROWN + CARD #0001) ── */

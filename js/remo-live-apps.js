@@ -1474,19 +1474,21 @@ function loadLiveDiscoveryAppPreset(appKey) {
   if (capInp) capInp.value = lang === 'fr' ? spec.title_fr : spec.title_en;
 
   // Pre-populate dual EN/FR fields if present
+  const drawer = document.getElementById('bilingualCaptionDrawer');
   const enBox = document.getElementById('createCaptionEnBox');
   const frBox = document.getElementById('createCaptionFrBox');
   if (enBox) enBox.value = spec.title_en;
   if (frBox) frBox.value = spec.title_fr;
+  if (drawer && enBox && frBox) drawer.style.display = 'grid';
 
   window._pendingLiveAppKey = appKey;
   if (typeof refreshStudioHtmlPreview === 'function') refreshStudioHtmlPreview();
+  const readyMsg = lang === 'fr'
+    ? `✨ Mini-App « ${spec.fileName} » chargée & prête à publier !`
+    : `✨ Live App "${spec.fileName}" loaded & ready to publish!`;
   const statusEl = document.getElementById('createMediaPreviewStatus');
-  if (statusEl) {
-    statusEl.textContent = lang === 'fr'
-      ? `✨ Mini-App « ${spec.fileName} » chargée & prête à publier !`
-      : `✨ Live App "${spec.fileName}" loaded & ready to publish!`;
-  }
+  if (statusEl) statusEl.textContent = readyMsg;
+  if (typeof remoToast === 'function') remoToast(readyMsg, 'fanfare');
 }
 window.loadLiveDiscoveryAppPreset = loadLiveDiscoveryAppPreset;
 
