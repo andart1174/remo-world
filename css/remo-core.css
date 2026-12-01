@@ -7455,9 +7455,6 @@ select.remo-input option {
 }
 
 @media (max-width: 860px) {
-  #view-feed.active #remoWelcomeHeroStrip {
-    display: none !important;
-  }
   .ftv-hud {
     padding: 10px 12px;
   }
@@ -11150,11 +11147,12 @@ select.remo-input option {
   }
   @media (max-width: 540px) {
     .remo-header .brand-name {
-      display: none !important;
+      display: block !important;
+      font-size: 0.88rem !important;
     }
     .remo-header .header-right {
-      justify-content: space-between !important;
-      gap: 2px !important;
+      justify-content: flex-end !important;
+      gap: 6px !important;
       padding: 2px !important;
     }
     .remo-header .header-right > :first-child {
@@ -11195,7 +11193,36 @@ select.remo-input option {
   }
 
   #view-feed.active #remoWelcomeHeroStrip {
-    display: none !important;
+    pointer-events: auto;
+    padding: 8px 30px 8px 10px !important;
+    margin: 4px 2px 6px !important;
+    gap: 6px !important;
+    border-radius: 13px;
+    background: rgba(7, 12, 28, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+  }
+  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-kicker {
+    display: none;
+  }
+  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-copy {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-title {
+    font-size: 0.77rem;
+    line-height: 1.28;
+  }
+  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-actions {
+    width: 100%;
+    gap: 5px;
+  }
+  #view-feed.active #remoWelcomeHeroStrip .welcome-hero-actions button {
+    padding: 5px 8px;
+    font-size: 0.69rem;
+    flex: 1 1 auto;
+    justify-content: center;
+    white-space: nowrap;
   }
 
   /* Top Filter Overlay Floats Directly Over Media Without Nested GPU Blur Blackout */
@@ -11796,29 +11823,29 @@ select.remo-input option {
     font-size: 0.78rem;
   }
   #remoWelcomeHeroStrip.welcome-hero-strip {
-    padding: 7px 32px 7px 12px;
-    margin-bottom: 6px;
-    gap: 8px;
+    padding: 8px 34px 8px 14px !important;
+    margin-bottom: 6px !important;
+    gap: 10px;
     flex-wrap: nowrap;
-    border-radius: 12px;
+    border-radius: 14px;
   }
   #remoWelcomeHeroStrip .welcome-hero-kicker {
-    display: none;
+    display: block;
+    font-size: 0.58rem;
+    margin-bottom: 2px;
   }
   #remoWelcomeHeroStrip .welcome-hero-title {
-    font-size: 0.76rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.84rem;
+    line-height: 1.25;
   }
   #remoWelcomeHeroStrip .welcome-hero-actions {
     flex-wrap: nowrap;
     flex-shrink: 0;
-    gap: 5px;
+    gap: 6px;
   }
   #remoWelcomeHeroStrip .welcome-hero-actions button {
-    padding: 5px 9px;
-    font-size: 0.72rem;
+    padding: 6px 11px;
+    font-size: 0.75rem;
     white-space: nowrap;
   }
   .clean-feed-toolbar {
@@ -11985,6 +12012,50 @@ select.remo-input option {
     max-height: 280px !important;
   }
 }
+
+/* ── Focus-First Header & Collapsible "More" Sidebar Styling ── */
+.btn-focus-hdr {
+  background: linear-gradient(135deg, #0284c7, #6366f1);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #fff;
+}
+.nav-btn-featured {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.1);
+  color: #e0f2fe;
+}
+.nav-btn-radio {
+  border-color: rgba(16, 185, 129, 0.32);
+  background: rgba(16, 185, 129, 0.08);
+  color: #d1fae5;
+}
+.sidebar-more-group {
+  margin-top: 4px;
+}
+.sidebar-more-summary {
+  list-style: none;
+}
+.sidebar-more-summary::-webkit-details-marker {
+  display: none;
+}
+.sidebar-more-caret {
+  margin-left: auto;
+  font-size: 0.74rem;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+}
+.sidebar-more-group[open] .sidebar-more-caret {
+  transform: rotate(180deg);
+}
+.sidebar-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
+}
+
 
 
 

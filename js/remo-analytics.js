@@ -134,6 +134,11 @@
   function track(name, params) {
     if (!ENABLED || !name) return;
     name = String(name).toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 40);
+    // De-duplicate: a lazy stub and the real function it loads fire within the same click
+    var key = name + '|' + JSON.stringify(params || {});
+    if (state.lastKey === key && Date.now() - state.lastAt < 1000) return;
+    state.lastKey = key;
+    state.lastAt = Date.now();
     if (state.consent === 'granted') send(name, params);
     else if (state.consent === null && state.queue.length < 30) state.queue.push([name, params]);
   }
@@ -238,22 +243,39 @@
 
   function userInitiated() { return Date.now() - state.lastGesture < 1500; }
 
+  function makeWrapper(fnName, orig) {
+    var spec = AUTO_EVENTS[fnName];
+    var wrapped = function () {
+      if (userInitiated()) {
+        try {
+          if (typeof spec === 'function') { var r = spec(arguments); track(r[0], r[1]); }
+          else track(spec);
+        } catch (e) {}
+      }
+      return orig.apply(this, arguments);
+    };
+    // Preserve flags such as `_isLazyStub` used by the lazy engine loader
+    Object.keys(orig).forEach(function (k) { try { wrapped[k] = orig[k]; } catch (e) {} });
+    wrapped.__remoTracked = true;
+    return wrapped;
+  }
+
   function wrapGlobals() {
     Object.keys(AUTO_EVENTS).forEach(function (fnName) {
-      var orig = window[fnName];
-      if (typeof orig !== 'function' || orig.__remoTracked) return;
-      var spec = AUTO_EVENTS[fnName];
-      var wrapped = function () {
-        if (userInitiated()) {
-          try {
-            if (typeof spec === 'function') { var r = spec(arguments); track(r[0], r[1]); }
-            else track(spec);
-          } catch (e) {}
-        }
-        return orig.apply(this, arguments);
-      };
-      wrapped.__remoTracked = true;
-      try { window[fnName] = wrapped; } catch (e) {}
+      var cur = window[fnName];
+      if (typeof cur !== 'function' || cur.__remoTracked) return;
+      var current = makeWrapper(fnName, cur);
+      try {
+        // Accessor keeps tracking alive when a lazy stub is later replaced by the real engine function
+        Object.defineProperty(window, fnName, {
+          configurable: true,
+          enumerable: true,
+          get: function () { return current; },
+          set: function (v) { current = (typeof v === 'function' && !v.__remoTracked) ? makeWrapper(fnName, v) : v; }
+        });
+      } catch (e) {
+        try { window[fnName] = current; } catch (e2) {}
+      }
     });
 
     if (navigator.share && !navigator.share.__remoTracked) {

@@ -78,6 +78,10 @@ function switchRemoView(viewId) {
   document.querySelectorAll('[data-nav-view]').forEach((b) => {
     b.classList.toggle('active', b.getAttribute('data-nav-view') === viewId);
   });
+  if (['cards', 'chat', 'messages', 'passport'].includes(viewId)) {
+    const moreDet = document.getElementById('sidebarMoreNav');
+    if (moreDet) moreDet.open = true;
+  }
 
   document.getElementById('appLauncherModal')?.classList.remove('open');
   if (typeof closeTopFeedDrawers === 'function') closeTopFeedDrawers();
@@ -205,9 +209,10 @@ function syncHeaderAndSidebars() {
     if (slotsEl) slotsEl.textContent = genStats.remaining;
   }
 
-  // User & Coins in Top Header
+  // User & Coins in Top Header (hide 0-coin & bell noise for first-time guests)
   const coinEl = document.getElementById('hdrCoinsVal');
-  if (coinEl) coinEl.textContent = u ? u.coins.toLocaleString() : '0';
+  const coinsVal = u ? Number(u.coins || 0) : 0;
+  if (coinEl) coinEl.textContent = coinsVal.toLocaleString();
 
   if (typeof updateUnreadBadges === 'function') {
     updateUnreadBadges();
@@ -219,12 +224,20 @@ function syncHeaderAndSidebars() {
     syncPushToggleUI();
   }
 
+  const curFb = REMO_STORE.fbAuth && REMO_STORE.fbAuth.currentUser;
+  const isFbVerified = Boolean(curFb && REMO_STORE._isFbUserVerified && REMO_STORE._isFbUserVerified(curFb));
+  const hasIdentity = Boolean(u && !(typeof REMO_STORE.isFakeOrGuestUser === 'function' && REMO_STORE.isFakeOrGuestUser(u)) && u.role !== 'guest' && u.name && (u.email || u.fbUid || isFbVerified));
+
+  const coinPill = document.getElementById('hdrCoinPill');
+  if (coinPill) coinPill.style.display = (hasIdentity || coinsVal > 0) ? '' : 'none';
+  const notifBtn = document.getElementById('btnHeaderNotif');
+  const notifBadge = document.getElementById('hdrNotifBadge');
+  const hasUnreadNotifs = Boolean(notifBadge && notifBadge.style.display !== 'none' && notifBadge.textContent !== '0');
+  if (notifBtn) notifBtn.style.display = (hasIdentity || hasUnreadNotifs) ? '' : 'none';
+
   const authBtn = document.getElementById('hdrAuthBtn');
   const launcherSignOut = document.getElementById('appLauncherSignOutBtn');
   if (authBtn || launcherSignOut) {
-    const curFb = REMO_STORE.fbAuth && REMO_STORE.fbAuth.currentUser;
-    const isFbVerified = Boolean(curFb && REMO_STORE._isFbUserVerified && REMO_STORE._isFbUserVerified(curFb));
-    const hasIdentity = Boolean(u && !(typeof REMO_STORE.isFakeOrGuestUser === 'function' && REMO_STORE.isFakeOrGuestUser(u)) && u.role !== 'guest' && u.name && (u.email || u.fbUid || isFbVerified));
     if (launcherSignOut) {
       launcherSignOut.style.display = hasIdentity ? 'inline-flex' : 'none';
     }
@@ -240,7 +253,7 @@ function syncHeaderAndSidebars() {
     }
   }
 
-  // Left Sidebar Home City Card + Live Local Clock & Weather + Today's Crown
+  // Left Sidebar Home City Card + Live Local Clock & Weather + 1-Click Focus TV
   const homeCard = document.getElementById('leftHomeCityBox');
   if (homeCard) {
     const hc = getCityById(u ? u.homeCity : 'montreal');
@@ -263,8 +276,8 @@ function syncHeaderAndSidebars() {
           <div style="font-size:0.75rem;color:#fbbf24;font-weight:800;margin-top:2px;">🏆 ${pts.toLocaleString()} PTS</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:5px;">
-          <button class="btn-ghost" title="4D Citizen Passport" onclick="switchRemoView('passport')">🛂</button>
-          <button class="btn-ghost" style="border-color:rgba(251,191,36,0.55);color:#fbbf24;" title="Official City Ambassador 9:16 Diploma (+25 🪙)" onclick="openCityAmbassadorModal()">🏅</button>
+          <button class="btn-ghost" style="border-color:rgba(56,189,248,0.55);color:#7dd3fc;" title="Focus TV — ${escapeHtmlStr(getCityName(hc, lang))}" onclick="openFocusTvModal('${escapeJsSingleArg(hc.id)}')">📺</button>
+          <button class="btn-ghost" title="Passport & Profile" onclick="switchRemoView('passport')">🛂</button>
         </div>
       </div>
       ${spotlight ? `
@@ -314,14 +327,15 @@ function syncTopBannerPriority() {
 
   const u = typeof REMO_STORE !== 'undefined' ? REMO_STORE.getCurrentUser() : null;
   const isSignedInCitizen = Boolean(u && u.role !== 'guest' && !(typeof REMO_STORE.isFakeOrGuestUser === 'function' && REMO_STORE.isFakeOrGuestUser(u)) && (u.email || u.fbUid));
-  const wantsHero = Boolean(heroEl && !isMobile && !heroDismissed && !isSignedInCitizen);
+  const wantsHero = Boolean(heroEl && !heroDismissed && !isSignedInCitizen);
   const wantsPwa = Boolean(
     pwaEl && !pwaDismissed &&
     !(typeof isRemoPwaStandalone === 'function' && isRemoPwaStandalone()) &&
     window.location.search.indexOf('obs=1') < 0 &&
     (Boolean(window._deferredPwaPrompt) || (typeof isRemoIosBrowser === 'function' && isRemoIosBrowser()))
   );
-  const wantsGenesis = Boolean(genesisEl && !isMobile && !genesisDismissed && !isSignedInCitizen);
+  // Keep Genesis FOMO scarcity ticker retired on organic visits
+  const wantsGenesis = false;
 
   // Determine the SINGLE highest-priority active banner (never stack multiple banners!)
   let winner = '';
@@ -330,7 +344,6 @@ function syncTopBannerPriority() {
   else if (wantsMega && !isMobile) winner = 'mega';
   else if (wantsHero) winner = 'hero';
   else if (wantsPwa && !isMobile) winner = 'pwa';
-  else if (wantsGenesis && heroDismissed) winner = 'genesis';
 
   if (chestEl) chestEl.style.display = winner === 'chest' ? 'flex' : 'none';
   if (flashEl) flashEl.style.display = winner === 'flash' ? 'flex' : 'none';
@@ -2757,8 +2770,8 @@ function getEditorialShowcasePosts() {
       mediaType: 'image',
       visualHeadline: 'MONTRÉAL SKYLINE',
       visualSub: 'Mount Royal · Cyber-Creative Capital',
-      caption_en: '⚜️ Welcome to Montréal — home of the 4D World Feed, late-night cafés & live Cyber-LoFi Focus TV. Tap 📺 Focus TV above to tune in!',
-      caption_fr: '⚜️ Bienvenue à Montréal — berceau du Flux Mondial 4D, cafés nocturnes et Focus TV Cyber-LoFi en direct. Touchez 📺 Focus TV ci-dessus !',
+      caption_en: '⚜️ Welcome to Montréal — open 📺 Focus TV for live weather, rain/snow & 56 ad-free world radios!',
+      caption_fr: '⚜️ Bienvenue à Montréal — ouvrez 📺 Focus TV pour la météo en direct, pluie/neige & 56 radios sans pub !',
       createdAt: now - 3600000,
       likes: [],
       comments: [],
@@ -2922,6 +2935,7 @@ function dismissWelcomeHeroStrip() {
   try { localStorage.setItem('remo_hero_strip_dismissed', '1'); } catch (e) {}
   if (typeof syncPwaInstallUI === 'function') syncPwaInstallUI();
   if (typeof syncTopBannerPriority === 'function') syncTopBannerPriority();
+  if (typeof syncDesktopStageLayoutUI === 'function') syncDesktopStageLayoutUI();
 }
 window.dismissWelcomeHeroStrip = dismissWelcomeHeroStrip;
 
@@ -3174,10 +3188,10 @@ let _desktopFeedMode = (function () {
 })();
 let _desktopRightTab = (function () {
   try {
-    const t = localStorage.getItem('remo_desktop_right_tab');
-    return ['cup', 'tv', 'id'].includes(t) ? t : 'cup';
+    const t = localStorage.getItem('remo_desktop_right_tab_v2');
+    return ['cup', 'tv', 'id'].includes(t) ? t : 'tv';
   } catch (e) {
-    return 'cup';
+    return 'tv';
   }
 })();
 let _desktopRightHidden = (function () {
@@ -3211,9 +3225,11 @@ function setDesktopFeedMode(mode) {
 }
 window.setDesktopFeedMode = setDesktopFeedMode;
 
-function setDesktopRightTab(tab) {
-  _desktopRightTab = ['cup', 'tv', 'id'].includes(tab) ? tab : 'cup';
-  try { localStorage.setItem('remo_desktop_right_tab', _desktopRightTab); } catch (e) {}
+function setDesktopRightTab(tab, persist = false) {
+  _desktopRightTab = ['cup', 'tv', 'id'].includes(tab) ? tab : 'tv';
+  if (persist) {
+    try { localStorage.setItem('remo_desktop_right_tab_v2', _desktopRightTab); } catch (e) {}
+  }
   document.querySelectorAll('.rr-tab[data-rr-tab]').forEach((b) => {
     b.classList.toggle('active', b.getAttribute('data-rr-tab') === _desktopRightTab);
   });
@@ -3384,7 +3400,9 @@ function syncDesktopStageLayoutUI() {
   if (hintEl) {
     let seen = false;
     try { seen = localStorage.getItem('remo_stage_hint_seen') === '1'; } catch (e) {}
-    hintEl.style.display = (stageActive && !seen && getStagePostCards().length > 1) ? 'inline-flex' : 'none';
+    const heroEl = document.getElementById('remoWelcomeHeroStrip');
+    const heroVisible = Boolean(heroEl && heroEl.style.display !== 'none');
+    hintEl.style.display = (stageActive && !seen && !heroVisible && getStagePostCards().length > 1) ? 'inline-flex' : 'none';
   }
 
   syncDesktopStageRail(true);
@@ -11001,7 +11019,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes 377 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '174';
+const REMO_ASSET_VER = '176';
 
 function loadRemoEngineScript(srcRel) {
   if (_remoEnginePromises[srcRel]) return _remoEnginePromises[srcRel];
@@ -14921,15 +14939,21 @@ function updateUnreadBadges() {
     }
   }
 
-  // Update Sidebar Messages Badge
+  // Update Sidebar Messages & Collapsible More Badges
   const sideBadge = document.getElementById('sidebarMsgUnreadBadge');
-  if (sideBadge) {
+  const moreBadge = document.getElementById('sidebarMoreUnreadBadge');
+  [sideBadge, moreBadge].forEach((bEl) => {
+    if (!bEl) return;
     if (unreadDmCount > 0) {
-      sideBadge.textContent = unreadDmCount;
-      sideBadge.style.display = 'inline-block';
+      bEl.textContent = unreadDmCount;
+      bEl.style.display = 'inline-block';
     } else {
-      sideBadge.style.display = 'none';
+      bEl.style.display = 'none';
     }
+  });
+  const hdrNotifBtn = document.getElementById('btnHeaderNotif');
+  if (hdrNotifBtn && totalUnreadNotifs > 0) {
+    hdrNotifBtn.style.display = '';
   }
 
   // Update Mobile Hub Messages Badge & Dot
@@ -15255,12 +15279,22 @@ function renderLivePresenceStrip() {
   const totalOnline = Math.max(1, onlineAll.length);
   const miniOnlineCnt = document.getElementById('feedOnlineMiniCount');
   if (miniOnlineCnt) miniOnlineCnt.textContent = String(totalOnline);
+  const onlineToggleBtn = document.getElementById('feedOnlineToggleBtn');
+  if (onlineToggleBtn) {
+    onlineToggleBtn.style.display = totalOnline >= 3 ? 'inline-flex' : 'none';
+  }
   const others = onlineAll.filter((c) => c && c.uid && c.uid !== myUid);
 
-  // 1. 🛬 New Citizen Auto-Welcome Bar (joined within last 15 minutes)
+  const isSignedInCitizen = Boolean(
+    me && me.role !== 'guest' &&
+    !(typeof REMO_STORE.isFakeOrGuestUser === 'function' && REMO_STORE.isFakeOrGuestUser(me)) &&
+    (me.email || me.fbUid)
+  );
+
+  // 1. 🛬 New Citizen Auto-Welcome Bar (only for signed-in citizens so first-time guests see Focus TV cleanly)
   if (welcomeBar) {
     const now = Date.now();
-    const freshCitizen = (REMO_STORE.state.users || [])
+    const freshCitizen = isSignedInCitizen ? (REMO_STORE.state.users || [])
       .filter((usr) =>
         usr &&
         usr.uid &&
@@ -15269,7 +15303,7 @@ function renderLivePresenceStrip() {
         Number(usr.joinedAt || 0) > 0 &&
         (now - Number(usr.joinedAt) <= 15 * 60000)
       )
-      .sort((a, b) => (b.joinedAt || 0) - (a.joinedAt || 0))[0];
+      .sort((a, b) => (b.joinedAt || 0) - (a.joinedAt || 0))[0] : null;
 
     if (freshCitizen) {
       const fc = getCityById(freshCitizen.homeCity || 'montreal');
