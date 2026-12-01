@@ -327,7 +327,8 @@ function syncTopBannerPriority() {
 
   const u = typeof REMO_STORE !== 'undefined' ? REMO_STORE.getCurrentUser() : null;
   const isSignedInCitizen = Boolean(u && u.role !== 'guest' && !(typeof REMO_STORE.isFakeOrGuestUser === 'function' && REMO_STORE.isFakeOrGuestUser(u)) && (u.email || u.fbUid));
-  const wantsHero = Boolean(heroEl && !heroDismissed && !isSignedInCitizen);
+  const isDefaultFeedBrowse = (!isMobile) || (currentRemoView === 'feed' && currentFeedMode === 'all' && currentFeedCityFilter === 'all' && currentFeedVibeFilter === 'all');
+  const wantsHero = Boolean(heroEl && !heroDismissed && !isSignedInCitizen && isDefaultFeedBrowse);
   const wantsPwa = Boolean(
     pwaEl && !pwaDismissed &&
     !(typeof isRemoPwaStandalone === 'function' && isRemoPwaStandalone()) &&
@@ -3857,6 +3858,9 @@ function renderSocialFeed(searchQuery = '', forceFull = false) {
   if (typeof syncLiveAppsSubbarUI === 'function') {
     syncLiveAppsSubbarUI();
   }
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.toggle('feed-mode-html', currentFeedMode === 'html');
+  }
   syncMobileFeedLayoutModeUI();
   const grid = document.getElementById('remoPostsGrid');
   if (!grid) return;
@@ -4021,6 +4025,10 @@ function setFeedMode(mode, chipEl) {
 
   document.querySelectorAll('#feedModeChips .fchip, .more-feed-chips-subrow .fchip').forEach((b) => b.classList.remove('active'));
   if (chipEl) chipEl.classList.add('active');
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.toggle('feed-mode-html', mode === 'html');
+  }
+  if (typeof syncTopBannerPriority === 'function') syncTopBannerPriority();
   if (mode === 'html' && typeof ensureRemoEngineLoaded === 'function' && !window.REMO_LIVE_DISCOVERY_APPS) {
     ensureRemoEngineLoaded('live_apps').then(() => {
       if (typeof syncLiveAppsSubbarUI === 'function') syncLiveAppsSubbarUI();
@@ -4040,11 +4048,13 @@ function setFeedVibe(vibe, chipEl) {
     document.querySelectorAll('#feedVibeChips .fchip').forEach((b) => b.classList.remove('active'));
     if (chipEl) chipEl.classList.add('active');
   }
+  if (typeof syncTopBannerPriority === 'function') syncTopBannerPriority();
   renderSocialFeed();
 }
 
 function filterFeedByCityFromMap(cityId) {
   currentFeedCityFilter = cityId;
+  if (typeof syncTopBannerPriority === 'function') syncTopBannerPriority();
   switchRemoView('feed');
   const c = getCityById(cityId);
   remoToast(`${c.flag} ${getCityName(c, REMO_I18N.getLang())}`);
@@ -11019,7 +11029,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes 377 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '176';
+const REMO_ASSET_VER = '177';
 
 function loadRemoEngineScript(srcRel) {
   if (_remoEnginePromises[srcRel]) return _remoEnginePromises[srcRel];

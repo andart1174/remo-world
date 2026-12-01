@@ -242,6 +242,7 @@ const REMO_DICT = {
     mb_radar: 'Map',
     mb_cards: 'Cards',
     mb_hub: 'Hub',
+    mb_apps: 'Apps',
 
     // Stories & Daily Pulse
     stories_add: 'Add Story',
@@ -1017,6 +1018,9 @@ const REMO_DICT = {
     apps_sec_play: '⚡ Games & Daily Challenges',
     apps_sec_economy: '💎 Economy, VIP & Tools',
     apps_radio_console: 'World Radio (56)',
+    app_tile_focus_tv: 'Focus TV',
+    app_tile_contests: 'REMO Contests',
+    app_tile_bottles: 'City Bottle',
     apps_post_moment: 'Post Moment',
     apps_daily_streak: 'Daily Streak',
     hero_welcome_kicker: '24 WORLD CITIES · 56 AD-FREE RADIOS · ZERO SIGN-UP',
@@ -1554,6 +1558,7 @@ const REMO_DICT = {
     mb_radar: 'Carte',
     mb_cards: 'Cartes',
     mb_hub: 'Hub',
+    mb_apps: 'Apps',
 
     // Stories & Daily Pulse
     stories_add: 'Ajouter Story',
@@ -2327,6 +2332,9 @@ const REMO_DICT = {
     apps_sec_play: '⚡ Jeux & Défis Quotidiens',
     apps_sec_economy: '💎 Économie, VIP & Outils',
     apps_radio_console: 'Radio Monde (56)',
+    app_tile_focus_tv: 'Focus TV',
+    app_tile_contests: 'REMO Concours',
+    app_tile_bottles: 'Bouteille Monde',
     apps_post_moment: 'Publier',
     apps_daily_streak: 'Série Quotidienne',
     hero_welcome_kicker: '24 VILLES DU MONDE · 56 RADIOS SANS PUB · SANS INSCRIPTION',
