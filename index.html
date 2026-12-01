@@ -516,10 +516,10 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <div>
               <h3 style="font-family:'Orbitron',sans-serif;font-size:1.12rem;color:#fbbf24;display:flex;align-items:center;gap:8px;margin:0;">
-                <span>🎲</span> <span data-i18n="pred_market_title">Marché des Prédictions Urbaines 🪙</span>
+                <span>🎲</span> <span data-i18n="pred_market_title">City Predictions 🪙</span>
               </h3>
               <p style="font-size:0.78rem;color:var(--muted);margin-top:3px;" data-i18n="pred_market_sub">
-                Pariez vos Pièces REMO sur les événements urbains en direct et partagez le jackpot !
+                Predict live world city events with virtual points &amp; share the winners’ bonus pool!
               </p>
             </div>
             <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.35);padding:4px 12px;border-radius:20px;font-size:0.78rem;font-weight:800;color:#fbbf24;">
@@ -527,6 +527,7 @@
             </div>
           </div>
           <div id="cityPredictionsGrid"></div>
+          <p style="font-size:0.71rem;color:#94a3b8;margin:10px 0 0;text-align:center;" data-i18n="virtual_points_note">🪙 100% virtual game points · For fun &amp; city rankings only · Zero monetary or cash value</p>
         </div>
 
         <div class="glass-box">
@@ -734,13 +735,13 @@
         </div>
       </div>
 
-      <!-- 9. DAILY 4D CASINO LUCKY SPIN WHEEL -->
+      <!-- 9. DAILY 4D BONUS WHEEL (100% FREE DAILY SPIN) -->
       <div class="remo-view" id="view-wheel">
         <div class="glass-box" style="text-align:center;padding:24px;background:radial-gradient(circle at top,#17133d,#070b19);">
-          <h2 style="font-family:'Orbitron',sans-serif;color:#fbbf24;margin-bottom:6px;" data-i18n="wheel_title">🎡 Daily REMO Lucky Spin</h2>
-          <p style="font-size:0.83rem;color:#cbd5e1;margin-bottom:18px;" data-i18n="wheel_sub">Spin the 8-Slice 4D Casino Wheel to win up to +500 🪙 Jackpot or Mythic 4D City Cards!</p>
+          <h2 style="font-family:'Orbitron',sans-serif;color:#fbbf24;margin-bottom:6px;" data-i18n="wheel_title">🎡 Daily REMO Bonus Wheel</h2>
+          <p style="font-size:0.83rem;color:#cbd5e1;margin-bottom:18px;" data-i18n="wheel_sub">Spin the 100% free daily 4D Bonus Wheel to win up to +500 🪙 virtual points or Mythic 4D City Cards!</p>
 
-          <!-- 4D Casino Wheel Stage with 12 o'clock Golden Ruby Pointer -->
+          <!-- 4D Bonus Wheel Stage with 12 o'clock Golden Ruby Pointer -->
           <div style="position:relative;width:min(88vw,370px);height:min(88vw,370px);margin:0 auto 20px;">
             <div id="wheelPointerPin" style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);z-index:12;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.85));transition:transform 0.08s;">
               <svg width="44" height="48" viewBox="0 0 44 48">
@@ -753,43 +754,45 @@
 
           <div id="wheelWinBanner" style="display:none;max-width:460px;margin:0 auto 16px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(251,191,36,0.22),rgba(236,72,153,0.22));border:1.5px solid #fbbf24;font-weight:900;font-size:1rem;color:#fde047;"></div>
 
-          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
-            <button class="btn-cyber btn-gold" id="btnWheelFreeSpin" style="padding:12px 22px;font-size:0.92rem;" onclick="spinLuckyWheel(false)" data-i18n="wheel_spin_btn">SPIN NOW (FREE DAILY)</button>
-            <button class="btn-ghost" style="border-color:#38bdf8;color:#7dd3fc;padding:12px 18px;" onclick="spinLuckyWheel(true)" data-i18n="wheel_extra_btn">Spin Again (50 🪙)</button>
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn-cyber btn-gold" id="btnWheelFreeSpin" style="padding:12px 24px;font-size:0.92rem;" onclick="spinLuckyWheel(false)" data-i18n="wheel_spin_btn">SPIN NOW (FREE DAILY)</button>
           </div>
+          <p style="font-size:0.72rem;color:#94a3b8;margin:0 auto 16px;max-width:520px;" data-i18n="virtual_points_note">🪙 100% virtual game points · For fun &amp; city rankings only · Zero monetary or cash value</p>
 
           <!-- Recent Winners & Prize Table -->
           <div style="max-width:540px;margin:0 auto;text-align:left;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:14px;padding:12px 14px;">
-            <div style="font-size:0.78rem;font-weight:900;color:#38bdf8;margin-bottom:8px;" data-i18n="wheel_history_hdr">🏆 Recent Jackpot &amp; Card Winners</div>
+            <div style="font-size:0.78rem;font-weight:900;color:#38bdf8;margin-bottom:8px;" data-i18n="wheel_history_hdr">🏆 Recent Bonus &amp; Card Winners</div>
             <div id="wheelHistoryBox" style="display:flex;flex-direction:column;gap:6px;font-size:0.8rem;"></div>
           </div>
         </div>
       </div>
 
-      <!-- 10. REMO CITY BOUNTIES™ (Paid Creator Missions) -->
+      <!-- 10. REMO CITY QUESTS™ (Community Challenges) -->
       <div class="remo-view" id="view-bounties">
         <div class="glass-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
             <div>
-              <h2 style="font-family:'Orbitron',sans-serif;font-size:1.15rem;color:#fbbf24;" data-i18n="bounties_title">🎯 REMO City Bounties™ — Paid Creator Missions</h2>
+              <h2 style="font-family:'Orbitron',sans-serif;font-size:1.15rem;color:#fbbf24;" data-i18n="bounties_title">🎯 REMO City Quests™ — Community Challenges</h2>
               <p style="font-size:0.82rem;color:var(--muted);margin-top:3px;" data-i18n="bounties_subtitle"></p>
             </div>
-            <button class="btn-cyber btn-gold" onclick="openCreateBountyPrompt()" data-i18n="bounty_create_btn">+ Post New Paid Bounty</button>
+            <button class="btn-cyber btn-gold" onclick="openCreateBountyPrompt()" data-i18n="bounty_create_btn">+ Post City Quest</button>
           </div>
+          <p style="font-size:0.72rem;color:#94a3b8;margin:0 0 12px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);" data-i18n="virtual_points_note">🪙 100% virtual game points · For fun &amp; city rankings only · Zero monetary or cash value</p>
           <div id="bountiesListContainer"></div>
         </div>
       </div>
 
-      <!-- 11. WORLD CITY STOCK EXCHANGE™ (Invest in Cities $KIV / $MTL / $PAR...) -->
+      <!-- 11. WORLD CITY FAN BOARD™ (Support Rising World Cities) -->
       <div class="remo-view" id="view-exchange">
         <div class="glass-box">
-          <h2 style="font-family:'Orbitron',sans-serif;font-size:1.15rem;color:#10b981;" data-i18n="exchange_title">📈 REMO World City Stock Exchange™</h2>
-          <p style="font-size:0.82rem;color:var(--muted);margin:4px 0 12px;" data-i18n="exchange_subtitle"></p>
+          <h2 style="font-family:'Orbitron',sans-serif;font-size:1.15rem;color:#10b981;" data-i18n="exchange_title">📈 REMO World City Fan Board™</h2>
+          <p style="font-size:0.82rem;color:var(--muted);margin:4px 0 8px;" data-i18n="exchange_subtitle"></p>
+          <p style="font-size:0.72rem;color:#94a3b8;margin:0 0 12px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);" data-i18n="virtual_points_note">🪙 100% virtual game points · For fun &amp; city rankings only · Zero monetary or cash value</p>
           <div class="stock-grid" id="cityExchangeGrid"></div>
         </div>
       </div>
 
-      <!-- 12. REMO VIP BOUTIQUE (Animated Neon Frames, Royal Titles & Real-World Founder Perks) -->
+      <!-- 12. REMO VIP BOUTIQUE (Animated Neon Frames, Royal Titles & 100% Digital VIP Passes) -->
       <div class="remo-view" id="view-shop">
         <div class="glass-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
@@ -797,19 +800,20 @@
               <h2 style="font-family:'Orbitron',sans-serif;font-size:1.15rem;color:#f472b6;" data-i18n="shop_title">🛍️ REMO VIP Boutique</h2>
               <p style="font-size:0.82rem;color:var(--muted);margin-top:3px;" data-i18n="shop_subtitle"></p>
             </div>
-            <button class="btn-cyber btn-gold" id="btnShopAdminAdd" style="display:none;" onclick="adminCreateVipShopItemPrompt()" data-i18n="shop_admin_add_btn">➕ Add VIP Item / Voucher</button>
+            <button class="btn-cyber btn-gold" id="btnShopAdminAdd" style="display:none;" onclick="adminCreateVipShopItemPrompt()" data-i18n="shop_admin_add_btn">➕ Add Digital VIP Item</button>
           </div>
+          <p style="font-size:0.72rem;color:#94a3b8;margin:0 0 10px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);" data-i18n="virtual_points_note">🪙 100% virtual game points · For fun &amp; city rankings only · Zero monetary or cash value</p>
           <div class="filter-row" id="shopCategoryChips">
             <button class="fchip active" onclick="filterVipShop('all', this)" data-i18n="shop_cat_all">✨ All Items</button>
             <button class="fchip" onclick="filterVipShop('frame', this)" data-i18n="shop_cat_frames">🔥 Neon Avatar Frames</button>
             <button class="fchip" onclick="filterVipShop('title', this)" data-i18n="shop_cat_titles">👑 Royal Titles</button>
-            <button class="fchip" onclick="filterVipShop('perk', this)" data-i18n="shop_cat_perks">🎟️ Real Perks &amp; Vouchers</button>
+            <button class="fchip" onclick="filterVipShop('perk', this)" data-i18n="shop_cat_perks">🎟️ Digital Perks &amp; Passes</button>
           </div>
           <div class="shop-grid" id="vipShopGrid"></div>
         </div>
 
         <div class="glass-box" id="vipOrdersSection" style="margin-top:14px;display:none;">
-          <h3 style="font-family:'Orbitron',sans-serif;font-size:0.95rem;color:#fbbf24;margin-bottom:10px;" data-i18n="shop_orders_hdr">🎟️ VIP Voucher Redemptions &amp; Fulfillment</h3>
+          <h3 style="font-family:'Orbitron',sans-serif;font-size:0.95rem;color:#fbbf24;margin-bottom:10px;" data-i18n="shop_orders_hdr">🎟️ Unlocked Digital VIP Passes</h3>
           <div id="vipOrdersList"></div>
         </div>
       </div>
@@ -2345,7 +2349,7 @@
             <select id="buryVaultCoinsSel" class="remo-input">
               <option value="150">🪙 150 Coins (Standard)</option>
               <option value="250" selected>💎 250 Coins (Rare)</option>
-              <option value="500">👑 500 Coins (Mythic Jackpot)</option>
+              <option value="500">👑 500 Coins (Mythic Bonus)</option>
             </select>
           </div>
           <div class="form-field" style="margin-bottom:0;">
@@ -2573,40 +2577,40 @@
     </div>
   </div>
 
-  <!-- 🎟️ 24K Golden City Scratch-Card Modal (Daily Scratch + Share-to-Unlock 2nd Card) -->
+  <!-- 🎁 Daily 24K Golden Bonus Card Modal (Daily Free Bonus + Share-to-Unlock 2nd Card) -->
   <div class="remo-modal-backdrop" id="goldenScratchModal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="remo-modal" style="max-width:460px;border-color:#fbbf24;text-align:center;">
       <div class="modal-hdr">
-        <b style="font-family:'Orbitron',sans-serif;color:#fbbf24;font-size:0.95rem;" data-i18n="scratch_modal_title">🎟️ 24K Golden City Scratch-Card</b>
+        <b style="font-family:'Orbitron',sans-serif;color:#fbbf24;font-size:0.95rem;" data-i18n="scratch_modal_title">🎁 Daily 24K Golden Bonus Card</b>
         <button class="modal-close" onclick="document.getElementById('goldenScratchModal').classList.remove('open')">✕</button>
       </div>
       <p style="font-size:0.79rem;color:#cbd5e1;margin-bottom:10px;line-height:1.4;" data-i18n="scratch_modal_sub">
-        Scratch the 24K Gold Foil with your finger or mouse to reveal your guaranteed REMO Coin prize (+35 to +500 🪙)!
+        Reveal the 24K Gold Foil with your finger or mouse for your free daily virtual REMO Coins bonus (+35 to +500 🪙)!
       </p>
 
       <div id="scratchTicketStatusBadge" style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);color:#fde047;font-size:0.75rem;font-weight:900;margin-bottom:10px;">
-        🎟️ Daily Free Ticket #1 / 2
+        🎁 Daily Free Bonus #1 / 2
       </div>
 
-      <!-- Scratch Stage (Prize Layer + Interactive Foil Canvas) -->
+      <!-- Foil Reveal Stage (Prize Layer + Interactive Foil Canvas) -->
       <div style="position:relative;width:100%;max-width:360px;height:200px;margin:0 auto 12px;border-radius:18px;overflow:hidden;border:2px solid #fbbf24;box-shadow:0 14px 35px rgba(0,0,0,0.75);background:radial-gradient(circle at 50% 35%,rgba(251,191,36,0.22),#060a1e 75%);user-select:none;">
         <div id="goldenScratchPrizeLayer" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;">
           <div id="goldenScratchSymbols" style="font-size:2.4rem;letter-spacing:10px;margin-bottom:6px;">⚜️ 🗼 🪙</div>
-          <div id="goldenScratchPrizeTitle" style="font-family:'Orbitron',sans-serif;font-size:1.35rem;font-weight:900;color:#fde047;text-shadow:0 0 16px rgba(251,191,36,0.6);">+150 🪙 GOLD WIN!</div>
+          <div id="goldenScratchPrizeTitle" style="font-family:'Orbitron',sans-serif;font-size:1.35rem;font-weight:900;color:#fde047;text-shadow:0 0 16px rgba(251,191,36,0.6);">+150 🪙 GOLD BONUS!</div>
           <div id="goldenScratchPrizeSub" style="font-size:0.78rem;color:#7dd3fc;font-weight:800;margin-top:4px;">🏆 +25 PTS for your Home City</div>
         </div>
         <canvas id="goldenScratchCanvas" width="360" height="200" style="position:relative;z-index:2;width:100%;height:100%;cursor:crosshair;touch-action:none;"></canvas>
       </div>
 
       <button type="button" id="scratchInstantRevealBtn" class="btn-cyber btn-gold" style="width:100%;justify-content:center;padding:10px;font-weight:900;font-size:0.86rem;margin-bottom:10px;" onclick="revealGoldenScratchCardPrize(true)" data-i18n="scratch_instant_btn">
-        ⚡ Instant Scratch &amp; Claim Prize
+        ⚡ Instant Reveal &amp; Claim Bonus
       </button>
 
-      <!-- Viral Share-to-Unlock 2nd Ticket Box -->
+      <!-- Viral Share-to-Unlock 2nd Bonus Card Box -->
       <div id="goldenScratchShareUnlockBox" style="display:none;background:linear-gradient(145deg,rgba(15,23,42,0.95),rgba(30,27,75,0.88));border:1px solid #38bdf8;border-radius:16px;padding:12px;text-align:center;">
-        <div style="font-weight:900;font-size:0.84rem;color:#fde047;margin-bottom:4px;" data-i18n="scratch_unlock_title">🎁 Unlock Your 2nd Golden Scratch-Card!</div>
+        <div style="font-weight:900;font-size:0.84rem;color:#fde047;margin-bottom:4px;" data-i18n="scratch_unlock_title">🎁 Unlock Your 2nd Free Golden Bonus Card!</div>
         <p style="font-size:0.76rem;color:#cbd5e1;margin-bottom:10px;" data-i18n="scratch_unlock_sub">
-          Share REMO World with friends on Facebook, WhatsApp or Telegram to unlock a 2nd Golden Scratch-Card right now!
+          Share REMO World with friends on Facebook, WhatsApp or Telegram to unlock a 2nd free Daily Bonus Card right now!
         </p>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
           <button type="button" class="btn-ghost" style="justify-content:center;border-color:#3b82f6;color:#93c5fd;padding:8px 6px;font-size:0.75rem;font-weight:800;" onclick="shareToUnlockSecondScratchCard('facebook')">📘 Facebook</button>
@@ -2798,15 +2802,15 @@
         </button>
         <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('wheel')">
           <span class="app-tile-ic">🎡</span>
-          <span class="app-tile-lbl" data-i18n="nav_wheel">Lucky Wheel</span>
+          <span class="app-tile-lbl" data-i18n="nav_wheel">Daily Bonus Wheel</span>
         </button>
         <button type="button" class="app-tile gold" onclick="closeAppLauncherModal();openGoldenScratchModal()">
-          <span class="app-tile-ic">🎟️</span>
-          <span class="app-tile-lbl" data-i18n="nav_scratch_card">Golden Scratch-Card</span>
+          <span class="app-tile-ic">🎁</span>
+          <span class="app-tile-lbl" data-i18n="nav_scratch_card">Daily Golden Bonus</span>
         </button>
         <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('bounties')">
           <span class="app-tile-ic">🎯</span>
-          <span class="app-tile-lbl" data-i18n="nav_bounties">City Bounties</span>
+          <span class="app-tile-lbl" data-i18n="nav_bounties">City Quests</span>
         </button>
       </div>
 
@@ -2836,7 +2840,7 @@
       <div class="apps-grid">
         <button type="button" class="app-tile emerald" onclick="closeAppLauncherModal();switchRemoView('exchange')">
           <span class="app-tile-ic">📈</span>
-          <span class="app-tile-lbl" data-i18n="nav_exchange">City Stock Market</span>
+          <span class="app-tile-lbl" data-i18n="nav_exchange">City Fan Board</span>
         </button>
         <button type="button" class="app-tile" onclick="closeAppLauncherModal();switchRemoView('auctions')">
           <span class="app-tile-ic">🔨</span>
@@ -3028,12 +3032,12 @@
   <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js" integrity="sha384-oFrOL1TiREYNET0lsYF3LjQuyi2gL7vhjH1X8vFr+umcmzAdPELopeSgbcrv4uRm" crossorigin="anonymous"></script>
 
   <!-- REMO Core Engines (Non-blocking defer; Focus TV, Radio, Blitz, Live Apps, Viral Studios & Leaflet lazy-loaded on demand) -->
-  <script defer src="js/remo-i18n.js?v=183"></script>
+  <script defer src="js/remo-i18n.js?v=186"></script>
   <script defer src="js/remo-cities-data.js?v=180"></script>
-  <script defer src="js/remo-store.js?v=180"></script>
+  <script defer src="js/remo-store.js?v=186"></script>
   <script defer src="js/remo-card-engine.js?v=180"></script>
-  <script defer src="js/remo-radar-arena.js?v=180"></script>
-  <script defer src="js/remo-social-comms.js?v=185"></script>
+  <script defer src="js/remo-radar-arena.js?v=186"></script>
+  <script defer src="js/remo-social-comms.js?v=186"></script>
   <script defer src="js/remo-analytics.js?v=1"></script>
 
   <noscript>

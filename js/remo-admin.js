@@ -2432,9 +2432,9 @@ function renderAdminContestsPanel() {
       return `
         <tr>
           <td><b>@${escapeHtmlStr(st.creatorName)}</b> (${escapeHtmlStr(c.flag)} ${escapeHtmlStr(getCityName(c, lang))})</td>
-          <td style="color:#fbbf24;font-weight:900;">${Number(st.sharePrice || 50)} 🪙/share · ${holders} fan holder(s)</td>
+          <td style="color:#fbbf24;font-weight:900;">${Number(st.sharePrice || 50)} 🪙/pass · ${holders} supporter(s)</td>
           <td>
-            <button class="adm-btn emerald" style="padding:4px 10px;font-size:0.74rem;" onclick="adminPayDividendToCreatorFromOffice('${escapeJsSingleArg(st.creatorUid)}')">💎 Pay Fan Dividend Now</button>
+            <button class="adm-btn emerald" style="padding:4px 10px;font-size:0.74rem;" onclick="adminPayDividendToCreatorFromOffice('${escapeJsSingleArg(st.creatorUid)}')">💎 Award Fan Bonus Now</button>
           </td>
         </tr>
       `;
@@ -2748,7 +2748,7 @@ function adminShareContestPromoFromOffice(contestKey = 'eurovision') {
     photoGrandPrix: { en: '📸 Photo & Video Grand Prix (Top 3)', fr: '📸 Grand Prix Photo & Vidéo' },
     worldCupBracket: { en: '⚽ 8-City World Knockout Cup', fr: '⚽ Coupe du Monde des Villes' },
     mysteryDetective: { en: '🕵️ Mystery City Detective Challenge', fr: '🕵️ Détective Ville Mystère' },
-    goldenRaffle: { en: '🎟️ Founder’s Golden Ticket Raffle', fr: '🎟️ Tombola Ticket d’Or REMO' },
+    goldenRaffle: { en: '🎟️ Founder’s Golden Ticket Giveaway', fr: '🎟️ Tirage Cadeau Ticket d’Or REMO' },
     flashHunt: { en: '⚡ Founder’s Flash Treasure Hunt', fr: '⚡ Chasse au Trésor Flash REMO' },
     torchRelay: { en: '🔥 4D World Torch Relay™', fr: '🔥 Relais de la Flamme 4D REMO™' },
     globalSync: { en: '🌍 Global Sync Flash™ Live', fr: '🌍 Moment Planétaire Synchronisé™' },
@@ -2756,7 +2756,7 @@ function adminShareContestPromoFromOffice(contestKey = 'eurovision') {
     sisterAlliances: { en: '🤝 Sister Cities 2X Alliance™', fr: '🤝 Traité de Jumelage 2X™' },
     pixelCanvas: { en: '🎨 REMO World Pixel-Art Fresco™', fr: '🎨 Fresque Pixel-Art REMO™' },
     monumentVault: { en: '⏳ City Monument Time-Vault™', fr: '⏳ Capsule Temporelle des Villes™' },
-    creatorBourse: { en: '📈 Creator Shares & Fan Dividends™', fr: '📈 Bourse des Créateurs REMO™' }
+    creatorBourse: { en: '⭐ Creator Fan Club & Bonus Points™', fr: '⭐ Club Fans des Créateurs REMO™' }
   };
   const info = labels[contestKey] || { en: '🏆 REMO Contests Live', fr: '🏆 REMO Concours en Direct' };
   const text = `${info.en} — Join live on REMO World & win REMO Coins! 🏆\n${shareUrl}`;
@@ -2821,7 +2821,7 @@ function adminIgniteWorldTorchFromOffice() {
 function adminConcludeWorldTorchFromOffice() {
   const res = REMO_STORE.adminConcludeTorchJackpot();
   RemoAudio.play('fanfare');
-  admToast(`🏆 Torch Jackpot distributed (+${res.share} 🪙 per Torchbearer)!`);
+  admToast(`🏆 Torch Bonus Pool distributed (+${res.share} 🪙 per Torchbearer)!`);
 }
 
 function adminStopWorldTorchFromOffice() {
@@ -2918,7 +2918,7 @@ function adminStopMonumentVaultFromOffice() {
 
 function adminToggleCreatorBourseFromOffice(active) {
   REMO_STORE.adminToggleCreatorBourse(active);
-  admToast(active ? '📈 Creator Shares & Fan Dividends Exchange is now LIVE!' : '🗑️ Creator Bourse hidden.');
+  admToast(active ? '⭐ Creator Fan Club & Bonus Points is now LIVE!' : '🗑️ Creator Fan Club hidden.');
 }
 
 function adminAddCreatorStockFromOffice() {
@@ -2930,14 +2930,14 @@ function adminAddCreatorStockFromOffice() {
     return;
   }
   REMO_STORE.adminAddFeaturedCreatorStock(name, cityId, price);
-  admToast(`📈 Listed @${name} on the Creator Stock Exchange!`);
+  admToast(`⭐ Featured @${name} in the Creator Fan Club!`);
 }
 
 function adminPayDividendToCreatorFromOffice(creatorUid) {
   const amt = Number(document.getElementById('admBourseDividendAmt')?.value || 30);
   const res = REMO_STORE.adminPayCreatorDividend(creatorUid, amt);
   if (!res.ok) return;
-  admToast(`💎 Paid +${amt} 🪙/share Fan Dividend for @${res.creatorName} (${res.holdersCount} shareholder(s), +${res.totalPaid} 🪙 total)!`);
+  admToast(`💎 Awarded +${amt} 🪙/pass Fan Bonus for @${res.creatorName} (${res.holdersCount} supporter(s), +${res.totalPaid} 🪙 total)!`);
 }
 
 window.adminIgniteWorldTorchFromOffice = adminIgniteWorldTorchFromOffice;

@@ -746,7 +746,7 @@
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
             <button class="adm-btn gold" onclick="adminStartEurovisionFromOffice()">🚀 Launch / Update REMO Music Contest</button>
-            <button class="adm-btn emerald" onclick="adminConcludeEurovisionFromOffice()">👑 Conclude &amp; Pay Winner (+Coins)</button>
+            <button class="adm-btn emerald" onclick="adminConcludeEurovisionFromOffice()">👑 Conclude &amp; Award Winner (+Coins)</button>
             <button class="adm-btn rose" onclick="adminResetEurovisionFromOffice()">🗑️ Stop / Reset Music Contest</button>
           </div>
 
@@ -950,13 +950,13 @@
           </div>
           <div class="adm-row-2" style="margin-bottom:10px;">
             <div class="adm-field"><label>Starting City (Ignite Torch)</label><select id="admTorchStartCity" class="adm-inp"></select></div>
-            <div class="adm-field"><label>Target Cities Count (Jackpot Goal)</label><input type="number" id="admTorchTargetCities" class="adm-inp" value="10"></div>
-            <div class="adm-field"><label>Grand Jackpot Shared by Torchbearers (🪙)</label><input type="number" id="admTorchJackpot" class="adm-inp" value="5000"></div>
+            <div class="adm-field"><label>Target Cities Count (Bonus Goal)</label><input type="number" id="admTorchTargetCities" class="adm-inp" value="10"></div>
+            <div class="adm-field"><label>Grand Bonus Pool Shared by Torchbearers (🪙)</label><input type="number" id="admTorchJackpot" class="adm-inp" value="5000"></div>
             <div class="adm-field"><label>Instant Reward per Torchbearer Pass (🪙)</label><input type="number" id="admTorchPerPass" class="adm-inp" value="50"></div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="adm-btn gold" onclick="adminIgniteWorldTorchFromOffice()">🔥 Ignite &amp; Launch 4D World Torch Relay</button>
-            <button class="adm-btn emerald" onclick="adminConcludeWorldTorchFromOffice()">🏆 Conclude &amp; Distribute Jackpot Now</button>
+            <button class="adm-btn emerald" onclick="adminConcludeWorldTorchFromOffice()">🏆 Conclude &amp; Distribute Bonus Pool Now</button>
             <button class="adm-btn rose" onclick="adminStopWorldTorchFromOffice()">🗑️ Extinguish / Reset Torch</button>
           </div>
           <div id="admWsTorchInfo" style="margin-top:10px;font-size:0.78rem;color:#cbd5e1;"></div>
@@ -1069,10 +1069,10 @@
           </div>
         </div>
 
-        <!-- 📈 SYSTEM 7: CREATOR SHARES & FAN DIVIDENDS™ -->
+        <!-- ⭐ SYSTEM 7: CREATOR FAN CLUB & BONUS POINTS™ -->
         <div class="exec-card" style="border-color:#38bdf8;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-            <h3 style="color:#7dd3fc;margin:0;">📈 7. Creator Shares &amp; Fan Dividends Exchange™</h3>
+            <h3 style="color:#7dd3fc;margin:0;">⭐ 7. Creator Fan Club &amp; Bonus Points™</h3>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span id="admWsBoursePill" style="font-size:0.76rem;font-weight:900;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,0.08);">IDLE</span>
               <button class="adm-btn indigo" style="padding:4px 10px;font-size:0.74rem;" onclick="adminShareContestPromoFromOffice('creatorBourse')">📣 Share</button>
@@ -1081,13 +1081,13 @@
           <div class="adm-row-2" style="margin-bottom:10px;">
             <div class="adm-field"><label>Add / Update Creator (@Name)</label><input type="text" id="admBourseCreatorName" class="adm-inp" placeholder="e.g. Elena_KIV"></div>
             <div class="adm-field"><label>Creator Home City</label><select id="admBourseCreatorCity" class="adm-inp"></select></div>
-            <div class="adm-field"><label>Initial Share Price (🪙)</label><input type="number" id="admBourseSharePrice" class="adm-inp" value="60"></div>
-            <div class="adm-field"><label>Dividend Payout per Share (🪙)</label><input type="number" id="admBourseDividendAmt" class="adm-inp" value="30"></div>
+            <div class="adm-field"><label>Initial Fan Pass Points (🪙)</label><input type="number" id="admBourseSharePrice" class="adm-inp" value="60"></div>
+            <div class="adm-field"><label>Fan Bonus Award per Pass (🪙)</label><input type="number" id="admBourseDividendAmt" class="adm-inp" value="30"></div>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-            <button class="adm-btn gold" onclick="adminToggleCreatorBourseFromOffice(true)">📈 Open Creator Bourse Live</button>
-            <button class="adm-btn indigo" onclick="adminAddCreatorStockFromOffice()">➕ List Creator on Bourse</button>
-            <button class="adm-btn rose" onclick="adminToggleCreatorBourseFromOffice(false)">🗑️ Hide Creator Bourse</button>
+            <button class="adm-btn gold" onclick="adminToggleCreatorBourseFromOffice(true)">⭐ Open Creator Fan Club Live</button>
+            <button class="adm-btn indigo" onclick="adminAddCreatorStockFromOffice()">➕ Feature Creator in Fan Club</button>
+            <button class="adm-btn rose" onclick="adminToggleCreatorBourseFromOffice(false)">🗑️ Hide Creator Fan Club</button>
           </div>
           <table class="adm-table"><tbody id="admBourseStocksTable"></tbody></table>
         </div>
@@ -1341,10 +1341,10 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js" integrity="sha384-oFrOL1TiREYNET0lsYF3LjQuyi2gL7vhjH1X8vFr+umcmzAdPELopeSgbcrv4uRm" crossorigin="anonymous"></script>
 
   <!-- Shared REMO Core + Admin Controller -->
-  <script src="js/remo-i18n.js?v=183"></script>
+  <script src="js/remo-i18n.js?v=186"></script>
   <script src="js/remo-cities-data.js?v=180"></script>
-  <script src="js/remo-store.js?v=180"></script>
+  <script src="js/remo-store.js?v=186"></script>
   <script src="js/remo-card-engine.js?v=180"></script>
-  <script src="js/remo-admin.js?v=183"></script>
+  <script src="js/remo-admin.js?v=186"></script>
 </body>
 </html>

@@ -1734,13 +1734,13 @@ function getDefaultBounties(now = Date.now()) {
       createdAt: now - 3600000
     },
     {
-      id: 'bty_html_1',
+      id: 'bty_mtl_1',
       cityId: 'montreal',
       sponsorName: 'REMO Founder',
-      format: 'html_app',
-      reward: 750,
-      title_en: '💻 Global Code Bounty: Build an Interactive HTML Mini-Game or 3D City Visualizer!',
-      title_fr: '💻 Mission Code HTML : Créez un Mini-Jeu HTML5 ou Visualiseur 3D Interactif !',
+      format: 'photo',
+      reward: 500,
+      title_en: '⚜️ Montréal Skyline or Old Port Golden Hour Photo / 60s Video Quest!',
+      title_fr: '⚜️ Mission Photo / Vidéo 60s : Horizon de Montréal ou Vieux-Port à l’Heure Dorée !',
       status: 'open',
       submissions: [],
       winnerName: '',
@@ -1954,12 +1954,12 @@ function getDefaultVipShopItems() {
       id: 'title_mogul',
       category: 'title',
       icon: '💎',
-      badge_en: '💎 CITY MOGUL',
-      badge_fr: '💎 MAGNAT URBAIN',
-      name_en: 'Title: World City Mogul',
-      name_fr: 'Titre : Magnat des Villes',
-      desc_en: 'Prestigious badge reserved for top City Stock investors & collectors.',
-      desc_fr: 'Badge de prestige réservé aux grands investisseurs & collectionneurs.',
+      badge_en: '💎 CITY PATRON',
+      badge_fr: '💎 MÉCÈNE URBAIN',
+      name_en: 'Title: World City Patron',
+      name_fr: 'Titre : Mécène des Villes',
+      desc_en: 'Prestigious digital badge reserved for top City Supporters & collectors.',
+      desc_fr: 'Badge numérique de prestige réservé aux grands Supporters des Villes & collectionneurs.',
       price: 450
     },
     {
@@ -1975,16 +1975,16 @@ function getDefaultVipShopItems() {
       price: 180
     },
 
-    // Real-World & Founder VIP Perks / Vouchers
+    // 100% Digital VIP Perks & In-App Passes (Virtual Points Only)
     {
-      id: 'perk_physical_card',
+      id: 'perk_founder_emblem',
       category: 'perk',
-      icon: '🎴',
-      name_en: 'Physical Printed 4D City Card (Official Mail)',
-      name_fr: 'Carte Ville 4D Imprimée Physique (Envoi Officiel)',
-      desc_en: 'Redeem an official voucher for a real 63.5×88.9mm Collector Card approved by the Founder!',
-      desc_fr: 'Obtenez un bon officiel pour une vraie Carte Collector 63.5×88.9mm validée par le Fondateur !',
-      price: 2500
+      icon: '👑',
+      name_en: 'Sovereign 4D Digital Collector Emblem & Pass',
+      name_fr: 'Pass Emblème Collector 4D Numérique & Aura',
+      desc_en: '100% digital VIP pass unlocking a Founder-signed Sovereign 4D Digital City Card & Hall of Fame highlight!',
+      desc_fr: 'Pass VIP 100 % numérique débloquant une Carte Ville 4D Souveraine signée et une mise en avant au Panthéon !',
+      price: 2000
     },
     {
       id: 'perk_spotlight_24h',
@@ -1992,8 +1992,8 @@ function getDefaultVipShopItems() {
       icon: '📌',
       name_en: 'Front-Page #1 Spotlight Pass (24h)',
       name_fr: 'Pass Publication Épinglée #1 (24h)',
-      desc_en: 'Official voucher to feature your best post at #1 on REMO + bonus Mythic status!',
-      desc_fr: 'Bon officiel pour propulser votre post en #1 sur REMO avec statut VIP !',
+      desc_en: 'Official in-app pass to feature your best post at #1 on REMO with VIP digital status!',
+      desc_fr: 'Pass intégré officiel pour propulser votre post en #1 sur REMO avec statut numérique VIP !',
       price: 750
     },
     {
@@ -2002,11 +2002,33 @@ function getDefaultVipShopItems() {
       icon: '🌌',
       name_en: 'Guaranteed Mythic 4D Founder Card Drop',
       name_fr: 'Carte Fondateur Mythic 4D Garantie',
-      desc_en: 'Instantly mints a 1-of-1 Mythic 4D City Card directly into your Vault + VIP Ticket!',
-      desc_fr: 'Forge instantanément une Carte Ville Mythic 4D dans votre Coffre + Ticket VIP !',
+      desc_en: 'Instantly unlocks a rare digital Mythic 4D City Card directly into your Vault + VIP Pass!',
+      desc_fr: 'Débloque instantanément une Carte Ville Mythic 4D numérique rare dans votre Coffre + Pass VIP !',
       price: 900
     }
   ];
+}
+
+function sanitizeVipShopCatalog(items) {
+  const defaults = getDefaultVipShopItems();
+  const byId = Object.fromEntries(defaults.map((d) => [d.id, d]));
+  const seen = new Set();
+  const out = [];
+  (Array.isArray(items) ? items : []).forEach((raw) => {
+    if (!raw || typeof raw !== 'object' || !raw.id) return;
+    let item = raw;
+    const txt = `${raw.name_en || ''} ${raw.name_fr || ''} ${raw.desc_en || ''} ${raw.desc_fr || ''}`;
+    if (raw.id === 'perk_physical_card' || /physical\s*printed|imprimée\s*physique|official\s*mail|envoi\s*officiel/i.test(txt)) {
+      item = Object.assign({}, byId.perk_founder_emblem);
+    } else if (byId[raw.id] && (raw.id === 'title_mogul' || raw.id === 'perk_spotlight_24h' || raw.id === 'perk_mythic_pack')) {
+      item = Object.assign({}, raw, byId[raw.id], { price: raw.price || byId[raw.id].price });
+    }
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      out.push(item);
+    }
+  });
+  return out.length > 0 ? out : defaults;
 }
 
 /* ── Instant Bilingual EN ⇄ FR Auto-Translator & Viral Co-Pilot Engine ── */
@@ -2356,12 +2378,25 @@ function upgradeEcosystemState(st) {
       tokyo: 'u_kenji_tyo'
     };
   }
-  if (!Array.isArray(st.bounties)) st.bounties = getDefaultBounties();
+  if (!Array.isArray(st.bounties)) {
+    st.bounties = getDefaultBounties();
+  } else {
+    const defBounties = getDefaultBounties();
+    const mtlDef = defBounties.find((b) => b.id === 'bty_mtl_1');
+    st.bounties = st.bounties.map((b) => {
+      if (b && b.id === 'bty_html_1' && b.status !== 'paid' && (!Array.isArray(b.submissions) || b.submissions.length === 0) && mtlDef) {
+        return Object.assign({}, mtlDef, { createdAt: b.createdAt || mtlDef.createdAt });
+      }
+      return b;
+    });
+  }
   if (!Array.isArray(st.promoCodes)) st.promoCodes = getDefaultPromoCodes();
   if (!st.cityPortfolios) st.cityPortfolios = {};
   if (!Array.isArray(st.notifications)) st.notifications = [];
   if (!Array.isArray(st.vipShopItems) || st.vipShopItems.length === 0) {
     st.vipShopItems = getDefaultVipShopItems();
+  } else {
+    st.vipShopItems = sanitizeVipShopCatalog(st.vipShopItems);
   }
   if (!Array.isArray(st.vipOrders)) st.vipOrders = [];
   if (!Array.isArray(st.geoVaults) || st.geoVaults.length === 0) {
@@ -6367,7 +6402,7 @@ const REMO_STORE = {
         this._lastPublicSettingsSig = pubSig;
         this.state.settings = safePublic;
         if (Array.isArray(cfgData.vipShopItems) && cfgData.vipShopItems.length > 0) {
-          this.state.vipShopItems = cfgData.vipShopItems;
+          this.state.vipShopItems = sanitizeVipShopCatalog(cfgData.vipShopItems);
         }
         this.save(false, 'cloud_settings');
         window.dispatchEvent(new CustomEvent('remo:stateupdate', { detail: { reason: 'cloud_settings' } }));
@@ -9382,8 +9417,8 @@ const REMO_STORE = {
         contestKey: 'torchRelay',
         title_en: ws.torchRelay.title_en,
         title_fr: ws.torchRelay.title_fr,
-        subtitle_en: `Pass the 4D Flame across ${ws.torchRelay.targetCitiesCount} cities to unlock +${ws.torchRelay.jackpotCoins} Jackpot!`,
-        subtitle_fr: `Passez la Flamme 4D à travers ${ws.torchRelay.targetCitiesCount} villes pour +${ws.torchRelay.jackpotCoins} Jackpot !`
+        subtitle_en: `Pass the 4D Flame across ${ws.torchRelay.targetCitiesCount} cities to share +${ws.torchRelay.jackpotCoins} 🪙 Bonus Pool!`,
+        subtitle_fr: `Passez la Flamme 4D à travers ${ws.torchRelay.targetCitiesCount} villes pour partager +${ws.torchRelay.jackpotCoins} 🪙 Bonus !`
       });
     }
     this.addCityScore(startCity, 50);

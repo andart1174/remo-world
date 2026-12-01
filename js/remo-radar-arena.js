@@ -1266,7 +1266,7 @@ function renderCityPredictionsView() {
 
           <div class="pred-pool-strip">
             <span>🪙 <b>${(p.totalPool || totPool).toLocaleString()}</b> ${t('pred_total_pool')}</span>
-            <span>${(p.bets || []).length} ${lang === 'fr' ? 'paris' : 'bets'}</span>
+            <span>${(p.bets || []).length} ${lang === 'fr' ? 'pronostics' : 'picks'}</span>
           </div>
 
           <div class="pred-split-bar-box">
@@ -1312,7 +1312,7 @@ function placePredictionBetAction(predId, optId, amount = 5) {
     if (res.reason === 'insufficient_coins') {
       remoToast(t('pred_err_coins'), 'warn');
     } else {
-      remoToast('⚠️ Error placing bet.', 'warn');
+      remoToast('⚠️ Error saving prediction.', 'warn');
     }
     return;
   }
@@ -2671,7 +2671,7 @@ function renderPassportView() {
         💌 ${lang === 'fr' ? 'Mes Discussions' : 'My Messages'} (${partnerList.length})
       </button>
       <button type="button" class="fchip ${activeTab === 'stocks' ? 'active' : ''}" onclick="setPassportTab('stocks')">
-        📈 ${lang === 'fr' ? 'Bourse & Actions' : 'City Stocks'} (${totalSharesOwned})
+        ⭐ ${lang === 'fr' ? 'Pass Fans Villes' : 'City Fan Passes'} (${totalSharesOwned})
       </button>
       <button type="button" class="fchip ${activeTab === 'inventory' ? 'active' : ''}" onclick="setPassportTab('inventory')">
         🎴 ${lang === 'fr' ? 'Inventaire & Rames VIP' : 'Inventory & Styles'}
@@ -2811,39 +2811,39 @@ function renderPassportView() {
       `;
     }
   } else if (activeTab === 'stocks') {
-    // 📈 User City Stocks Portfolio
+    // ⭐ User City Fan Passes Collection
     html += `
       <div class="glass-box" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
           <div>
             <h3 style="font-family:'Orbitron',sans-serif;font-size:1.05rem;color:#10b981;margin:0;">
-              📈 ${lang === 'fr' ? 'Portefeuille d’Actions des Villes' : 'City Stock Portfolio'}
+              ⭐ ${lang === 'fr' ? 'Mes Pass Fans des Villes' : 'My City Fan Passes'}
             </h3>
             <p style="font-size:0.79rem;color:var(--muted);margin-top:3px;">
-              ${lang === 'fr' ? 'Vos investissements dans les villes du monde. Vendez quand le cours monte pour encaisser vos plus-values !' : 'Your investments in world cities. Sell when prices rise to cash in profits!'}
+              ${lang === 'fr' ? 'Vos soutiens aux villes du monde en points virtuels. Rendez un pass quand l’indice monte pour récupérer vos points bonus !' : 'Your virtual-point support for world cities. Return a pass when a city’s Fan Index rises to collect bonus points!'}
             </p>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <div style="padding:6px 14px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid #10b981;font-size:0.84rem;font-weight:900;color:#34d399;">
-              🪙 ${totalPortfolioValue.toLocaleString()} ${lang === 'fr' ? 'Valeur Totale' : 'Total Value'}
+              🪙 ${totalPortfolioValue.toLocaleString()} ${lang === 'fr' ? 'Points Totaux' : 'Total Points'}
             </div>
             <button type="button" class="btn-cyber" style="padding:7px 14px;font-size:0.8rem;" onclick="switchRemoView('exchange')">
-              🏛️ ${lang === 'fr' ? 'Bourse des Villes' : 'City Exchange'}
+              🏛️ ${lang === 'fr' ? 'Indice Fans Villes' : 'City Fan Board'}
             </button>
           </div>
         </div>
 
         ${ownedCityEntries.length === 0 ? `
           <div style="text-align:center;padding:40px 20px;background:rgba(255,255,255,0.02);border-radius:16px;border:1px dashed var(--border);">
-            <div style="font-size:2.6rem;margin-bottom:8px;">📈</div>
+            <div style="font-size:2.6rem;margin-bottom:8px;">⭐</div>
             <h4 style="font-family:'Orbitron',sans-serif;color:#fff;margin-bottom:6px;">
-              ${lang === 'fr' ? 'Vous ne possédez aucune action de ville' : 'No city shares owned yet'}
+              ${lang === 'fr' ? 'Vous ne possédez aucun Pass Fan de ville' : 'No city fan passes yet'}
             </h4>
             <p style="color:var(--muted);font-size:0.84rem;max-width:420px;margin:0 auto 14px;">
-              ${lang === 'fr' ? 'Investissez vos Pièces REMO dans vos villes favorites ($MTL, $KIV, $PAR, $BUH...) et devenez actionnaire officiel de leur rayonnement !' : 'Invest your REMO Coins in your favorite cities ($MTL, $KIV, $PAR, $BUH...) and become an official shareholder!'}
+              ${lang === 'fr' ? 'Soutenez vos villes favorites (#MTL, #KIV, #PAR, #BUH...) avec vos Pièces REMO virtuelles et devenez supporter officiel de leur rayonnement !' : 'Support your favorite cities (#MTL, #KIV, #PAR, #BUH...) with virtual REMO Coins and become an official supporter!'}
             </p>
             <button type="button" class="btn-cyber btn-gold" onclick="switchRemoView('exchange')">
-              📈 ${lang === 'fr' ? 'Acheter mes Premières Actions' : 'Buy My First City Shares'}
+              ⭐ ${lang === 'fr' ? 'Soutenir mes Premières Villes' : 'Get My First City Fan Passes'}
             </button>
           </div>
         ` : `
@@ -2858,7 +2858,7 @@ function renderPassportView() {
                 <div style="padding:14px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(16,185,129,0.35);display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;">
-                      <b style="font-size:1.02rem;color:#fff;">${c.flag} $${c.code}</b>
+                      <b style="font-size:1.02rem;color:#fff;">${c.flag} #${c.code}</b>
                       <span style="color:#10b981;font-weight:900;font-size:0.92rem;">🪙 ${currentPrice}</span>
                     </div>
                     <div style="font-weight:800;font-size:0.86rem;color:#7dd3fc;margin-top:2px;">
@@ -2868,17 +2868,17 @@ function renderPassportView() {
                       ${mayor ? `👑 ${lang === 'fr' ? 'Maire' : 'Mayor'}: @${escapeHtmlStr(mayor.name)}` : ''}
                     </div>
                     <div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.3);display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;">
-                      <span style="color:#cbd5e1;">${lang === 'fr' ? 'Détenu :' : 'Owned:'} <b style="color:#fbbf24;font-size:0.95rem;">${count}</b></span>
+                      <span style="color:#cbd5e1;">${lang === 'fr' ? 'Pass détenus :' : 'Passes held:'} <b style="color:#fbbf24;font-size:0.95rem;">${count}</b></span>
                       <span style="color:#34d399;font-weight:900;">= 🪙 ${totalVal.toLocaleString()}</span>
                     </div>
                   </div>
 
                   <div style="display:flex;gap:6px;margin-top:4px;">
                     <button type="button" class="btn-cyber" style="flex:1;justify-content:center;padding:7px;font-size:0.78rem;" onclick="buyCityStockShare('${c.id}')">
-                      ➕ ${lang === 'fr' ? 'Acheter' : 'Buy (+1)'}
+                      ⭐ ${lang === 'fr' ? '+1 Pass' : '+1 Pass'}
                     </button>
                     <button type="button" class="btn-cyber btn-gold" style="flex:1;justify-content:center;padding:7px;font-size:0.78rem;" onclick="sellCityStockShare('${c.id}')">
-                      💰 ${lang === 'fr' ? 'Vendre' : 'Sell (-1)'}
+                      ↩️ ${lang === 'fr' ? 'Rendre (-1)' : 'Return (-1)'}
                     </button>
                   </div>
                 </div>
@@ -5058,7 +5058,7 @@ if (!window._aucTickerInit) {
   setInterval(updateLiveAuctionCountdowns, 1000);
 }
 
-/* ── 5B. AAA 4D CASINO HOLOGRAPHIC LUCKY WHEEL (8 SLICES + REAL PHYSICS + SOUND) ── */
+/* ── 5B. AAA 4D HOLOGRAPHIC DAILY BONUS WHEEL (8 SLICES + 100% FREE DAILY SPIN) ── */
 const REMO_WHEEL_SLICES = [
   { id: 'c40', type: 'coins', val: 40, icon: '🪙', label_en: '+40 COINS', label_fr: '+40 PIÈCES', color: '#4f46e5' },
   { id: 'card_rare', type: 'card', rarity: 'Rare', icon: '🎴', label_en: 'RARE CARD', label_fr: 'CARTE RARE', color: '#ec4899' },
@@ -5067,7 +5067,7 @@ const REMO_WHEEL_SLICES = [
   { id: 'c75', type: 'coins', val: 75, icon: '⚡', label_en: '+75 COINS', label_fr: '+75 PIÈCES', color: '#0284c7' },
   { id: 'c250', type: 'coins', val: 250, icon: '🔥', label_en: '+250 COINS', label_fr: '+250 PIÈCES', color: '#d97706' },
   { id: 'card_epic', type: 'card', rarity: 'Epic', icon: '🃏', label_en: 'EPIC CARD', label_fr: 'CARTE ÉPIQUE', color: '#e11d48' },
-  { id: 'c500', type: 'coins', val: 500, icon: '👑', label_en: '+500 JACKPOT', label_fr: '+500 JACKPOT', color: '#b45309' }
+  { id: 'c500', type: 'coins', val: 500, icon: '👑', label_en: '+500 BONUS', label_fr: '+500 BONUS', color: '#b45309' }
 ];
 
 let wheelCurrentAngle = 0;
@@ -5088,7 +5088,7 @@ function drawLuckyWheelCanvas(angleRad = wheelCurrentAngle) {
 
   ctx.clearRect(0, 0, W, H);
 
-  // 1. Metallic Gold Casino Outer Bezel
+  // 1. Metallic Gold Outer Bezel
   const bezelGrad = ctx.createLinearGradient(0, 0, W, H);
   bezelGrad.addColorStop(0, '#fde047');
   bezelGrad.addColorStop(0.5, '#d97706');
@@ -5103,7 +5103,7 @@ function drawLuckyWheelCanvas(angleRad = wheelCurrentAngle) {
   ctx.fillStyle = '#070b19';
   ctx.fill();
 
-  // 2. 24 Glowing Casino Rim Bulbs
+  // 2. 24 Glowing Rim Bulbs
   for (let b = 0; b < 24; b++) {
     const ba = (b / 24) * Math.PI * 2;
     const bx = cx + Math.cos(ba) * ((outerR + wheelR + 6) / 2);
@@ -5189,7 +5189,7 @@ function renderWheelView() {
     freeBtn.textContent = isAdm
       ? '👑 ADMIN FREE SPIN'
       : usedFree
-        ? (lang === 'fr' ? '⏳ Tour gratuit utilisé (Retourner 50 🪙)' : '⏳ Free Spin Used Today (Try 50 🪙)')
+        ? (lang === 'fr' ? '⏳ Tour gratuit utilisé — Revenez demain !' : '⏳ Free Daily Spin Used — Come Back Tomorrow!')
         : t('wheel_spin_btn');
   }
 
@@ -5198,7 +5198,7 @@ function renderWheelView() {
     const hist = REMO_STORE.state.wheelHistory || [
       { user: 'Elena_KIV', flag: '🇲🇩', prize: '🌌 MYTHIC 4D CARD' },
       { user: 'Lucas_Paris', flag: '🇫🇷', prize: '🔥 +250 🪙' },
-      { user: 'REMO Founder', flag: '🇨🇦', prize: '👑 +500 JACKPOT' }
+      { user: 'REMO Founder', flag: '🇨🇦', prize: '👑 +500 BONUS' }
     ];
     histBox.innerHTML = hist.slice(0, 5).map((h) => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.04);">
@@ -5209,33 +5209,31 @@ function renderWheelView() {
   }
 }
 
-function spinLuckyWheel(paid = false) {
+function spinLuckyWheel() {
   if (wheelSpinning) return;
   const lang = REMO_I18N.getLang();
   const isAdm = REMO_STORE.isAdminUnlocked();
   const u = REMO_STORE.getCurrentUser() || REMO_STORE.ensureGuestOrCitizen('Lucky Citizen', '', 'montreal');
 
+  // Strictly 100% free 1x/day bonus spin for citizens (zero paid coin wagering)
   if (!isAdm) {
-    if (!paid) {
-      const today = new Date().toISOString().slice(0, 10);
-      if (localStorage.getItem('remo_wheel_day') === today) {
-        remoToast(lang === 'fr' ? 'Tour gratuit déjà utilisé aujourd’hui — essayez pour 50 🪙 !' : 'Free daily spin used — click Spin Again (50 🪙)!');
-        return;
-      }
-      localStorage.setItem('remo_wheel_day', today);
-    } else {
-      if (!REMO_STORE.addCoins(u.uid, -50, 0)) {
-        remoToast(lang === 'fr' ? '50 Pièces REMO requises !' : '50 REMO Coins required!');
-        return;
-      }
+    const today = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem('remo_wheel_day') === today) {
+      remoToast(
+        lang === 'fr'
+          ? '⏳ Tour bonus gratuit déjà utilisé aujourd’hui — revenez demain !'
+          : '⏳ Free daily bonus spin already used today — come back tomorrow!'
+      );
+      return;
     }
+    localStorage.setItem('remo_wheel_day', today);
   }
 
   wheelSpinning = true;
   const winBanner = document.getElementById('wheelWinBanner');
   if (winBanner) winBanner.style.display = 'none';
 
-  // Weighted fair casino probabilities across all 8 slices
+  // Weighted fair bonus probabilities across all 8 slices
   const weights = [20, 14, 18, 6, 18, 10, 9, 5];
   const totalW = weights.reduce((a, b) => a + b, 0);
   let r = Math.random() * totalW;
@@ -5262,7 +5260,7 @@ function spinLuckyWheel(paid = false) {
 
   const animateWheel = (now) => {
     const p = Math.min(1, (now - t0) / duration);
-    const ease = 1 - Math.pow(1 - p, 4); // Smooth casino quartic deceleration
+    const ease = 1 - Math.pow(1 - p, 4); // Smooth quartic deceleration
     wheelCurrentAngle = startAngle + (endAngle - startAngle) * ease;
 
     // Detect slice crossing under 12 o'clock for crisp mechanical tick & needle bounce!

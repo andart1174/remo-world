@@ -11025,7 +11025,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes >550 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '185';
+const REMO_ASSET_VER = '186';
 
 let _remoLeafletPromise = null;
 function ensureLeafletLoaded() {
@@ -12437,7 +12437,7 @@ function redeemPromoCodeInput(inputId) {
   );
 }
 
-/* ── 🎯 REMO CITY BOUNTIES™ (Paid Creator Missions) ── */
+/* ── 🎯 REMO CITY QUESTS™ (Community Challenges) ── */
 function renderBountiesView() {
   const box = document.getElementById('bountiesListContainer');
   if (!box) return;
@@ -12486,9 +12486,9 @@ function openCreateBountyPrompt() {
   const lang = REMO_I18N.getLang();
   const isAdm = REMO_STORE.isAdminUnlocked();
   const u = REMO_STORE.getCurrentUser() || REMO_STORE.ensureGuestOrCitizen('Creator', '', 'montreal');
-  const title = prompt(lang === 'fr' ? 'Décrivez la mission (Photo, Vidéo 60s ou Code HTML) :' : 'Describe the mission (Photo, 60s Video or HTML App):');
+  const title = prompt(lang === 'fr' ? 'Décrivez la mission (Photo ou Vidéo 60s) :' : 'Describe the city quest (Photo or 60s Video):');
   if (!title || !title.trim()) return;
-  const reward = Math.max(50, Number(prompt(lang === 'fr' ? 'Récompense en Pièces REMO :' : 'Prize in REMO Coins:', '300') || 0));
+  const reward = Math.max(50, Number(prompt(lang === 'fr' ? 'Bonus en Pièces REMO virtuelles :' : 'Virtual REMO Coin bonus:', '300') || 0));
 
   if (!isAdm && !REMO_STORE.addCoins(u.uid, -reward, 15)) {
     remoToast(lang === 'fr' ? 'Pièces REMO insuffisantes !' : 'Not enough REMO Coins!');
@@ -12510,7 +12510,7 @@ function openCreateBountyPrompt() {
   });
   REMO_STORE.save(true, 'bounty_new');
   renderBountiesView();
-  remoToast(lang === 'fr' ? `🎯 Mission (+${reward} 🪙) publiée !` : `🎯 Bounty (+${reward} 🪙) launched!`, 'fanfare');
+  remoToast(lang === 'fr' ? `🎯 Mission (+${reward} 🪙) publiée !` : `🎯 City Quest (+${reward} 🪙) launched!`, 'fanfare');
 }
 
 function submitBountyClaim(bountyId) {
@@ -12518,7 +12518,7 @@ function submitBountyClaim(bountyId) {
   const u = REMO_STORE.getCurrentUser() || REMO_STORE.ensureGuestOrCitizen('Creator', '', 'montreal');
   const b = (REMO_STORE.state.bounties || []).find((x) => x.id === bountyId);
   if (!b || b.status === 'paid') return;
-  const note = prompt(lang === 'fr' ? 'Lien ou titre de votre post (Photo/Vidéo/HTML) pour cette mission :' : 'Title or #hashtag of your Photo/60s Video/HTML post for this bounty:');
+  const note = prompt(lang === 'fr' ? 'Lien ou titre de votre post (Photo / Vidéo 60s) pour cette mission :' : 'Title or #hashtag of your Photo / 60s Video post for this quest:');
   if (!note || !note.trim()) return;
   b.submissions = b.submissions || [];
   b.submissions.push({ uid: u.uid, userName: u.name, note: note.trim(), ts: Date.now() });
@@ -12535,12 +12535,12 @@ function approveBountyWinner(bountyId, subIdx) {
   const win = b.submissions[subIdx];
   b.status = 'paid';
   b.winnerName = win.userName;
-  REMO_STORE.adminAdjustUserCoins(win.uid, 'add', b.reward, `🏆 Bounty Winner: ${b.title_en}`);
+  REMO_STORE.adminAdjustUserCoins(win.uid, 'add', b.reward, `🏆 Quest Winner: ${b.title_en}`);
   REMO_STORE.addCityScore(b.cityId, 60);
   REMO_STORE.save(true, 'bounty_paid');
   spawnRemoCoinsFX(15);
   renderBountiesView();
-  remoToast(`🏆 Paid +${b.reward} 🪙 to @${win.userName}!`, 'fanfare');
+  remoToast(`🏆 Awarded +${b.reward} 🪙 to @${win.userName}!`, 'fanfare');
 }
 
 function adminDeleteBounty(bountyId) {
@@ -12550,7 +12550,7 @@ function adminDeleteBounty(bountyId) {
   renderBountiesView();
 }
 
-/* ── 📈 REMO WORLD CITY STOCK EXCHANGE™ ($MTL, $KIV, $PAR, $TYO...) ── */
+/* ── ⭐ REMO WORLD CITY FAN BOARD™ (#MTL, #KIV, #PAR, #TYO...) ── */
 function renderCityExchangeView() {
   const grid = document.getElementById('cityExchangeGrid');
   if (!grid) return;
@@ -12566,18 +12566,18 @@ function renderCityExchangeView() {
     return `
       <div class="stock-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b style="font-size:0.95rem;">${c.flag} $${c.code}</b>
+          <b style="font-size:0.95rem;">${c.flag} #${c.code}</b>
           <span style="color:#10b981;font-weight:900;font-size:0.9rem;">🪙 ${price}</span>
         </div>
         <div style="font-size:0.78rem;color:#cbd5e1;font-weight:700;">${getCityName(c, lang)}</div>
         <div style="font-size:0.7rem;color:var(--muted);">
-          ${mayor ? `👑 ${t('mayor_badge')}: @${escapeHtmlStr(mayor.name)}` : '—'} · Owned: <b style="color:#fbbf24;">${owned}</b>
+          ${mayor ? `👑 ${t('mayor_badge')}: @${escapeHtmlStr(mayor.name)}` : '—'} · ${lang === 'fr' ? 'Pass' : 'Passes'}: <b style="color:#fbbf24;">${owned}</b>
         </div>
         <div style="display:flex;gap:6px;margin-top:4px;">
           <button class="pact-btn" style="flex:1;justify-content:center;border-color:#10b981;color:#34d399;" onclick="buyCityStockShare('${c.id}')">${t('exchange_buy_btn')}</button>
           <button class="pact-btn" style="flex:1;justify-content:center;" onclick="sellCityStockShare('${c.id}')">${t('exchange_sell_btn')}</button>
         </div>
-        ${isAdm ? `<button class="adm-pbtn gold" style="width:100%;margin-top:4px;" onclick="adminBoomCityStock('${c.id}')">🚀 Admin Bull Boom (+500 PTS)</button>` : ''}
+        ${isAdm ? `<button class="adm-pbtn gold" style="width:100%;margin-top:4px;" onclick="adminBoomCityStock('${c.id}')">🚀 Admin City Surge (+500 PTS)</button>` : ''}
       </div>
     `;
   }).join('');
@@ -12585,22 +12585,22 @@ function renderCityExchangeView() {
 
 function buyCityStockShare(cityId) {
   const lang = REMO_I18N.getLang();
-  const u = REMO_STORE.getCurrentUser() || REMO_STORE.ensureGuestOrCitizen('Investor', '', cityId);
+  const u = REMO_STORE.getCurrentUser() || REMO_STORE.ensureGuestOrCitizen('Supporter', '', cityId);
   const price = REMO_STORE.getCitySharePrice(cityId);
   if (!REMO_STORE.addCoins(u.uid, -price, 0)) {
-    remoToast(lang === 'fr' ? `Il vous faut ${price} 🪙 pour acheter 1 action !` : `Need ${price} 🪙 to buy 1 share!`);
+    remoToast(lang === 'fr' ? `Il vous faut ${price} 🪙 pour soutenir cette ville (+1 Pass Fan) !` : `Need ${price} 🪙 for 1 City Fan Pass!`);
     return;
   }
   REMO_STORE.state.cityPortfolios = REMO_STORE.state.cityPortfolios || {};
   REMO_STORE.state.cityPortfolios[u.uid] = REMO_STORE.state.cityPortfolios[u.uid] || {};
   REMO_STORE.state.cityPortfolios[u.uid][cityId] = (REMO_STORE.state.cityPortfolios[u.uid][cityId] || 0) + 1;
-  REMO_STORE.addCityScore(cityId, 35); // Buying pushes share value up!
+  REMO_STORE.addCityScore(cityId, 35); // Supporting a city boosts its Fan Index!
   REMO_STORE.save(true, 'city_stock_buy');
   syncHeaderAndSidebars();
   renderCityExchangeView();
   if (typeof renderPassportView === 'function') renderPassportView();
   const c = getCityById(cityId);
-  remoToast(`📈 +1 $${c.code} Share acquired!`, 'coin');
+  remoToast(lang === 'fr' ? `⭐ +1 Pass Fan #${c.code} activé !` : `⭐ +1 #${c.code} City Fan Pass unlocked!`, 'coin');
 }
 
 function sellCityStockShare(cityId) {
@@ -12609,26 +12609,26 @@ function sellCityStockShare(cityId) {
   if (!u) { openAuthModal(); return; }
   const port = (REMO_STORE.state.cityPortfolios && REMO_STORE.state.cityPortfolios[u.uid]) || {};
   if (!port[cityId] || port[cityId] <= 0) {
-    remoToast(lang === 'fr' ? 'Vous ne possédez aucune action de cette ville.' : 'You own 0 shares of this city.');
+    remoToast(lang === 'fr' ? 'Vous ne possédez aucun Pass Fan de cette ville.' : 'You hold 0 Fan Passes for this city.');
     return;
   }
   const price = REMO_STORE.getCitySharePrice(cityId);
   port[cityId] -= 1;
-  REMO_STORE.creditSystemCoins(u.uid, price, 'City Stock Sale', 50000);
+  REMO_STORE.creditSystemCoins(u.uid, price, 'City Fan Pass Return', 50000);
   REMO_STORE.save(true, 'city_stock_sell');
   spawnRemoCoinsFX(6);
   syncHeaderAndSidebars();
   renderCityExchangeView();
   if (typeof renderPassportView === 'function') renderPassportView();
   const c = getCityById(cityId);
-  remoToast(`💰 Sold 1 $${c.code} Share for +${price} 🪙!`, 'coin');
+  remoToast(lang === 'fr' ? `🪙 1 Pass Fan #${c.code} rendu (+${price} 🪙) !` : `🪙 Returned 1 #${c.code} Fan Pass (+${price} 🪙)!`, 'coin');
 }
 
 function adminBoomCityStock(cityId) {
   if (!REMO_STORE.isAdminUnlocked()) return;
   REMO_STORE.addCityScore(cityId, 500);
   renderCityExchangeView();
-  remoToast('🚀 Bull Market Boom (+500 PTS)!', 'fanfare');
+  remoToast('🚀 City Fan Surge (+500 PTS)!', 'fanfare');
 }
 
 function focusCityOnRadar(cityId) {
@@ -12867,7 +12867,7 @@ function buyOrEquipVipItem(itemId) {
 
   u.ownedShopItems = u.ownedShopItems || [];
 
-  // 1. Real-World / VIP Perks & Vouchers
+  // 1. 100% Digital VIP Perks & Passes
   if (it.category === 'perk') {
     if (!isAdm && !REMO_STORE.addCoins(u.uid, -it.price, 25)) {
       remoToast(lang === 'fr' ? `Il vous faut ${it.price} 🪙 Pièces REMO !` : `Need ${it.price} 🪙 REMO Coins!`);
@@ -12881,12 +12881,14 @@ function buyOrEquipVipItem(itemId) {
       uid: u.uid,
       userName: u.name,
       itemName: lang === 'fr' ? (it.name_fr || it.name_en) : it.name_en,
-      status: 'pending',
+      status: (it.id === 'perk_mythic_pack' || it.id === 'perk_founder_emblem') ? 'delivered' : 'pending',
       ts: Date.now()
     });
-    if (it.id === 'perk_mythic_pack') {
+    if (it.id === 'perk_mythic_pack' || it.id === 'perk_founder_emblem') {
       const minted = REMO_STORE.mintCardForUser(u.uid, u.homeCity || 'montreal', 'Mythic 4D', true, {
-        subtitle: `VIP FOUNDER EDITION · ${ticketCode}`
+        subtitle: it.id === 'perk_founder_emblem'
+          ? `SOVEREIGN 4D COLLECTOR EMBLEM · ${ticketCode}`
+          : `VIP FOUNDER EDITION · ${ticketCode}`
       });
       inspectCardModal(minted);
     }
@@ -12896,8 +12898,8 @@ function buyOrEquipVipItem(itemId) {
     renderVipShopView();
     remoToast(
       lang === 'fr'
-        ? `🎟️ Voucher ${ticketCode} activé et transmis à l’Admin !`
-        : `🎟️ VIP Voucher ${ticketCode} unlocked & sent to Founder!`,
+        ? `🎟️ Pass numérique VIP ${ticketCode} débloqué !`
+        : `🎟️ Digital VIP Pass ${ticketCode} unlocked!`,
       'fanfare'
     );
     return;
@@ -12928,7 +12930,7 @@ function buyOrEquipVipItem(itemId) {
 function adminCreateVipShopItemPrompt() {
   if (!REMO_STORE.isAdminUnlocked()) return;
   const lang = REMO_I18N.getLang();
-  const title = prompt(lang === 'fr' ? 'Nom du nouvel article / voucher VIP :' : 'New VIP Store Item / Real Voucher Title:');
+  const title = prompt(lang === 'fr' ? 'Nom du nouvel article / pass numérique VIP :' : 'New Digital VIP Store Item / Pass Title:');
   if (!title || !title.trim()) return;
   const price = Math.max(10, Number(prompt(lang === 'fr' ? 'Prix en Pièces REMO (🪙) :' : 'Price in REMO Coins (🪙):', '500') || 500));
   const desc = prompt(
@@ -19009,7 +19011,7 @@ function renderFeedActiveContestsBanner() {
     activePills.push(`⏳ ${ws.monumentVault.sealed ? (isFr ? 'Monument Scellé' : 'Sealed Monument') : (isFr ? '🔓 Monument Ouvert !' : '🔓 Monument Unsealed!')}`);
   }
   if (ws.creatorBourse && ws.creatorBourse.active) {
-    activePills.push(`📈 ${isFr ? 'Bourse Créateurs' : 'Creator Shares'}`);
+    activePills.push(`⭐ ${isFr ? 'Club Fans Créateurs' : 'Creator Fan Club'}`);
   }
 
   if (activePills.length === 0) {
@@ -19613,7 +19615,7 @@ function renderViralContestsView() {
           </div>
           <div style="text-align:right;">
             <span style="background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;font-weight:900;padding:5px 12px;border-radius:10px;font-size:0.82rem;">
-              🏆 Jackpot: +${Number(tr.jackpotCoins || 5000).toLocaleString()} 🪙
+              🏆 Bonus Pool: +${Number(tr.jackpotCoins || 5000).toLocaleString()} 🪙
             </span>
             <div style="font-size:0.75rem;color:#fde047;font-weight:800;margin-top:4px;">
               🌍 ${Number(tr.totalKm || 0).toLocaleString()} KM · ${visited.length}/${targetC} ${isFr ? 'Villes' : 'Cities'}
@@ -19645,7 +19647,7 @@ function renderViralContestsView() {
           </div>
         ` : `
           <div style="padding:10px;border-radius:12px;background:rgba(16,185,129,0.2);border:1px solid #10b981;color:#6ee7b7;font-weight:900;text-align:center;">
-            🎉 ${isFr ? 'Objectif Planétaire Atteint ! Tous les porteurs de la Flamme ont partagé le Grand Jackpot !' : 'Planetary Target Reached! All Torchbearers shared the Grand Jackpot!'}
+            🎉 ${isFr ? 'Objectif Planétaire Atteint ! Tous les porteurs de la Flamme ont partagé le Grand Bonus !' : 'Planetary Target Reached! All Torchbearers shared the Grand Bonus Pool!'}
           </div>
         `}
         ${_contestShareFootHtml('torchRelay', 'Pass the flame & invite global cities onto the 4D route!', 'Faites tourner la flamme 4D dans le monde entier !')}
@@ -19944,7 +19946,7 @@ function renderViralContestsView() {
     `;
   }
 
-  // 📈 7. CREATOR SHARES & FAN DIVIDENDS™
+  // ⭐ 7. CREATOR FAN CLUB & BONUS POINTS™
   const cb = ws.creatorBourse || {};
   let bourseHtml = '';
   if (cb.active) {
@@ -19957,7 +19959,7 @@ function renderViralContestsView() {
               ${escapeHtmlStr(t('ws_bourse_badge'))}
             </div>
             <h2 style="font-family:'Orbitron',sans-serif;font-size:1.08rem;color:#fff;margin:0;">
-              📈 ${isFr ? 'Investissez dans les Créateurs & Recevez des Dividendes !' : 'Invest in Creators & Earn Automatic Fan Dividends!'}
+              ⭐ ${isFr ? 'Soutenez les Créateurs & Gagnez des Points Bonus Fans !' : 'Support City Creators & Earn Fan Bonus Points!'}
             </h2>
           </div>
         </div>
@@ -19974,19 +19976,19 @@ function renderViralContestsView() {
                     <span style="font-family:'Orbitron',sans-serif;font-weight:900;color:#fde047;font-size:0.86rem;">${Number(st.sharePrice || 50)} 🪙</span>
                   </div>
                   <div style="font-size:0.74rem;color:#7dd3fc;margin-top:2px;">
-                    ${c.flag} ${escapeHtmlStr(getCityName(c, lang))} · ${isFr ? 'Mes parts :' : 'My shares:'} <strong style="color:#34d399;">${myShares}</strong>
+                    ${c.flag} ${escapeHtmlStr(getCityName(c, lang))} · ${isFr ? 'Mes Pass Fans :' : 'My Fan Passes:'} <strong style="color:#34d399;">${myShares}</strong>
                   </div>
                   ${st.lastDividendCoins ? `
-                    <div style="font-size:0.7rem;color:#fbbf24;margin-top:3px;">💎 ${isFr ? 'Dernier dividende' : 'Last dividend'}: +${st.lastDividendCoins} 🪙/part</div>
+                    <div style="font-size:0.7rem;color:#fbbf24;margin-top:3px;">💎 ${isFr ? 'Dernier bonus fan' : 'Last fan bonus'}: +${st.lastDividendCoins} 🪙/pass</div>
                   ` : ''}
                 </div>
                 <div style="display:flex;gap:6px;">
                   <button type="button" class="btn-cyber btn-gold" style="flex:1;justify-content:center;font-size:0.73rem;padding:6px;" onclick="citizenBuyCreatorShare('${st.creatorUid}')">
-                    📈 ${isFr ? 'Acheter' : 'Buy'} (${Number(st.sharePrice || 50)} 🪙)
+                    ⭐ ${isFr ? 'Soutenir' : 'Support'} (${Number(st.sharePrice || 50)} 🪙)
                   </button>
                   ${myShares > 0 ? `
                     <button type="button" class="btn-ghost" style="padding:6px 10px;font-size:0.73rem;" onclick="citizenSellCreatorShare('${st.creatorUid}')">
-                      💰 ${isFr ? 'Vendre' : 'Sell'}
+                      ↩️ ${isFr ? 'Rendre' : 'Release'}
                     </button>
                   ` : ''}
                 </div>
@@ -19994,7 +19996,7 @@ function renderViralContestsView() {
             `;
           }).join('')}
         </div>
-        ${_contestShareFootHtml('creatorBourse', 'Back local city creators & share Fan Dividends live!', 'Investissez dans vos créateurs locaux et partagez !')}
+        ${_contestShareFootHtml('creatorBourse', 'Support local city creators & earn Fan Bonus Points live!', 'Soutenez vos créateurs locaux et gagnez des Points Bonus !')}
       </div>
     `;
   }
@@ -20545,10 +20547,10 @@ function _getContestShareDescriptor(contestKey, entryId = '') {
     const cb = ws.creatorBourse || {};
     const st0 = (Array.isArray(cb.stocks) && cb.stocks[0]) || null;
     accent = '#38bdf8';
-    badge = '📈 CREATOR SHARES & DIVIDENDS™';
-    title = isFr ? 'Bourse des Créateurs REMO™' : 'REMO Creator Shares & Fan Dividends™';
-    prizeText = st0 ? `@${st0.creatorName} · ${Number(st0.sharePrice || 50)} 🪙` : '📈 FAN DIVIDENDS';
-    subtitle = isFr ? 'Soutenez les créateurs des villes & touchez des dividendes !' : 'Back city creators & earn automatic fan dividends!';
+    badge = '⭐ CREATOR FAN CLUB & BONUS™';
+    title = isFr ? 'Club Fans des Créateurs REMO™' : 'REMO Creator Fan Club & Bonus Points™';
+    prizeText = st0 ? `@${st0.creatorName} · ${Number(st0.sharePrice || 50)} 🪙` : '⭐ FAN BONUS';
+    subtitle = isFr ? 'Soutenez les créateurs des villes & recevez des points bonus !' : 'Support city creators & earn virtual fan bonus points!';
   }
 
   const shareText = `${badge}: ${title}\n${subtitle}${prizeText ? ` (${prizeText})` : ''}\n${isFr ? 'Rejoins & participe en direct sur REMO World 👉' : 'Join & vote live on REMO World 👉'}`;
@@ -20930,16 +20932,16 @@ function citizenBuyCreatorShare(creatorUid) {
   if (!res.ok) {
     remoToast(
       res.error === 'insufficient_coins'
-        ? (isFr ? `⚠️ Il vous faut ${res.price} 🪙 pour acheter cette part !` : `⚠️ You need ${res.price} 🪙 to buy this share!`)
-        : (isFr ? '⚠️ Achat indisponible.' : '⚠️ Purchase unavailable.')
+        ? (isFr ? `⚠️ Il vous faut ${res.price} 🪙 pour soutenir ce créateur !` : `⚠️ You need ${res.price} 🪙 for this Fan Pass!`)
+        : (isFr ? '⚠️ Action indisponible.' : '⚠️ Action unavailable.')
     );
     return;
   }
   RemoAudio.play('coin');
   remoToast(
     isFr
-      ? `📈 +1 Part achetée (${res.pricePaid} 🪙) ! Vous recevrez des dividendes automatiques !`
-      : `📈 +1 Share bought (${res.pricePaid} 🪙)! You now earn automatic Fan Dividends!`
+      ? `⭐ +1 Pass Fan activé (${res.pricePaid} 🪙) ! Vous recevrez les prochains bonus fans !`
+      : `⭐ +1 Creator Fan Pass unlocked (${res.pricePaid} 🪙)! You now earn Fan Bonus Points!`
   );
   syncHeaderAndSidebars();
   renderViralContestsView();
@@ -20953,8 +20955,8 @@ function citizenSellCreatorShare(creatorUid) {
   RemoAudio.play('coin');
   remoToast(
     isFr
-      ? `💰 1 Part vendue pour +${res.sellValue} 🪙 !`
-      : `💰 1 Share sold for +${res.sellValue} 🪙!`
+      ? `🪙 1 Pass Fan rendu (+${res.sellValue} 🪙) !`
+      : `🪙 1 Fan Pass returned (+${res.sellValue} 🪙)!`
   );
   syncHeaderAndSidebars();
   renderViralContestsView();
@@ -21592,7 +21594,7 @@ window.handleAmbassadorDiplomaPhotoUpload = handleAmbassadorDiplomaPhotoUpload;
 window.resetAmbassadorDiplomaPhoto = resetAmbassadorDiplomaPhoto;
 window.shareCityAmbassadorDiploma = shareCityAmbassadorDiploma;
 
-/* ── 🎟️ 24K GOLDEN CITY SCRATCH-CARD ENGINE (DAILY + SHARE-TO-UNLOCK #2) ── */
+/* ── 🎁 DAILY 24K GOLDEN BONUS CARD ENGINE (FREE DAILY + SHARE-TO-UNLOCK #2) ── */
 let _activeScratchPrize = null;
 let _scratchRevealed = false;
 let _scratchBound = false;
@@ -21614,7 +21616,7 @@ function rollGoldenScratchPrize(city, lang) {
       coins: 500,
       pts: 50,
       symbols: `${flag} ${flag} ${flag}`,
-      title: isFr ? '🏆 JACKPOT ROYAL : +500 🪙 !' : '🏆 ROYAL JACKPOT: +500 🪙!',
+      title: isFr ? '🏆 MÉGA BONUS ROYAL : +500 🪙 !' : '🏆 ROYAL MEGA BONUS: +500 🪙!',
       sub: isFr ? `🔥 +50 PTS pour ${cityName}` : `🔥 +50 PTS for ${cityName}`
     };
   }
@@ -21687,25 +21689,25 @@ function paintGoldenScratchFoilCanvas(isLockedTicket) {
   ctx.font = '900 18px system-ui, -apple-system, sans-serif';
   if (isLockedTicket) {
     ctx.fillText(
-      isFr ? '🔒 TICKET DU JOUR DÉJÀ UTILISÉ' : '🔒 DAILY TICKETS COMPLETED',
+      isFr ? '🔒 BONUS DU JOUR DÉJÀ RÉCLAMÉS' : '🔒 DAILY BONUS COMPLETED',
       W / 2,
       H / 2 - 6
     );
     ctx.font = '800 13px system-ui, -apple-system, sans-serif';
     ctx.fillText(
-      isFr ? 'Revenez demain pour 2 nouveaux Tickets d’Or !' : 'Come back tomorrow for 2 new Golden Tickets!',
+      isFr ? 'Revenez demain pour 2 nouvelles Cartes Bonus !' : 'Come back tomorrow for 2 new Golden Bonus Cards!',
       W / 2,
       H / 2 + 20
     );
   } else {
     ctx.fillText(
-      isFr ? '✨ GRATTEZ ICI (DOIGT / SOURIS) ✨' : '✨ SCRATCH HERE (FINGER / MOUSE) ✨',
+      isFr ? '✨ DÉVOILEZ ICI (DOIGT / SOURIS) ✨' : '✨ REVEAL HERE (FINGER / MOUSE) ✨',
       W / 2,
       H / 2 - 8
     );
     ctx.font = '800 13px system-ui, -apple-system, sans-serif';
     ctx.fillText(
-      isFr ? '🎟️ GAIN GARANTI : +35 À +500 🪙' : '🎟️ GUARANTEED PRIZE: +35 TO +500 🪙',
+      isFr ? '🎁 BONUS GRATUIT : +35 À +500 🪙' : '🎁 FREE DAILY BONUS: +35 TO +500 🪙',
       W / 2,
       H / 2 + 18
     );
@@ -21868,17 +21870,17 @@ function revealGoldenScratchCardPrize(isInstant) {
   const unlockBox = document.getElementById('goldenScratchShareUnlockBox');
 
   if (nextUsed === 1 && !sharedUnlocked) {
-    if (badge) badge.textContent = isFr ? '🎉 Ticket #1 Encaissé ! Débloquez le Ticket #2 ci-dessous :' : '🎉 Ticket #1 Claimed! Unlock Ticket #2 below:';
+    if (badge) badge.textContent = isFr ? '🎉 Bonus #1 Réclamé ! Débloquez le Bonus #2 ci-dessous :' : '🎉 Bonus #1 Claimed! Unlock Bonus #2 below:';
     if (unlockBox) unlockBox.style.display = 'block';
   } else {
-    if (badge) badge.textContent = isFr ? '✓ 2 / 2 Tickets d’Or encaissés aujourd’hui !' : '✓ 2 / 2 Golden Tickets claimed today!';
+    if (badge) badge.textContent = isFr ? '✓ 2 / 2 Cartes Bonus Dorées réclamées aujourd’hui !' : '✓ 2 / 2 Daily Golden Bonus Cards claimed today!';
     if (unlockBox) unlockBox.style.display = 'none';
   }
 
   remoToast(
     isFr
-      ? `🎟️ Bravo ! Vous avez gagné +${_activeScratchPrize.coins} 🪙 au Ticket d’Or !`
-      : `🎟️ Congrats! You won +${_activeScratchPrize.coins} 🪙 on the Golden Scratch-Card!`,
+      ? `🎁 Bravo ! Vous avez reçu +${_activeScratchPrize.coins} 🪙 sur la Carte Bonus Dorée !`
+      : `🎁 Congrats! You claimed +${_activeScratchPrize.coins} 🪙 on the Daily Golden Bonus Card!`,
     'fanfare'
   );
 }
@@ -21892,12 +21894,12 @@ async function shareToUnlockSecondScratchCard(platform) {
   const inviteCode = u.referralCode || `REMO-${u.passportNum || '0001'}`;
   const shareUrl = `https://remoworld.com/?ref=${encodeURIComponent(inviteCode)}&city=${encodeURIComponent(city.id)}`;
   const shareText = isFr
-    ? `🎟️ Je viens de gagner des Pièces d'Or au Ticket à Gratter 24K pour ${city.flag} ${cityName} sur REMO World ! Gratte ton ticket gratuit et reçois +100 🪙 avec mon code ${inviteCode} :`
-    : `🎟️ I just won Gold Coins on the 24K City Scratch-Card for ${city.flag} ${cityName} on REMO World! Scratch your free ticket & claim +100 🪙 with my code ${inviteCode}:`;
+    ? `🎁 Je viens de réclamer mon Bonus Doré 24K gratuit pour ${city.flag} ${cityName} sur REMO World ! Ouvre ta carte bonus gratuite et reçois +100 🪙 avec mon code ${inviteCode} :`
+    : `🎁 I just claimed my free 24K Daily Golden Bonus for ${city.flag} ${cityName} on REMO World! Reveal your free daily bonus card & claim +100 🪙 with my code ${inviteCode}:`;
 
   await REMO_SHARE_HUB.shareToNetwork(platform || 'facebook', {
     url: shareUrl,
-    title: `REMO World 24K Scratch-Card — ${cityName}`,
+    title: `REMO World 24K Daily Bonus — ${cityName}`,
     shareText,
     isFr,
     context: 'scratch',
@@ -21909,8 +21911,8 @@ async function shareToUnlockSecondScratchCard(platform) {
   openGoldenScratchModal();
   remoToast(
     isFr
-      ? '🔓 Ticket d’Or #2 Débloqué ! Grattez maintenant pour un 2e gain garanti !'
-      : '🔓 Golden Scratch-Card #2 Unlocked! Scratch now for your 2nd guaranteed win!',
+      ? '🔓 Carte Bonus Dorée #2 Débloquée ! Révélez votre 2e bonus quotidien gratuit !'
+      : '🔓 Daily Golden Bonus Card #2 Unlocked! Reveal your 2nd free daily bonus!',
     'fanfare'
   );
 }
@@ -22798,11 +22800,11 @@ function renderViralPromoTemplatesList() {
       text: `🎤 Artistes, DJ et créateurs de ${focusEntry.city.flag} ${cName} : représentez votre ville dans le Concours Musical Mondial REMO (extraits de 60s) ! Chaque vote rapporte +100 PTS à votre ville :\n🏆 Participez ou votez ici (+150 🪙 offerts) : ${targetUrl}`,
       url: targetUrl
     },
-    // 5. GOLD SCRATCH & 4D CARDS (2)
+    // 5. DAILY GOLDEN BONUS & 4D CARDS (2)
     {
       cat: 'gold',
-      badge: '🎟️ 13. Ticket à Gratter d’Or 24K Gratuit du Jour',
-      text: `🎟️ Grattez gratuitement votre Ticket d'Or 24K du jour sur REMO World et gagnez entre +35 et +500 🪙 Pièces d'Or pour ${focusEntry.city.flag} ${cName} ! ✨\n🎁 +150 🪙 supplémentaires offerts avec ce lien d'invitation VIP : ${targetUrl}`,
+      badge: '🎁 13. Carte Bonus Dorée 24K Gratuite du Jour',
+      text: `🎁 Révélez gratuitement votre Carte Bonus Dorée 24K du jour sur REMO World et recevez entre +35 et +500 🪙 points virtuels pour ${focusEntry.city.flag} ${cName} ! ✨\n🎁 +150 🪙 supplémentaires offerts avec ce lien d'invitation VIP : ${targetUrl}`,
       url: targetUrl
     },
     {
@@ -22901,11 +22903,11 @@ function renderViralPromoTemplatesList() {
       text: `🎤 Musicians, DJs & music fans from ${focusEntry.city.flag} ${cName}: represent your city in the REMO 60-Second World Music Contest! Every citizen vote adds +100 PTS to your city:\n🏆 Listen & vote here (+150 🪙 free gift): ${targetUrl}`,
       url: targetUrl
     },
-    // 5. GOLD SCRATCH & 4D CARDS (2)
+    // 5. DAILY GOLDEN BONUS & 4D CARDS (2)
     {
       cat: 'gold',
-      badge: '🎟️ 13. Free Daily 24K Golden City Scratch-Card',
-      text: `🎟️ Scratch your free daily 24K Golden City Ticket on REMO World and win between +35 and +500 🪙 Gold Coins for ${focusEntry.city.flag} ${cName}! ✨\n🎁 Plus get an instant +150 🪙 VIP Welcome Chest here: ${targetUrl}`,
+      badge: '🎁 13. Free Daily 24K Golden Bonus Card',
+      text: `🎁 Reveal your free daily 24K Golden Bonus Card on REMO World and claim between +35 and +500 🪙 virtual bonus points for ${focusEntry.city.flag} ${cName}! ✨\n🎁 Plus get an instant +150 🪙 VIP Welcome Chest here: ${targetUrl}`,
       url: targetUrl
     },
     {
