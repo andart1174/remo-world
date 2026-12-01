@@ -62,6 +62,18 @@ function initRemoRadarMap() {
   const el = document.getElementById('remoLeafletMap');
   if (!el) return;
   if (typeof L === 'undefined') {
+    if (typeof window.ensureLeafletLoaded === 'function') {
+      if (!window._remoLeafletPendingInit) {
+        window._remoLeafletPendingInit = true;
+        window.ensureLeafletLoaded().then((ok) => {
+          window._remoLeafletPendingInit = false;
+          if (ok && typeof L !== 'undefined') {
+            initRemoRadarMap();
+          }
+        });
+      }
+      return;
+    }
     if (!window._remoLeafletLoadBound) {
       window._remoLeafletLoadBound = true;
       window.addEventListener('load', () => {
@@ -141,6 +153,11 @@ function initRemoRadarMap() {
   setTimeout(() => { if (remoMap) remoMap.invalidateSize(); }, 350);
   renderRadarCityTeleportBar();
   refreshRadarMarkers();
+  if (window._pendingRadarCityId && remoMap) {
+    const targetId = window._pendingRadarCityId;
+    window._pendingRadarCityId = '';
+    teleportRadarCity(targetId);
+  }
 }
 
 function setRadarTileStyle(mode, chipEl = null) {
@@ -230,7 +247,12 @@ function renderRadarCityTeleportBar() {
 
 function teleportRadarCity(cityId) {
   const c = getCityById(cityId);
-  if (!c || !remoMap) return;
+  if (!c) return;
+  if (!remoMap) {
+    window._pendingRadarCityId = cityId;
+    initRemoRadarMap();
+    return;
+  }
   RemoAudio.play('click');
   remoMap.flyTo([c.lat, c.lng], 13, { duration: 1.2 });
 }

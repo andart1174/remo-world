@@ -106,7 +106,7 @@
     const isAdmUnlocked = REMO_STORE.isAdminUnlocked();
     const tr = (k, fallback) => (typeof t === 'function' ? t(k) : fallback);
 
-    // 1. Header Admin Buttons
+    // 1. Header Admin Button (Single compact 🛡️ Admin trigger — Full Admin Office lives inside Quick Modal & Left Sidebar)
     const hdrRight = document.querySelector('.header-right');
     if (hdrRight) {
       let godBtn = document.getElementById('hdrAdminGodBtn');
@@ -121,21 +121,8 @@
       }
       godBtn.style.display = 'inline-flex';
       godBtn.classList.toggle('active', isAdmUnlocked);
-      godBtn.textContent = isAdmUnlocked ? tr('btn_admin_mode_on', '👑 Admin ON') : tr('btn_admin_mode_off', '👑 Admin');
-
-      let officeLink = document.getElementById('hdrAdminOfficeLink');
-      if (!officeLink) {
-        officeLink = document.createElement('a');
-        officeLink.href = 'admin.html';
-        officeLink.className = 'btn-ghost hide-mobile';
-        officeLink.id = 'hdrAdminOfficeLink';
-        officeLink.setAttribute('data-remo-admin-injected', '1');
-        officeLink.setAttribute('data-i18n', 'btn_admin_office');
-        officeLink.style.cssText = 'border-color:rgba(251,191,36,0.5);color:#fbbf24;';
-        officeLink.textContent = tr('btn_admin_office', '🛡️ Admin Office');
-        hdrRight.appendChild(officeLink);
-      }
-      officeLink.style.display = 'inline-flex';
+      godBtn.title = tr('btn_admin_office', 'Admin Executive Studio & Office');
+      godBtn.textContent = isAdmUnlocked ? '🛡️ Admin' : '🛡️ Admin';
     }
 
     // 2. Left Sidebar Executive Control Box
@@ -154,9 +141,9 @@
       leftRail.appendChild(box);
     }
 
-    // 3. Feed Toolbar Promo Studio Chip
-    const feedChips = document.getElementById('feedModeChips');
-    const moreBtn = document.getElementById('btnToggleMoreFilters');
+    // 3. Feed Toolbar Promo Studio Chip (Placed inside + Filters drawer to keep main toolbar airy)
+    const moreSubrow = document.querySelector('#moreFeedFiltersWrap .more-feed-chips-subrow');
+    const feedChips = moreSubrow || document.getElementById('feedModeChips');
     if (feedChips && !document.getElementById('feedChipAdminPromoBtn')) {
       const chip = document.createElement('button');
       chip.type = 'button';
@@ -164,13 +151,12 @@
       chip.id = 'feedChipAdminPromoBtn';
       chip.setAttribute('data-remo-admin-injected', '1');
       chip.style.cssText = 'border-color:rgba(56,189,248,0.65);color:#7dd3fc;font-weight:900;';
-      chip.onclick = () => window.openViralPromoStudioModal && window.openViralPromoStudioModal();
+      chip.onclick = () => {
+        if (typeof toggleMoreFeedFilters === 'function') toggleMoreFeedFilters(false);
+        if (window.openViralPromoStudioModal) window.openViralPromoStudioModal();
+      };
       chip.innerHTML = `👑 <span data-i18n="promo_studio_chip">${tr('promo_studio_chip', '📣 Promo Studio')}</span>`;
-      if (moreBtn && moreBtn.parentNode === feedChips) {
-        feedChips.insertBefore(chip, moreBtn);
-      } else {
-        feedChips.appendChild(chip);
-      }
+      feedChips.insertBefore(chip, feedChips.firstChild);
     }
 
     // 4. Radar Admin Controls

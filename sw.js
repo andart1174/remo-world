@@ -3,13 +3,13 @@
    Offline Shell Caching + Native Push & Incoming Call Notifications
    ════════════════════════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'remo-pwa-v179';
+const CACHE_NAME = 'remo-pwa-v180';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './favicon.ico',
-  './css/remo-core.css?v=179',
+  './css/remo-core.css?v=180',
   './img/remo_icon_192.png',
   './img/apple-touch-icon.png',
   './img/remo_brand_coin.png',
@@ -17,13 +17,12 @@ const CORE_ASSETS = [
   './img/favicon-64x64.png',
   './img/remo_coin_front.png',
   './img/remo_coin_back_base.png',
-  './js/remo-i18n.js?v=179',
-  './js/remo-cities-data.js?v=179',
-  './js/remo-store.js?v=179',
-  './js/remo-card-engine.js?v=179',
-  './js/remo-radar-arena.js?v=179',
-  './js/remo-social-comms.js?v=179',
-  './js/remo-viral-studios.js?v=179'
+  './js/remo-i18n.js?v=180',
+  './js/remo-cities-data.js?v=180',
+  './js/remo-store.js?v=180',
+  './js/remo-card-engine.js?v=180',
+  './js/remo-radar-arena.js?v=180',
+  './js/remo-social-comms.js?v=180'
 ];
 
 self.addEventListener('install', (event) => {

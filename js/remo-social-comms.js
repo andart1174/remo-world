@@ -3828,8 +3828,16 @@ function renderSocialFeed(searchQuery = '', forceFull = false) {
     window._renderedFeedPostIds = [];
     window._renderedCardSigs = {};
     window._lastRenderedFeedSignature = 'empty_' + lang + '_' + filterKey;
-    grid.innerHTML = `<div class="glass-box" style="grid-column:1/-1;text-align:center;padding:40px;">
-      ${lang === 'fr' ? 'Aucun moment trouvé pour ce filtre. Soyez le premier à publier ! ✨' : 'No moments match this filter yet. Be the first to post! ✨'}
+    const isSubCatEmpty = Boolean(currentFeedMode === 'html' && window.currentLiveAppCategory && window.currentLiveAppCategory !== 'all');
+    const resetBtnHtml = isSubCatEmpty
+      ? `<button type="button" class="btn-cyber" style="margin-top:14px;" onclick="setLiveAppCategory('all', document.querySelector('#liveAppsCatChips .fchip:first-child'))">${lang === 'fr' ? '✨ Voir toutes les Live Apps' : '✨ Show All Live Apps'}</button>`
+      : (currentFeedMode !== 'all' || currentFeedCityFilter !== 'all' || Boolean(qStr.trim())
+        ? `<button type="button" class="btn-cyber" style="margin-top:14px;" onclick="setFeedMode('all', document.querySelector('#feedModeChips .fchip:first-child'))">${lang === 'fr' ? '🌍 Retour au fil Pour toi' : '🌍 Back to For You'}</button>`
+        : '');
+    grid.innerHTML = `<div class="glass-box feed-empty-state">
+      <div class="feed-empty-ic">${currentFeedMode === 'html' ? '✨' : (currentFeedMode === 'duets' ? '⚔️' : '🌍')}</div>
+      <div class="feed-empty-txt">${lang === 'fr' ? 'Aucun moment trouvé pour ce filtre pour le moment.' : 'No moments match this filter yet.'}</div>
+      ${resetBtnHtml}
     </div>`;
     renderFeedInfiniteSentinel(grid, 0, 0, lang);
     _syncFeedBackToTopPill();
@@ -11015,9 +11023,42 @@ async function userSignOutAction(reopenAuthModal = false) {
 }
 window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
-/* ── Lazy On-Demand Feature Engine Loader (Removes 377 KB from initial boot!) ── */
+/* ── Lazy On-Demand Feature Engine Loader (Removes >550 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '179';
+const REMO_ASSET_VER = '180';
+
+let _remoLeafletPromise = null;
+function ensureLeafletLoaded() {
+  if (typeof L !== 'undefined') return Promise.resolve(true);
+  if (_remoLeafletPromise) return _remoLeafletPromise;
+  _remoLeafletPromise = new Promise((resolve) => {
+    if (!document.querySelector('link[data-remo-leaflet-css]')) {
+      const lnk = document.createElement('link');
+      lnk.rel = 'stylesheet';
+      lnk.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      lnk.integrity = 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H';
+      lnk.crossOrigin = 'anonymous';
+      lnk.dataset.remoLeafletCss = '1';
+      document.head.appendChild(lnk);
+    }
+    const existing = document.querySelector('script[data-remo-leaflet-js]');
+    if (existing && existing.dataset.loaded === '1') {
+      resolve(typeof L !== 'undefined');
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
+    s.crossOrigin = 'anonymous';
+    s.async = true;
+    s.dataset.remoLeafletJs = '1';
+    s.onload = () => { s.dataset.loaded = '1'; resolve(typeof L !== 'undefined'); };
+    s.onerror = () => { _remoLeafletPromise = null; resolve(false); };
+    document.head.appendChild(s);
+  });
+  return _remoLeafletPromise;
+}
+window.ensureLeafletLoaded = ensureLeafletLoaded;
 
 function loadRemoEngineScript(srcRel) {
   if (_remoEnginePromises[srcRel]) return _remoEnginePromises[srcRel];
@@ -11051,6 +11092,10 @@ async function ensureRemoEngineLoaded(key) {
   }
   if (key === 'live_apps') {
     await loadRemoEngineScript('js/remo-live-apps.js');
+    return true;
+  }
+  if (key === 'viral_studios') {
+    await loadRemoEngineScript('js/remo-viral-studios.js');
     return true;
   }
   return false;
@@ -11106,6 +11151,26 @@ if (typeof window.setLiveAppCategory !== 'function') {
     });
   };
   window.setLiveAppCategory._isLazyStub = true;
+}
+if (typeof window.openTravelScoreModal !== 'function') {
+  window.openTravelScoreModal = function (...args) {
+    ensureRemoEngineLoaded('viral_studios').then(() => {
+      if (typeof window.openTravelScoreModal === 'function' && !window.openTravelScoreModal._isLazyStub) {
+        window.openTravelScoreModal(...args);
+      }
+    });
+  };
+  window.openTravelScoreModal._isLazyStub = true;
+}
+if (typeof window.openSoulCityModal !== 'function') {
+  window.openSoulCityModal = function (...args) {
+    ensureRemoEngineLoaded('viral_studios').then(() => {
+      if (typeof window.openSoulCityModal === 'function' && !window.openSoulCityModal._isLazyStub) {
+        window.openSoulCityModal(...args);
+      }
+    });
+  };
+  window.openSoulCityModal._isLazyStub = true;
 }
 
 function scheduleIdleEnginePrefetch() {
@@ -11516,15 +11581,6 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (e.key.toLowerCase() === 'g') switchRemoView('cards');
     else if (e.key.toLowerCase() === 'a') switchRemoView('arena');
   });
-
-  // 🌐 Holographic Onboarding Welcome Splash Screen (Only when explicitly requested via ?welcome=1 or ?onboarding=1)
-  if (params.has('welcome') || params.has('onboarding')) {
-    setTimeout(() => {
-      if (typeof showWelcomeSplashScreen === 'function') {
-        showWelcomeSplashScreen(true);
-      }
-    }, 400);
-  }
 });
 
 /* ── FEATURE 4: LIVE CITY WIDGET EMBED STUDIO CONTROLLER ── */
@@ -11755,7 +11811,7 @@ function ensureInlineAdminStudioLoaded(onReady) {
   }
   _remoAdminInlineLoading = true;
   const s = document.createElement('script');
-  s.src = 'js/remo-admin-inline.js?v=179';
+  s.src = 'js/remo-admin-inline.js?v=180';
   s.async = true;
   s.onload = () => {
     _remoAdminInlineLoading = false;
@@ -14107,87 +14163,9 @@ window.setRemoCoin3DAlloy = setRemoCoin3DAlloy;
 /* ══════════════════════════════════════════════════════════════════════
    🌐 HOLOGRAPHIC ONBOARDING WELCOME SPLASH SCREEN (3-SECOND VIRAL POP)
    ══════════════════════════════════════════════════════════════════════ */
-let welcomeSplashTimerInterval = null;
-let welcomeSplashTimeoutId = null;
-
-function showWelcomeSplashScreen(force = false) {
-  const splash = document.getElementById('remoWelcomeSplash');
-  if (!splash) return;
-
-  const params = new URLSearchParams(window.location.search);
-  const hasWelcomeParam = params.has('welcome') || params.has('onboarding');
-  const hasRefParam = params.has('ref');
-  const isDirectSeoEntry = params.get('from') === 'seo' || params.has('open') || params.has('post') || params.has('tv') || params.has('focus');
-  if (!force && (params.has('post') || params.has('tv') || params.has('focus') || (isDirectSeoEntry && !hasWelcomeParam && !hasRefParam))) {
-    localStorage.setItem('remo_welcome_splash_seen', '1');
-    return;
-  }
-  const alreadySeen = localStorage.getItem('remo_welcome_splash_seen');
-
-  if (!force && alreadySeen && !hasWelcomeParam && !hasRefParam) {
-    return;
-  }
-
-  const u = REMO_STORE.getCurrentUser() || REMO_STORE.ensureGuestOrCitizen('REMO Pioneer', '', 'montreal');
-  const pNumEl = document.getElementById('welcomeSplashPassportNum');
-  if (pNumEl) {
-    const rawNum = (u && u.passportNum) ? String(u.passportNum) : '0001';
-    pNumEl.textContent = rawNum.startsWith('#') ? rawNum : `#${rawNum}`;
-  }
-
-  if (typeof REMO_I18N !== 'undefined' && REMO_I18N.applyDOM) {
-    REMO_I18N.applyDOM(splash);
-  }
-
-  splash.classList.add('show');
-
-  // Spawn introductory burst of golden coins
-  if (typeof spawnRemoCoinsFX === 'function') {
-    setTimeout(() => spawnRemoCoinsFX(8), 250);
-  }
-
-  // 3-second animated countdown
-  let secondsLeft = 3;
-  const secEl = document.getElementById('welcomeSplashSeconds');
-  if (secEl) secEl.textContent = '3';
-
-  if (welcomeSplashTimerInterval) clearInterval(welcomeSplashTimerInterval);
-  if (welcomeSplashTimeoutId) clearTimeout(welcomeSplashTimeoutId);
-
-  welcomeSplashTimerInterval = setInterval(() => {
-    secondsLeft--;
-    if (secEl) secEl.textContent = Math.max(0, secondsLeft);
-    if (secondsLeft <= 0) {
-      clearInterval(welcomeSplashTimerInterval);
-      welcomeSplashTimerInterval = null;
-    }
-  }, 1000);
-
-  welcomeSplashTimeoutId = setTimeout(() => {
-    dismissWelcomeSplash();
-  }, 3500);
-}
-
-function dismissWelcomeSplash() {
-  const splash = document.getElementById('remoWelcomeSplash');
-  if (welcomeSplashTimerInterval) {
-    clearInterval(welcomeSplashTimerInterval);
-    welcomeSplashTimerInterval = null;
-  }
-  if (welcomeSplashTimeoutId) {
-    clearTimeout(welcomeSplashTimeoutId);
-    welcomeSplashTimeoutId = null;
-  }
-  if (splash) {
-    splash.classList.remove('show');
-  }
-  localStorage.setItem('remo_welcome_splash_seen', '1');
-
-  // Celebratory coins burst on entering the 4D world
-  if (typeof spawnRemoCoinsFX === 'function') {
-    spawnRemoCoinsFX(10);
-  }
-}
+/* Welcome splash retired in v180 for instant first-paint entry; no-op stubs preserved for backward safety */
+function showWelcomeSplashScreen() {}
+function dismissWelcomeSplash() {}
 
 window.showWelcomeSplashScreen = showWelcomeSplashScreen;
 window.dismissWelcomeSplash = dismissWelcomeSplash;
@@ -17087,6 +17065,7 @@ function _updateWorldSpotlightCountdownDOM() {
 }
 
 function handleWorldSpotlightMiniClick() {
+  if (typeof closeTopFeedDrawers === 'function') closeTopFeedDrawers();
   REMO_STORE.advanceWorldSpotlightIfNeeded();
   const ws = REMO_STORE.ensureWorldSpotlight();
   if (ws && ws.activeEntry && window._wspotLiveMinimized) {
