@@ -63,7 +63,7 @@
         <div class="eyebrow">🔒 CONFIDENTIALITÉ &amp; PROTECTION DES DONNÉES • CONFORME RGPD &amp; LOI 25</div>
         <h1>Politique de Confidentialité &amp; Protection Citoyenne</h1>
         <p class="lead">REMO World est conçu selon le principe de confidentialité dès la conception (*Privacy by Design*). Nous collectons le strict minimum nécessaire, sans aucun courtier publicitaire.</p>
-        <div class="meta-tag">Date d'effet : 3 novembre 2026 • Version 1.0</div>
+        <div class="meta-tag">Date d'effet : 1er décembre 2026 • Version 1.1</div>
       </section>
 
       <section class="doc-section">
@@ -95,8 +95,18 @@
       </section>
 
       <section class="doc-section">
-        <h2>3. Aucun Courtier Publicitaire Tiers</h2>
-        <p>REMO World ne vend, ne loue et ne commercialise aucune donnée personnelle auprès de régies publicitaires tierces. Nous n'utilisons aucun cookie de pistage intersites. Les données stockées sur votre appareil (*localStorage* et session Firebase) ont une finalité strictement technique pour maintenir votre session active et votre langue préférée.</p>
+        <h2>3. Aucun Courtier Publicitaire &amp; Analyse Optionnelle sur Consentement</h2>
+        <p>REMO World ne vend, ne loue et ne commercialise aucune donnée personnelle auprès de régies publicitaires tierces. Le stockage technique (<code>localStorage</code> et session Firebase) sert exclusivement à maintenir votre session active et votre langue préférée.</p>
+        <p>Afin d’améliorer les villes et outils les plus utiles, REMO World propose <strong>Google Analytics 4</strong> uniquement sur <strong>consentement explicite</strong> :</p>
+        <ul>
+          <li><strong>Aucun script avant votre accord :</strong> Google Analytics n’est jamais chargé tant que vous ne cliquez pas sur <em>« Accepter »</em>.</li>
+          <li><strong>Paramètres respectueux de la vie privée :</strong> Google Signals et la personnalisation publicitaire sont désactivés, et l’anonymisation IP est activée.</li>
+          <li><strong>Modification ou retrait en 1 clic :</strong> Vous pouvez modifier ou révoquer votre choix à tout moment ci-dessous (le refus désactive immédiatement la mesure et efface les cookies analytiques).</li>
+        </ul>
+        <div class="badge-highlight" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <span id="remoAnalyticsConsentStatus">Statut actuel : Chargement des préférences…</span>
+          <button type="button" class="pill" style="cursor:pointer;" onclick="if(window.REMO_ANALYTICS)window.REMO_ANALYTICS.reopenBanner()">⚙️ Gérer mes préférences d’analyse</button>
+        </div>
       </section>
 
       <section class="doc-section">
@@ -135,5 +145,6 @@
       </div>
     </footer>
   </div>
+<script defer src="../js/remo-analytics.js?v=1"></script>
 </body>
 </html>

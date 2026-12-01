@@ -63,7 +63,7 @@
         <div class="eyebrow">🔒 PRIVACY &amp; DATA PROTECTION • GDPR &amp; LAW 25 COMPLIANT</div>
         <h1>Privacy Policy &amp; Citizen Protection</h1>
         <p class="lead">REMO World is engineered with Privacy-by-Design. We collect the absolute minimum data required to deliver world city exploration, with zero advertising tracker brokers.</p>
-        <div class="meta-tag">Effective Date: November 3, 2026 • Version 1.0</div>
+        <div class="meta-tag">Effective Date: December 1, 2026 • Version 1.1</div>
       </section>
 
       <section class="doc-section">
@@ -95,8 +95,18 @@
       </section>
 
       <section class="doc-section">
-        <h2>3. Zero Third-Party Ad-Tracker Brokers</h2>
-        <p>REMO World does not sell, lease, or monetize your personal information with third-party advertising brokers or data harvesters. We do not use cross-site tracking cookies. Storage on your device (localStorage and Firebase session) is strictly functional for maintaining your logged-in state and language preferences.</p>
+        <h2>3. Zero Ad-Tracker Brokers &amp; Optional Consent-Based Analytics</h2>
+        <p>REMO World does not sell, lease, or monetize your personal information with third-party advertising brokers or data harvesters. Essential browser storage (<code>localStorage</code> and Firebase session) is used strictly to preserve your logged-in state and language preferences.</p>
+        <p>To understand which cities and tools help visitors most, REMO World uses <strong>Google Analytics 4</strong> strictly on an <strong>opt-in basis</strong>:</p>
+        <ul>
+          <li><strong>No tracking before consent:</strong> Google Analytics is never loaded unless you click <em>"Accept"</em> on the consent banner.</li>
+          <li><strong>Privacy-hardened settings:</strong> Google Signals and ad personalization are disabled, and IP anonymization is enabled.</li>
+          <li><strong>Change or revoke anytime:</strong> You can update or withdraw your analytics consent at any moment below (revoking immediately disables measurement and clears GA cookies).</li>
+        </ul>
+        <div class="badge-highlight" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <span id="remoAnalyticsConsentStatus">Current status: Loading preferences…</span>
+          <button type="button" class="pill" style="cursor:pointer;" onclick="if(window.REMO_ANALYTICS)window.REMO_ANALYTICS.reopenBanner()">⚙️ Manage Analytics Preferences</button>
+        </div>
       </section>
 
       <section class="doc-section">
@@ -135,5 +145,6 @@
       </div>
     </footer>
   </div>
+<script defer src="js/remo-analytics.js?v=1"></script>
 </body>
 </html>
