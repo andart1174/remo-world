@@ -2161,7 +2161,7 @@
         stIcon.innerHTML = _flagHtml(st, st.icon || '📻', 26, 18);
         stIcon.classList.toggle('is-live', Boolean(radio && radio.isPlaying));
       }
-      if (stName) stName.textContent = st.name || 'REMO Radio';
+      if (stName) stName.textContent = (lang === 'fr' ? (st.name_fr || st.name) : (st.name_en || st.name)) || 'REMO Radio';
       if (stDesc) {
         stDesc.textContent = (lang === 'fr'
           ? (st.desc_fr || st.genre_fr || st.desc_en || st.genre_en)
@@ -2176,7 +2176,10 @@
         ? radio.getStationsForCity(state.cityId)
         : radio.stations.filter((s) => s.cityId === state.cityId);
       const otherList = radio.stations.filter((s) => s.cityId !== state.cityId);
-      const optHtml = (s) => `<option value="${s.id}" ${s.id === curId ? 'selected' : ''}>${s.flag || s.icon || '📻'} ${_escapeHtml(s.name)}</option>`;
+      const optHtml = (s) => {
+        const lbl = (lang === 'fr' ? (s.name_fr || s.name) : (s.name_en || s.name)) || s.name || '';
+        return `<option value="${s.id}" ${s.id === curId ? 'selected' : ''}>${s.flag || s.icon || '📻'} ${_escapeHtml(lbl)}</option>`;
+      };
 
       let html = '';
       if (localList.length) {

@@ -119,6 +119,106 @@
     }));
   }
 
+  // ── 24 STREAM-ONLY PROTECTED CITY SIGNATURE ANTHEMS (REMOANT1 XOR -> Web Audio RAM) ──
+  const CITY_ANTHEM_CATALOG = {
+    montreal:   { en: 'Montréal · Midnight Mont-Royal (Anthem)',       fr: 'Montréal · Minuit au Mont-Royal (Hymne)',         den: 'Warm Rhodes, Felt Piano & real Québec Chickadee, Common Loon, Hermit Thrush & Barred Owl',     dfr: 'Rhodes, piano feutré & vrais oiseaux du Québec : Mésange, Plongeon huard, Grive et Chouette' },
+    chisinau:   { en: 'Chișinău · Valea Morilor Doina (Anthem)',       fr: 'Chișinău · Doina de Valea Morilor (Hymne)',       den: 'Moldovan Doina Strings, Felt Piano & real Nightingale, Blackbird, Skylark & Tree Frogs',       dfr: 'Cordes Doina moldaves, piano feutré & vrais Rossignol, Merle noir, Alouette et Rainettes' },
+    tokyo:      { en: 'Tokyo · Midnight Shibuya Garden (Anthem)',      fr: 'Tokyo · Jardin Nocturne de Shibuya (Hymne)',      den: 'Plucked Koto, Analog Juno Synthwave & real Japanese Uguisu, Evening Cicadas & Cranes',         dfr: 'Koto pincé, synthwave Juno & vrais Uguisu japonais, Cigales du soir et Grues en vol' },
+    bucharest:  { en: 'Bucharest · Carpathian Dusk (Anthem)',          fr: 'Bucarest · Crépuscule des Carpates (Hymne)',      den: 'Carpathian Strings, Concert Harp & real Skylark, Nightingale, Blackbird & Tawny Owl',          dfr: 'Cordes des Carpates, harpe & vrais Alouette, Rossignol, Merle noir et Chouette hulotte' },
+    paris:      { en: 'Paris · Jardin du Luxembourg (Anthem)',         fr: 'Paris · Jardin du Luxembourg (Hymne)',            den: 'French Rhodes, Nylon Guitar & real Eurasian Blackbird, Nightingale, Robin & City Dove',        dfr: 'Rhodes parisien, guitare nylon & vrais Merle noir, Rossignol, Rouge-gorge et Colombe' },
+    newyork:    { en: 'New York · Central Park Midnight (Anthem)',     fr: 'New York · Minuit à Central Park (Hymne)',        den: 'Smoky Jazz Rhodes, Upright Bass & real Wood Thrush, Red-tailed Hawk & Northern Cardinal',      dfr: 'Rhodes jazz, contrebasse & vrais Grive des bois, Buse à queue rousse et Cardinal rouge' },
+    london:     { en: 'London · Rainy Hyde Park (Anthem)',             fr: 'Londres · Hyde Park sous la Pluie (Hymne)',       den: 'Intimate Felt Piano, Velvet Strings & real European Robin, Blackbird & Tawny Owl',             dfr: 'Piano feutré, cordes & vrais Rouge-gorge, Merle noir, Rossignol et Chouette hulotte' },
+    rome:       { en: 'Rome · Golden Villa Borghese (Anthem)',         fr: 'Rome · Villa Borghèse Dorée (Hymne)',             den: 'Mediterranean Harp, Cinematic Strings & real Nightingale, Summer Cicadas & Sea Gulls',         dfr: 'Harpe méditerranéenne, cordes & vrais Rossignol, Cigales d’été, Merle noir et Goélands' },
+    dubai:      { en: 'Dubai · Golden Desert Oasis (Anthem)',          fr: 'Dubaï · Oasis Dorée du Désert (Hymne)',           den: 'Plucked Arabian Oud, Concert Harp & real Soaring Hawk, Oasis Songbirds & Cicadas',             dfr: 'Oud oriental pincé, harpe & vrais Faucon, Oiseaux d’oasis, Colombe et Cigales du désert' },
+    miami:      { en: 'Miami · Ocean Drive Sunset (Anthem)',           fr: 'Miami · Coucher de Soleil Ocean Drive (Hymne)',   den: 'Sunset Synthwave, Rhodes & real Atlantic Humpback & Orca Whales, Sea Gulls & Cardinal',        dfr: 'Synthwave crépusculaire, Rhodes & vraies Baleines à bosse, Orques, Goélands et Cardinal' },
+    barcelona:  { en: 'Barcelona · Barceloneta Sunset (Anthem)',       fr: 'Barcelone · Coucher à Barceloneta (Hymne)',       den: 'Spanish Nylon Guitar, Warm Rhodes & real Mediterranean Sea Gulls, Cicadas & Nightingale',      dfr: 'Guitare nylon espagnole, Rhodes & vrais Goélands méditerranéens, Cigales et Rossignol' },
+    toronto:    { en: 'Toronto · Lake Ontario Dawn (Anthem)',          fr: 'Toronto · Aube sur le Lac Ontario (Hymne)',       den: 'Morning Felt Piano, Rhodes & real Northern Cardinal, Common Loon & Wood Thrush',               dfr: 'Piano feutré matinal, Rhodes & vrais Cardinal rouge, Plongeon huard et Grive des bois' },
+    monaco:     { en: 'Monaco · Riviera Twilight (Anthem)',            fr: 'Monaco · Crépuscule sur la Riviera (Hymne)',      den: 'Riviera Concert Harp, Strings & real Sea Gulls, Summer Cicadas, Whales & Nightingale',         dfr: 'Harpe de la Riviera, cordes & vrais Goélands, Cigales d’été, Baleines et Rossignol' },
+    losangeles: { en: 'Los Angeles · Pacific Canyon Gold (Anthem)',    fr: 'Los Angeles · Or du Canyon Pacifique (Hymne)',    den: 'California Synthwave, Nylon Guitar & real Red-tailed Hawk, Pacific Whales & Hermit Thrush',    dfr: 'Synthwave californienne, guitare nylon & vrais Buse, Baleines du Pacifique et Grive' },
+    seoul:      { en: 'Seoul · Han River Midnight (Anthem)',           fr: 'Séoul · Minuit sur le Fleuve Han (Hymne)',        den: 'Plucked Koto, Soft Rhodes Lo-Fi & real Korean Magpie, Evening Cicadas, Uguisu & Cranes',       dfr: 'Koto pincé, Rhodes Lo-Fi & vrais Pie, Cigales du soir, Uguisu et Grues' },
+    geneva:     { en: 'Geneva · Lake Léman Crystal Dawn (Anthem)',     fr: 'Genève · Aube sur le Léman (Hymne)',              den: 'Alpine Concert Harp, Felt Piano & real Blackbird, Skylark, Nightingale & Tree Frogs',          dfr: 'Harpe alpine, piano feutré & vrais Merle noir, Alouette, Rossignol et Rainettes' },
+    singapore:  { en: 'Singapore · Gardens by the Bay (Anthem)',       fr: 'Singapour · Gardens by the Bay (Hymne)',          den: 'Tropical Concert Harp, Koto Sparkle & real Rainforest Cicadas, Songbirds & Tree Frogs',        dfr: 'Harpe tropicale, Koto & vraies Cigales équatoriales, Oiseaux chanteurs et Rainettes' },
+    sydney:     { en: 'Sydney · Harbour Sunrise (Anthem)',             fr: 'Sydney · Lever de Soleil sur la Baie (Hymne)',    den: 'Oceanic Harp, Felt Piano & real Laughing Kookaburra, Humpback, Blue & Orca Whales',            dfr: 'Harpe océanique, piano feutré & vrais Kookaburra rieur, Baleines bleues et à bosse' },
+    rio:        { en: 'Rio · Tijuca Bossa Sunset (Anthem)',            fr: 'Rio · Bossa de Tijuca au Crépuscule (Hymne)',     den: 'Authentic Bossa Nylon Guitar, Rhodes & real Brazilian Sabiá-laranjeira & Rainforest Life',     dfr: 'Guitare nylon Bossa Nova, Rhodes & vrais Sabiá brésilien, Cigales et Rainettes' },
+    istanbul:   { en: 'Istanbul · Bosphorus Golden Dusk (Anthem)',     fr: 'Istanbul · Crépuscule du Bosphore (Hymne)',       den: 'Bosphorus Plucked Oud, Strings & real Istanbul Cat Purr, Sea Gulls, Cicadas & Nightingale',    dfr: 'Oud du Bosphore, cordes & vrais Ronronnement de chat d’Istanbul, Goélands et Rossignol' },
+    berlin:     { en: 'Berlin · Tiergarten Nocturne (Anthem)',         fr: 'Berlin · Nocturne du Tiergarten (Hymne)',         den: 'Midnight Analog Synthwave, Felt Piano & real Tiergarten Nightingale, Blackbird & Owl',         dfr: 'Synthwave nocturne, piano feutré & vrais Rossignol du Tiergarten, Merle noir et Chouette' },
+    amsterdam:  { en: 'Amsterdam · Morning Canals (Anthem)',           fr: 'Amsterdam · Matin sur les Canaux (Hymne)',        den: 'Warm Rhodes, Nylon Guitar & real European Robin, Canal Gulls, Blackbird & Skylark',            dfr: 'Rhodes, guitare nylon & vrais Rouge-gorge, Goélands des canaux, Merle noir et Alouette' },
+    lisbon:     { en: 'Lisbon · Alfama Fado Twilight (Anthem)',        fr: 'Lisbonne · Crépuscule Fado d’Alfama (Hymne)',     den: 'Fado Nylon Guitar, Bowed Cello & real Atlantic Sea Gulls, Alfama Nightingale & Cicadas',       dfr: 'Guitare nylon Fado, violoncelle & vrais Goélands atlantiques, Rossignol et Cigales' },
+    cairo:      { en: 'Cairo · Nile Golden Horizon (Anthem)',          fr: 'Le Caire · Horizon Doré du Nil (Hymne)',          den: 'Egyptian Oud, Bowed Strings & real Nile Songbirds, African Elephant Rumble & Desert Hawk',     dfr: 'Oud égyptien, cordes & vrais Oiseaux du Nil, Éléphant d’Afrique, Faucon et Cigales' }
+  };
+
+  function _anthemHash32(cityId) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < cityId.length; i++) {
+      h ^= cityId.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function _unmaskAnthemStream(rawBuf, cityId) {
+    const bytes = new Uint8Array(rawBuf);
+    if (bytes.length < 16) throw new Error('Invalid protected stream');
+    const magic = 'REMOANT1';
+    for (let m = 0; m < 8; m++) {
+      if (bytes[m] !== magic.charCodeAt(m)) throw new Error('Stream signature mismatch');
+    }
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const salt = dv.getUint32(8, true);
+    let s = ((salt ^ _anthemHash32(cityId) ^ 0xA5C3F197) >>> 0) || 0x20260420;
+    const payloadLen = bytes.length - 12;
+    const out = new Uint8Array(payloadLen);
+    let i = 0;
+    while (i + 4 <= payloadLen) {
+      s ^= (s << 13) >>> 0;
+      s ^= (s >>> 17) >>> 0;
+      s ^= (s << 5) >>> 0;
+      const k = s >>> 0;
+      out[i]     = bytes[12 + i]     ^ (k & 0xff);
+      out[i + 1] = bytes[12 + i + 1] ^ ((k >>> 8) & 0xff);
+      out[i + 2] = bytes[12 + i + 2] ^ ((k >>> 16) & 0xff);
+      out[i + 3] = bytes[12 + i + 3] ^ ((k >>> 24) & 0xff);
+      i += 4;
+    }
+    if (i < payloadLen) {
+      s ^= (s << 13) >>> 0;
+      s ^= (s >>> 17) >>> 0;
+      s ^= (s << 5) >>> 0;
+      const k2 = s >>> 0;
+      for (let j = 0; i + j < payloadLen; j++) {
+        out[i + j] = bytes[12 + i + j] ^ ((k2 >>> (j * 8)) & 0xff);
+      }
+    }
+    return out.buffer;
+  }
+
+  function buildCityAnthemStations() {
+    const cities = (typeof window.getRemoCities === 'function') ? window.getRemoCities() : [];
+    const byId = new Map();
+    cities.forEach((c) => { if (c && c.id) byId.set(String(c.id).toLowerCase(), c); });
+    const out = [];
+    Object.keys(CITY_ANTHEM_CATALOG).forEach((cid) => {
+      const meta = CITY_ANTHEM_CATALOG[cid];
+      const c = byId.get(cid) || {};
+      out.push({
+        id: 'city_anthem_' + cid,
+        category: 'city',
+        kind: 'city_anthem',
+        anthemCityId: cid,
+        name: `🎼 ${meta.en}`,
+        name_en: `🎼 ${meta.en}`,
+        name_fr: `🎼 ${meta.fr}`,
+        desc_en: `${meta.den} · 100% REMO Protected Stream`,
+        desc_fr: `${meta.dfr} · Streaming Protégé 100% REMO`,
+        icon: c.flag || '🎼',
+        flag: c.flag || '🎼',
+        badge: 'ANTHEM · REAL WILDLIFE',
+        cityId: cid
+      });
+    });
+    return out;
+  }
+
   function buildCitySoundscapeStations() {
     const map = (window.REMO_AMBIENT && window.REMO_AMBIENT.cityMap) || {};
     const cities = (typeof window.getRemoCities === 'function') ? window.getRemoCities() : [];
@@ -160,10 +260,18 @@
       this.audioEl.preload = 'none';
 
       this.originalStations = buildOriginalStations();
-      this.cityStations = buildCitySoundscapeStations();
+      this.cityAnthemStations = buildCityAnthemStations();
+      this.cityStations = [...this.cityAnthemStations, ...buildCitySoundscapeStations()];
       this.officialTracks = [];      // Public REMO Official MP3 playlist (Admin-uploaded only)
       this.adminPrivateStations = []; // Strictly Admin-only private bookmarks (Firestore remo_admin_private)
       this.stations = [...this.originalStations, ...this.cityStations];
+
+      // Stream-only Web Audio RAM playback state for Protected City Anthems (.rem)
+      this._anthemCtx = null;
+      this._anthemGain = null;
+      this._anthemSource = null;
+      this._anthemBufferCache = new Map();
+      this._anthemPlayToken = 0;
 
       this.currentCategory = 'vibe'; // 'vibe' | 'city' | 'jukebox' | 'admin_fm'
       this.searchQuery = '';
@@ -439,6 +547,86 @@
       const clamped = Math.max(0, Math.min(1, target));
       try { this.audioEl.volume = clamped; } catch (_) {}
       try { if (this.synth) this.synth.setVolume(clamped); } catch (_) {}
+      try {
+        if (this._anthemGain && this._anthemCtx) {
+          this._anthemGain.gain.setTargetAtTime(clamped, this._anthemCtx.currentTime, 0.04);
+        }
+      } catch (_) {}
+    }
+
+    _stopAnthemSource() {
+      this._anthemPlayToken++;
+      if (this._anthemSource) {
+        try { this._anthemSource.onended = null; this._anthemSource.stop(); } catch (_) {}
+        try { this._anthemSource.disconnect(); } catch (_) {}
+        this._anthemSource = null;
+      }
+    }
+
+    async _playCityAnthem(cityId) {
+      const cid = String(cityId || '').toLowerCase();
+      if (!cid || !CITY_ANTHEM_CATALOG[cid]) return;
+      const token = ++this._anthemPlayToken;
+      this.isSynthMode = false;
+      this.isLoading = true;
+      this._updateUI();
+
+      try {
+        if (!this._anthemCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) throw new Error('Web Audio unsupported');
+          this._anthemCtx = new AC();
+          this._anthemGain = this._anthemCtx.createGain();
+          this._anthemGain.gain.value = this.volume;
+          this._anthemGain.connect(this._anthemCtx.destination);
+        }
+        if (this._anthemCtx.state === 'suspended') {
+          await this._anthemCtx.resume();
+        }
+        let audioBuf = this._anthemBufferCache.get(cid);
+        if (!audioBuf) {
+          const streamUrl = (window.location && /^https?:$/i.test(window.location.protocol))
+            ? `/audio/anthems/${encodeURIComponent(cid)}.rem`
+            : `audio/anthems/${encodeURIComponent(cid)}.rem`;
+          let res = await fetch(streamUrl, { credentials: 'same-origin', headers: { 'Range': 'bytes=0-' } });
+          if (res.status !== 200 && res.status !== 206) {
+            res = await fetch(streamUrl, { credentials: 'same-origin' });
+          }
+          if (!res.ok && res.status !== 206) throw new Error('HTTP ' + res.status);
+          const rawBuf = await res.arrayBuffer();
+          const mp3Buf = _unmaskAnthemStream(rawBuf, cid);
+          audioBuf = await this._anthemCtx.decodeAudioData(mp3Buf);
+          // Cap RAM cache to 4 most recent decoded anthems
+          if (this._anthemBufferCache.size >= 4) {
+            const firstKey = this._anthemBufferCache.keys().next().value;
+            if (firstKey) this._anthemBufferCache.delete(firstKey);
+          }
+          this._anthemBufferCache.set(cid, audioBuf);
+        }
+
+        if (token !== this._anthemPlayToken || !this.userWantsPlaying) return;
+        if (this._anthemSource) {
+          try { this._anthemSource.stop(); } catch (_) {}
+          try { this._anthemSource.disconnect(); } catch (_) {}
+        }
+        const src = this._anthemCtx.createBufferSource();
+        src.buffer = audioBuf;
+        src.loop = true; // Seamless Focus TV & City Radio looping!
+        src.connect(this._anthemGain);
+        this._anthemSource = src;
+        this._applyEffectiveVolume();
+        src.start(0);
+
+        this.isPlaying = true;
+        this.isLoading = false;
+        this._updateMediaSession();
+        this._updateUI();
+      } catch (err) {
+        if (token !== this._anthemPlayToken) return;
+        this.isLoading = false;
+        this.isPlaying = false;
+        this._updateUI();
+      }
     }
 
     _recomputeDuckingState() {
@@ -776,6 +964,17 @@
 
       const kind = this.currentStation.kind || 'synth';
 
+      if (kind === 'city_anthem') {
+        try { this.audioEl.pause(); } catch (_) {}
+        if (this.synth) this.synth.stop(true);
+        this._stopAnthemSource();
+        this._playCityAnthem(this.currentStation.anthemCityId || this.currentStation.cityId);
+        return;
+      }
+
+      // Stop any playing protected city anthem before switching to synth/official/admin!
+      this._stopAnthemSource();
+
       if (kind === 'synth') {
         try { this.audioEl.pause(); } catch (_) {}
         this.isSynthMode = true;
@@ -842,6 +1041,7 @@
       this.userWantsPlaying = false;
       this.isReconnecting = false;
       if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
+      this._stopAnthemSource();
       if (this.synth) this.synth.stop(true);
       if (window.RemoAudio && window.RemoAudio.radioPlaying) {
         try { window.RemoAudio.stopRadio(); } catch (_) {}
@@ -880,12 +1080,18 @@
 
     getStationsForCity(cityId) {
       const cid = String(cityId || '').toLowerCase();
+      const anthem = this.cityAnthemStations
+        ? this.cityAnthemStations.find((s) => s.cityId === cid)
+        : null;
       const map = (window.REMO_AMBIENT && window.REMO_AMBIENT.cityMap) || {};
       const chIds = map[cid] || ['remo_midnight_lofi', 'remo_deep_focus', 'remo_rainy_study'];
       const matched = chIds
         .map((id) => this.originalStations.find((s) => s.id === id))
         .filter(Boolean);
-      return matched.length ? matched : [this.originalStations[0]];
+      const list = [];
+      if (anthem) list.push(anthem);
+      matched.forEach((m) => list.push(m));
+      return list.length ? list : [this.originalStations[0]];
     }
 
     cycleCityStation(cityId, forcePlay = true) {
