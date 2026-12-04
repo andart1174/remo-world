@@ -63,3 +63,10 @@
 
 /img/*
   Cache-Control: public, max-age=604800
+
+/audio/anthems/*
+  Content-Type: application/octet-stream
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex, nofollow
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: public, max-age=604800
