@@ -4,7 +4,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://remoworld.com/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/"/>
@@ -17,7 +17,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/"/>
@@ -29,8 +29,34 @@
     </image:image>
   </url>
   <url>
+    <loc>https://remoworld.com/city-anthems.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.97</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/city-anthems.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/city-anthems.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/city-anthems.html"/>
+    <image:image>
+      <image:loc>https://remoworld.com/img/og/og-focus-tv.jpg</image:loc>
+      <image:title>REMO World — 24 World Cities Wildlife Music Anthems (Real Birdsong &amp; Acoustic Focus Audio)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://remoworld.com/fr/city-anthems.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.97</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/city-anthems.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/city-anthems.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/city-anthems.html"/>
+    <image:image>
+      <image:loc>https://remoworld.com/img/og/og-focus-tv.jpg</image:loc>
+      <image:title>REMO World — 24 Hymnes Musicaux des Villes du Monde (Faune Réelle &amp; Audio Focus)</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://remoworld.com/focus-tv.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.96</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/focus-tv.html"/>
@@ -39,7 +65,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/focus-tv.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.96</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/focus-tv.html"/>
@@ -48,7 +74,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/study-room.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.94</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/study-room.html"/>
@@ -57,7 +83,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/study-room.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.94</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/study-room.html"/>
@@ -66,7 +92,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/world-blitz.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.94</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/world-blitz.html"/>
@@ -75,7 +101,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/world-blitz.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.94</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/world-blitz.html"/>
@@ -84,7 +110,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/world-ranking.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/world-ranking.html"/>
@@ -93,7 +119,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/world-ranking.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/world-ranking.html"/>
@@ -102,7 +128,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/city-versus.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/city-versus.html"/>
@@ -111,7 +137,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/city-versus.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/city-versus.html"/>
@@ -120,7 +146,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/index.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/index.html"/>
@@ -129,7 +155,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/index.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/index.html"/>
@@ -138,7 +164,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/world-radio.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/world-radio.html"/>
@@ -147,7 +173,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/world-radio.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/world-radio.html"/>
@@ -156,7 +182,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/travel-score.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.93</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/travel-score.html"/>
@@ -165,7 +191,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/travel-score.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.93</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/travel-score.html"/>
@@ -174,7 +200,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/soul-city-quiz.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.93</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/soul-city-quiz.html"/>
@@ -183,7 +209,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/soul-city-quiz.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.93</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/soul-city-quiz.html"/>
@@ -192,7 +218,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/odyssey.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.92</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/odyssey.html"/>
@@ -205,7 +231,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/odyssey.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.92</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/odyssey.html"/>
@@ -218,7 +244,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/guess-the-city.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/guess-the-city.html"/>
@@ -227,7 +253,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/guess-the-city.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/guess-the-city.html"/>
@@ -236,7 +262,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/boarding-pass.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/boarding-pass.html"/>
@@ -245,7 +271,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/boarding-pass.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/boarding-pass.html"/>
@@ -254,7 +280,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/ambassadors.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/ambassadors.html"/>
@@ -263,7 +289,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/ambassadors.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/ambassadors.html"/>
@@ -272,13 +298,13 @@
   </url>
   <url>
     <loc>https://remoworld.com/widget.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.88</priority>
   </url>
   <url>
     <loc>https://remoworld.com/cities/montreal.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/montreal.html"/>
@@ -291,7 +317,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/montreal.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/montreal.html"/>
@@ -304,7 +330,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/paris.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/paris.html"/>
@@ -317,7 +343,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/paris.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/paris.html"/>
@@ -330,7 +356,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/chisinau.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/chisinau.html"/>
@@ -343,7 +369,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/chisinau.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/chisinau.html"/>
@@ -356,7 +382,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/bucharest.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/bucharest.html"/>
@@ -369,7 +395,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/bucharest.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/bucharest.html"/>
@@ -382,7 +408,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/newyork.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/newyork.html"/>
@@ -395,7 +421,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/newyork.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/newyork.html"/>
@@ -408,7 +434,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/tokyo.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/tokyo.html"/>
@@ -421,7 +447,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/tokyo.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/tokyo.html"/>
@@ -434,7 +460,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/london.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/london.html"/>
@@ -447,7 +473,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/london.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/london.html"/>
@@ -460,7 +486,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/dubai.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/dubai.html"/>
@@ -473,7 +499,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/dubai.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/dubai.html"/>
@@ -486,7 +512,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/miami.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/miami.html"/>
@@ -499,7 +525,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/miami.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/miami.html"/>
@@ -512,7 +538,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/barcelona.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/barcelona.html"/>
@@ -525,7 +551,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/barcelona.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/barcelona.html"/>
@@ -538,7 +564,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/rome.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/rome.html"/>
@@ -551,7 +577,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/rome.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/rome.html"/>
@@ -564,7 +590,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/toronto.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/toronto.html"/>
@@ -577,7 +603,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/toronto.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/toronto.html"/>
@@ -590,7 +616,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/monaco.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/monaco.html"/>
@@ -603,7 +629,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/monaco.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/monaco.html"/>
@@ -616,7 +642,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/losangeles.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/losangeles.html"/>
@@ -629,7 +655,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/losangeles.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/losangeles.html"/>
@@ -642,7 +668,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/seoul.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/seoul.html"/>
@@ -655,7 +681,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/seoul.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/seoul.html"/>
@@ -668,7 +694,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/geneva.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/geneva.html"/>
@@ -681,7 +707,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/geneva.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/geneva.html"/>
@@ -694,7 +720,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/singapore.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/singapore.html"/>
@@ -707,7 +733,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/singapore.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/singapore.html"/>
@@ -720,7 +746,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/sydney.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/sydney.html"/>
@@ -733,7 +759,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/sydney.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/sydney.html"/>
@@ -746,7 +772,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/rio.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/rio.html"/>
@@ -759,7 +785,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/rio.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/rio.html"/>
@@ -772,7 +798,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/istanbul.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/istanbul.html"/>
@@ -785,7 +811,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/istanbul.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/istanbul.html"/>
@@ -798,7 +824,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/berlin.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/berlin.html"/>
@@ -811,7 +837,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/berlin.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/berlin.html"/>
@@ -824,7 +850,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/amsterdam.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/amsterdam.html"/>
@@ -837,7 +863,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/amsterdam.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/amsterdam.html"/>
@@ -850,7 +876,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/lisbon.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/lisbon.html"/>
@@ -863,7 +889,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/lisbon.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/lisbon.html"/>
@@ -876,7 +902,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/cities/cairo.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/cairo.html"/>
@@ -889,7 +915,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/cities/cairo.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/cities/cairo.html"/>
@@ -902,7 +928,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/montreal-vs-paris.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/montreal-vs-paris.html"/>
@@ -919,7 +945,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/montreal-vs-paris.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/montreal-vs-paris.html"/>
@@ -936,7 +962,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/chisinau-vs-bucharest.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/chisinau-vs-bucharest.html"/>
@@ -953,7 +979,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/chisinau-vs-bucharest.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/chisinau-vs-bucharest.html"/>
@@ -970,7 +996,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/newyork-vs-london.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/newyork-vs-london.html"/>
@@ -987,7 +1013,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/newyork-vs-london.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/newyork-vs-london.html"/>
@@ -1004,7 +1030,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/tokyo-vs-seoul.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/tokyo-vs-seoul.html"/>
@@ -1021,7 +1047,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/tokyo-vs-seoul.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/tokyo-vs-seoul.html"/>
@@ -1038,7 +1064,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/barcelona-vs-rome.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/barcelona-vs-rome.html"/>
@@ -1055,7 +1081,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/barcelona-vs-rome.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/barcelona-vs-rome.html"/>
@@ -1072,7 +1098,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/miami-vs-dubai.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/miami-vs-dubai.html"/>
@@ -1089,7 +1115,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/miami-vs-dubai.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/miami-vs-dubai.html"/>
@@ -1106,7 +1132,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/toronto-vs-losangeles.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/toronto-vs-losangeles.html"/>
@@ -1123,7 +1149,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/toronto-vs-losangeles.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/toronto-vs-losangeles.html"/>
@@ -1140,7 +1166,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/berlin-vs-amsterdam.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/berlin-vs-amsterdam.html"/>
@@ -1157,7 +1183,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/berlin-vs-amsterdam.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/berlin-vs-amsterdam.html"/>
@@ -1174,7 +1200,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/lisbon-vs-istanbul.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/lisbon-vs-istanbul.html"/>
@@ -1191,7 +1217,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/lisbon-vs-istanbul.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/lisbon-vs-istanbul.html"/>
@@ -1208,7 +1234,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/monaco-vs-geneva.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/monaco-vs-geneva.html"/>
@@ -1225,7 +1251,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/monaco-vs-geneva.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/monaco-vs-geneva.html"/>
@@ -1242,7 +1268,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/sydney-vs-singapore.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/sydney-vs-singapore.html"/>
@@ -1259,7 +1285,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/sydney-vs-singapore.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/sydney-vs-singapore.html"/>
@@ -1276,7 +1302,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/versus/rio-vs-cairo.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/rio-vs-cairo.html"/>
@@ -1293,7 +1319,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/versus/rio-vs-cairo.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.84</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/versus/rio-vs-cairo.html"/>
@@ -2262,7 +2288,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/privacy.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.60</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/privacy.html"/>
@@ -2271,7 +2297,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/privacy.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.60</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/privacy.html"/>
@@ -2280,7 +2306,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/terms.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.60</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/terms.html"/>
@@ -2289,7 +2315,7 @@
   </url>
   <url>
     <loc>https://remoworld.com/fr/terms.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.60</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/terms.html"/>

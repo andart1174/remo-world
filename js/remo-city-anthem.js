@@ -1,8 +1,9 @@
 /* ════════════════════════════════════════════════════════════════════════════
-   🎼 REMO World — Stream-Only Protected City Signature Anthem Player (v1)
+   🎼 REMO World — Stream-Only Protected City Signature Anthem Player (v2)
+   - Supports BOTH single-city cards (#remoCityAnthemCard) AND 24-city Album (#remoAnthemAlbum)
    - Zero <audio> tags, zero download buttons, zero Blob URLs, zero raw .mp3 links
    - Decodes XOR-masked REMOANT1 binary stream strictly in Web Audio API RAM
-   - Live 32-bar Gold/Cyan spectrum visualizer, interactive seek bar & volume
+   - Live 36-bar Gold/Cyan spectrum visualizer, interactive seek bar, volume & Share link
    - Seamless mutual exclusion with existing REMO Original Soundscapes (zero overlap)
    - Strict Bilingual EN / FR · © 2026 REMO World (remoworld.com)
    ════════════════════════════════════════════════════════════════════════════ */
@@ -63,7 +64,132 @@
     return m + ':' + (r < 10 ? '0' : '') + r;
   }
 
-  function initPlayer() {
+  function shareAnthemUrl(btn, title, url, isFr) {
+    var origTxt = btn.getAttribute('data-orig-lbl') || btn.textContent;
+    btn.setAttribute('data-orig-lbl', origTxt);
+    var copiedLbl = isFr ? '✓ Lien copié !' : '✓ Link Copied!';
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '')) {
+      navigator.share({ title: title || document.title, url: url || window.location.href }).catch(function () {});
+      return;
+    }
+    var target = url || window.location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(target).then(function () {
+        btn.textContent = copiedLbl;
+        setTimeout(function () { btn.textContent = origTxt; }, 2200);
+      }).catch(function () {});
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = target;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = copiedLbl;
+        setTimeout(function () { btn.textContent = origTxt; }, 2200);
+      } catch (_) {}
+    }
+  }
+
+  // Shared Web Audio RAM decoder & buffer cache (capped at 4 decoded tracks for mobile RAM safety)
+  var _audioCtx = null;
+  var _gainNode = null;
+  var _analyser = null;
+  var _freqData = null;
+  var _bufCache = new Map();
+
+  function ensureSharedAudioCtx(initVol) {
+    if (!_audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('Web Audio unsupported');
+      _audioCtx = new AC();
+      _gainNode = _audioCtx.createGain();
+      _gainNode.gain.value = initVol !== undefined ? initVol : 0.85;
+      _analyser = _audioCtx.createAnalyser();
+      _analyser.fftSize = 128;
+      _analyser.smoothingTimeConstant = 0.78;
+      _gainNode.connect(_analyser);
+      _analyser.connect(_audioCtx.destination);
+      _freqData = new Uint8Array(_analyser.frequencyBinCount);
+    }
+    if (_audioCtx.state === 'suspended') {
+      return _audioCtx.resume();
+    }
+    return Promise.resolve();
+  }
+
+  function fetchDecodedStream(cityId, streamUrl) {
+    if (_bufCache.has(cityId)) return Promise.resolve(_bufCache.get(cityId));
+    return fetch(streamUrl, {
+      credentials: 'same-origin',
+      headers: { 'Range': 'bytes=0-' }
+    }).then(function (res) {
+      if (res.status === 200 || res.status === 206) return res.arrayBuffer();
+      return fetch(streamUrl, { credentials: 'same-origin' }).then(function (r2) {
+        if (!r2.ok) throw new Error('HTTP ' + r2.status);
+        return r2.arrayBuffer();
+      });
+    }).then(function (rawBuf) {
+      var mp3Buf = unmaskContainer(rawBuf, cityId);
+      return new Promise(function (resolve, reject) {
+        var p = _audioCtx.decodeAudioData(mp3Buf, resolve, reject);
+        if (p && typeof p.then === 'function') p.then(resolve, reject);
+      });
+    }).then(function (audioBuf) {
+      if (_bufCache.size >= 4) {
+        var oldest = _bufCache.keys().next().value;
+        if (oldest) _bufCache.delete(oldest);
+      }
+      _bufCache.set(cityId, audioBuf);
+      return audioBuf;
+    });
+  }
+
+  function drawSpectrumBars(ctx2d, canvas, active, phase) {
+    if (!ctx2d || !canvas) return;
+    var w = canvas.width;
+    var h = canvas.height;
+    ctx2d.clearRect(0, 0, w, h);
+
+    var bars = 36;
+    var gap = 4;
+    var barW = Math.max(3, (w - gap * (bars - 1)) / bars);
+
+    if (active && _analyser && _freqData) {
+      _analyser.getByteFrequencyData(_freqData);
+    }
+
+    for (var i = 0; i < bars; i++) {
+      var norm;
+      if (active && _freqData) {
+        var bin = Math.min(_freqData.length - 1, Math.floor((i / bars) * (_freqData.length * 0.78)));
+        norm = Math.max(0.08, _freqData[bin] / 255);
+      } else {
+        norm = 0.14 + 0.10 * Math.sin(phase + i * 0.34) * Math.sin(i * 0.15);
+      }
+      var bh = Math.max(4, norm * (h - 8));
+      var x = i * (barW + gap);
+      var y = (h - bh) * 0.5;
+      var grad = ctx2d.createLinearGradient(0, y, 0, y + bh);
+      if (active) {
+        grad.addColorStop(0, '#fbbf24');
+        grad.addColorStop(0.55, '#38bdf8');
+        grad.addColorStop(1, '#8b5cf6');
+      } else {
+        grad.addColorStop(0, 'rgba(251,191,36,0.45)');
+        grad.addColorStop(1, 'rgba(56,189,248,0.28)');
+      }
+      ctx2d.fillStyle = grad;
+      ctx2d.beginPath();
+      if (ctx2d.roundRect) ctx2d.roundRect(x, y, barW, bh, 3);
+      else ctx2d.rect(x, y, barW, bh);
+      ctx2d.fill();
+    }
+  }
+
+  // ── MODE 1: SINGLE CITY ANTHEM CARD (ALL 48 CITY PAGES) ──────────────────
+  function initSingleCityPlayer() {
     var card = document.getElementById('remoCityAnthemCard');
     if (!card || card.dataset.bound === '1') return;
     card.dataset.bound = '1';
@@ -73,11 +199,11 @@
     var isFr = (card.getAttribute('data-lang') || document.documentElement.lang || 'en').toLowerCase().indexOf('fr') === 0;
     if (!cityId || !streamUrl) return;
 
-    // UI copy-deterrence on the protected anthem card
     card.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     card.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     var btnPlay = document.getElementById('remoAnthemPlayBtn');
+    var btnShare = document.getElementById('remoAnthemShareBtn');
     var seekWrap = document.getElementById('remoAnthemSeekWrap');
     var seekFill = document.getElementById('remoAnthemSeekFill');
     var timeLbl = document.getElementById('remoAnthemTime');
@@ -104,9 +230,6 @@
       err: '⚠️ Unable to load audio stream. Please try again.'
     };
 
-    var audioCtx = null;
-    var gainNode = null;
-    var analyser = null;
     var decodedBuffer = null;
     var sourceNode = null;
     var isPlaying = false;
@@ -114,58 +237,12 @@
     var startedAt = 0;
     var pausedOffset = 0;
     var rafId = 0;
-    var freqData = null;
     var idlePhase = 0;
-
-    function ensureAudioCtx() {
-      if (!audioCtx) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) throw new Error('Web Audio unsupported');
-        audioCtx = new AC();
-        gainNode = audioCtx.createGain();
-        gainNode.gain.value = volSlider ? Number(volSlider.value) / 100 : 0.85;
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 128;
-        analyser.smoothingTimeConstant = 0.78;
-        gainNode.connect(analyser);
-        analyser.connect(audioCtx.destination);
-        freqData = new Uint8Array(analyser.frequencyBinCount);
-      }
-      if (audioCtx.state === 'suspended') {
-        return audioCtx.resume();
-      }
-      return Promise.resolve();
-    }
-
-    function fetchProtectedStream() {
-      if (decodedBuffer) return Promise.resolve(decodedBuffer);
-      // Request with Range: bytes=0- so Service Worker skips persistent disk caching of 2MB binary streams
-      return fetch(streamUrl, {
-        credentials: 'same-origin',
-        headers: { 'Range': 'bytes=0-' }
-      }).then(function (res) {
-        if (res.status === 200 || res.status === 206) return res.arrayBuffer();
-        return fetch(streamUrl, { credentials: 'same-origin' }).then(function (r2) {
-          if (!r2.ok) throw new Error('HTTP ' + r2.status);
-          return r2.arrayBuffer();
-        });
-      }).then(function (rawBuf) {
-        var mp3Buf = unmaskContainer(rawBuf, cityId);
-        // decodeAudioData consumes & detaches mp3Buf cleanly in browser RAM!
-        return new Promise(function (resolve, reject) {
-          var p = audioCtx.decodeAudioData(mp3Buf, resolve, reject);
-          if (p && typeof p.then === 'function') p.then(resolve, reject);
-        });
-      }).then(function (audioBuf) {
-        decodedBuffer = audioBuf;
-        return audioBuf;
-      });
-    }
 
     function currentPosition() {
       if (!decodedBuffer) return 0;
-      if (isPlaying && audioCtx) {
-        return Math.min(decodedBuffer.duration, Math.max(0, pausedOffset + (audioCtx.currentTime - startedAt)));
+      if (isPlaying && _audioCtx) {
+        return Math.min(decodedBuffer.duration, Math.max(0, pausedOffset + (_audioCtx.currentTime - startedAt)));
       }
       return Math.min(decodedBuffer.duration, Math.max(0, pausedOffset));
     }
@@ -175,6 +252,16 @@
         try { sourceNode.onended = null; sourceNode.stop(); } catch (_) {}
         try { sourceNode.disconnect(); } catch (_) {}
         sourceNode = null;
+      }
+    }
+
+    function updateTimeUI() {
+      var dur = decodedBuffer ? decodedBuffer.duration : 0;
+      var pos = currentPosition();
+      var pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
+      if (seekFill) seekFill.style.width = pct.toFixed(2) + '%';
+      if (timeLbl) {
+        timeLbl.textContent = fmtTime(pos) + ' / ' + (dur > 0 ? fmtTime(dur) : (card.getAttribute('data-dur') || '2:00'));
       }
     }
 
@@ -191,131 +278,61 @@
       updateTimeUI();
     }
 
+    function vizTick() {
+      if (isPlaying) updateTimeUI();
+      else idlePhase += 0.035;
+      drawSpectrumBars(ctx2d, canvas, isPlaying, idlePhase);
+      if (isPlaying) rafId = window.requestAnimationFrame(vizTick);
+      else rafId = 0;
+    }
+
     function startAt(offsetSec) {
-      if (!decodedBuffer || !audioCtx) return;
-      // Stop any generative REMO Soundscape so two tracks never clash!
+      if (!decodedBuffer || !_audioCtx) return;
       try {
-        if (window.REMO_AMBIENT && typeof window.REMO_AMBIENT.stop === 'function') {
-          window.REMO_AMBIENT.stop();
-        }
+        if (window.REMO_AMBIENT && typeof window.REMO_AMBIENT.stop === 'function') window.REMO_AMBIENT.stop();
       } catch (_) {}
 
       stopSourceOnly();
       var off = Math.max(0, Math.min(decodedBuffer.duration - 0.05, offsetSec || 0));
-      var src = audioCtx.createBufferSource();
+      var src = _audioCtx.createBufferSource();
       src.buffer = decodedBuffer;
-      src.connect(gainNode);
+      src.connect(_gainNode);
       src.onended = function () {
         if (sourceNode !== src) return;
         isPlaying = false;
         pausedOffset = 0;
         sourceNode = null;
-        if (btnPlay) {
-          btnPlay.classList.remove('playing');
-          btnPlay.textContent = L.play;
-        }
+        if (btnPlay) { btnPlay.classList.remove('playing'); btnPlay.textContent = L.play; }
         if (statusLbl) statusLbl.textContent = L.ready;
         updateTimeUI();
       };
       sourceNode = src;
       pausedOffset = off;
-      startedAt = audioCtx.currentTime;
+      startedAt = _audioCtx.currentTime;
       isPlaying = true;
       src.start(0, off);
 
-      if (btnPlay) {
-        btnPlay.classList.add('playing');
-        btnPlay.textContent = L.pause;
-      }
+      if (btnPlay) { btnPlay.classList.add('playing'); btnPlay.textContent = L.pause; }
       if (statusLbl) statusLbl.textContent = L.playing;
-      ensureVizLoop();
+      if (!rafId && ctx2d) rafId = window.requestAnimationFrame(vizTick);
     }
 
-    function updateTimeUI() {
-      var dur = decodedBuffer ? decodedBuffer.duration : 0;
-      var pos = currentPosition();
-      var pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
-      if (seekFill) seekFill.style.width = pct.toFixed(2) + '%';
-      if (timeLbl) {
-        timeLbl.textContent = fmtTime(pos) + ' / ' + (dur > 0 ? fmtTime(dur) : (card.getAttribute('data-dur') || '2:00'));
-      }
-    }
-
-    function drawViz() {
-      if (!ctx2d || !canvas) return;
-      var w = canvas.width;
-      var h = canvas.height;
-      ctx2d.clearRect(0, 0, w, h);
-
-      var bars = 36;
-      var gap = 4;
-      var barW = Math.max(3, (w - gap * (bars - 1)) / bars);
-
-      if (isPlaying && analyser && freqData) {
-        analyser.getByteFrequencyData(freqData);
-        updateTimeUI();
-      } else {
-        idlePhase += 0.035;
-      }
-
-      for (var i = 0; i < bars; i++) {
-        var norm;
-        if (isPlaying && freqData) {
-          var bin = Math.min(freqData.length - 1, Math.floor((i / bars) * (freqData.length * 0.78)));
-          norm = Math.max(0.08, freqData[bin] / 255);
-        } else {
-          norm = 0.14 + 0.10 * Math.sin(idlePhase + i * 0.34) * Math.sin(i * 0.15);
-        }
-        var bh = Math.max(4, norm * (h - 8));
-        var x = i * (barW + gap);
-        var y = (h - bh) * 0.5;
-        var grad = ctx2d.createLinearGradient(0, y, 0, y + bh);
-        if (isPlaying) {
-          grad.addColorStop(0, '#fbbf24');
-          grad.addColorStop(0.55, '#38bdf8');
-          grad.addColorStop(1, '#8b5cf6');
-        } else {
-          grad.addColorStop(0, 'rgba(251,191,36,0.45)');
-          grad.addColorStop(1, 'rgba(56,189,248,0.28)');
-        }
-        ctx2d.fillStyle = grad;
-        ctx2d.beginPath();
-        if (ctx2d.roundRect) ctx2d.roundRect(x, y, barW, bh, 3);
-        else ctx2d.rect(x, y, barW, bh);
-        ctx2d.fill();
-      }
-
-      if (isPlaying) {
-        rafId = window.requestAnimationFrame(drawViz);
-      } else {
-        rafId = 0;
-      }
-    }
-
-    function ensureVizLoop() {
-      if (!rafId && ctx2d) {
-        rafId = window.requestAnimationFrame(drawViz);
-      }
-    }
-
-    // Draw initial calm waveform bars immediately
-    drawViz();
+    drawSpectrumBars(ctx2d, canvas, false, 0);
 
     if (btnPlay) {
       btnPlay.addEventListener('click', function () {
         if (isLoading) return;
-        if (isPlaying) {
-          pausePlayback(false);
-          return;
-        }
+        if (isPlaying) { pausePlayback(false); return; }
         isLoading = true;
         btnPlay.disabled = true;
         btnPlay.textContent = L.loading;
         if (statusLbl) statusLbl.textContent = L.loading;
 
-        ensureAudioCtx()
-          .then(fetchProtectedStream)
-          .then(function () {
+        var initVol = volSlider ? Number(volSlider.value) / 100 : 0.85;
+        ensureSharedAudioCtx(initVol)
+          .then(function () { return fetchDecodedStream(cityId, streamUrl); })
+          .then(function (buf) {
+            decodedBuffer = buf;
             isLoading = false;
             btnPlay.disabled = false;
             startAt(pausedOffset >= (decodedBuffer.duration - 0.25) ? 0 : pausedOffset);
@@ -333,31 +350,32 @@
       });
     }
 
+    if (btnShare) {
+      btnShare.addEventListener('click', function () {
+        shareAnthemUrl(btnShare, document.title, window.location.href, isFr);
+      });
+    }
+
     if (seekWrap) {
       seekWrap.addEventListener('click', function (e) {
         if (!decodedBuffer) return;
         var rect = seekWrap.getBoundingClientRect();
         var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
         var targetSec = ratio * decodedBuffer.duration;
-        if (isPlaying) {
-          startAt(targetSec);
-        } else {
-          pausedOffset = targetSec;
-          updateTimeUI();
-        }
+        if (isPlaying) startAt(targetSec);
+        else { pausedOffset = targetSec; updateTimeUI(); }
       });
     }
 
     if (volSlider) {
       volSlider.addEventListener('input', function () {
         var v = Math.max(0, Math.min(1, Number(volSlider.value) / 100));
-        if (gainNode && audioCtx) {
-          try { gainNode.gain.setTargetAtTime(v, audioCtx.currentTime, 0.03); } catch (_) { gainNode.gain.value = v; }
+        if (_gainNode && _audioCtx) {
+          try { _gainNode.gain.setTargetAtTime(v, _audioCtx.currentTime, 0.03); } catch (_) { _gainNode.gain.value = v; }
         }
       });
     }
 
-    // Cleanly pause anthem if user clicks one of the existing REMO generative soundscape buttons!
     function hookExistingSoundscapes() {
       if (typeof window.playRemoSoundscape === 'function' && !window.playRemoSoundscape.__anthemHooked) {
         var orig = window.playRemoSoundscape;
@@ -379,9 +397,239 @@
     };
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPlayer);
-  } else {
-    initPlayer();
+  // ── MODE 2: 24-CITY WILDLIFE ALBUM HUB (city-anthems.html & fr/city-anthems.html)
+  function initAlbumPlayer() {
+    var root = document.getElementById('remoAnthemAlbum');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    var isFr = (root.getAttribute('data-lang') || document.documentElement.lang || 'en').toLowerCase().indexOf('fr') === 0;
+    var streamBase = String(root.getAttribute('data-stream-base') || 'audio/anthems/');
+
+    root.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    root.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    var nowTitle = document.getElementById('albumNowTitle');
+    var nowSub = document.getElementById('albumNowSub');
+    var btnMainPlay = document.getElementById('albumMainPlay');
+    var seekWrap = document.getElementById('albumSeekWrap');
+    var seekFill = document.getElementById('albumSeekFill');
+    var timeLbl = document.getElementById('albumTime');
+    var volSlider = document.getElementById('albumVol');
+    var canvas = document.getElementById('albumViz');
+    var ctx2d = canvas ? canvas.getContext('2d') : null;
+
+    var L = isFr ? {
+      play: '▶️ Écouter',
+      pause: '⏸️ Pause',
+      loading: '⏳ Chargement...'
+    } : {
+      play: '▶️ Play',
+      pause: '⏸️ Pause',
+      loading: '⏳ Loading...'
+    };
+
+    var activeCity = '';
+    var activeBuf = null;
+    var activeSrc = null;
+    var isPlaying = false;
+    var startedAt = 0;
+    var pausedOffset = 0;
+    var playToken = 0;
+    var rafId = 0;
+
+    function getTrackCard(cid) {
+      return root.querySelector('[data-track-city="' + cid + '"]');
+    }
+
+    function syncRowButtons() {
+      var rows = root.querySelectorAll('[data-track-city]');
+      rows.forEach(function (row) {
+        var cid = row.getAttribute('data-track-city');
+        var b = row.querySelector('[data-album-play]');
+        var isCur = cid === activeCity;
+        row.classList.toggle('is-active', isCur && isPlaying);
+        if (b) {
+          b.classList.toggle('playing', isCur && isPlaying);
+          if (!b.disabled) b.textContent = (isCur && isPlaying) ? L.pause : L.play;
+        }
+      });
+      if (btnMainPlay) {
+        btnMainPlay.classList.toggle('playing', isPlaying);
+        btnMainPlay.textContent = isPlaying ? L.pause : L.play;
+      }
+    }
+
+    function currentPos() {
+      if (!activeBuf) return 0;
+      if (isPlaying && _audioCtx) return Math.min(activeBuf.duration, Math.max(0, pausedOffset + (_audioCtx.currentTime - startedAt)));
+      return Math.min(activeBuf.duration, Math.max(0, pausedOffset));
+    }
+
+    function updateAlbumTime() {
+      var dur = activeBuf ? activeBuf.duration : 0;
+      var pos = currentPos();
+      if (seekFill) seekFill.style.width = (dur > 0 ? Math.min(100, (pos / dur) * 100) : 0).toFixed(2) + '%';
+      if (timeLbl) timeLbl.textContent = fmtTime(pos) + ' / ' + (dur > 0 ? fmtTime(dur) : '2:00');
+    }
+
+    function stopSrc() {
+      if (activeSrc) {
+        try { activeSrc.onended = null; activeSrc.stop(); } catch (_) {}
+        try { activeSrc.disconnect(); } catch (_) {}
+        activeSrc = null;
+      }
+    }
+
+    function pauseAlbum() {
+      if (!isPlaying) return;
+      pausedOffset = currentPos();
+      isPlaying = false;
+      stopSrc();
+      syncRowButtons();
+      updateAlbumTime();
+    }
+
+    function vizTick() {
+      if (isPlaying) updateAlbumTime();
+      drawSpectrumBars(ctx2d, canvas, isPlaying, 0.4);
+      if (isPlaying) rafId = window.requestAnimationFrame(vizTick);
+      else rafId = 0;
+    }
+
+    function startBufAt(offsetSec) {
+      if (!activeBuf || !_audioCtx) return;
+      stopSrc();
+      var off = Math.max(0, Math.min(activeBuf.duration - 0.05, offsetSec || 0));
+      var src = _audioCtx.createBufferSource();
+      src.buffer = activeBuf;
+      src.connect(_gainNode);
+      src.onended = function () {
+        if (activeSrc !== src) return;
+        // Auto-advance seamlessly to the next visible city anthem in the 24-city album!
+        var visible = Array.prototype.slice.call(root.querySelectorAll('[data-track-city]'))
+          .filter(function (el) { return el.style.display !== 'none'; });
+        var idx = visible.findIndex(function (el) { return el.getAttribute('data-track-city') === activeCity; });
+        if (idx >= 0 && idx + 1 < visible.length) {
+          playTrack(visible[idx + 1].getAttribute('data-track-city'));
+        } else {
+          isPlaying = false;
+          pausedOffset = 0;
+          activeSrc = null;
+          syncRowButtons();
+          updateAlbumTime();
+        }
+      };
+      activeSrc = src;
+      pausedOffset = off;
+      startedAt = _audioCtx.currentTime;
+      isPlaying = true;
+      src.start(0, off);
+      syncRowButtons();
+      if (!rafId && ctx2d) rafId = window.requestAnimationFrame(vizTick);
+    }
+
+    function playTrack(cid) {
+      if (!cid) return;
+      if (cid === activeCity && isPlaying) { pauseAlbum(); return; }
+      if (cid === activeCity && activeBuf) {
+        ensureSharedAudioCtx(volSlider ? Number(volSlider.value) / 100 : 0.85).then(function () {
+          startBufAt(pausedOffset >= activeBuf.duration - 0.25 ? 0 : pausedOffset);
+        });
+        return;
+      }
+
+      var card = getTrackCard(cid);
+      var rowBtn = card ? card.querySelector('[data-album-play]') : null;
+      var tok = ++playToken;
+      stopSrc();
+      isPlaying = false;
+      activeCity = cid;
+      activeBuf = null;
+      pausedOffset = 0;
+
+      if (card) {
+        if (nowTitle) nowTitle.textContent = card.getAttribute('data-track-title') || cid;
+        if (nowSub) nowSub.textContent = card.getAttribute('data-track-sub') || '';
+      }
+      if (rowBtn) { rowBtn.disabled = true; rowBtn.textContent = L.loading; }
+      if (btnMainPlay) { btnMainPlay.disabled = true; btnMainPlay.textContent = L.loading; }
+
+      var initVol = volSlider ? Number(volSlider.value) / 100 : 0.85;
+      ensureSharedAudioCtx(initVol)
+        .then(function () { return fetchDecodedStream(cid, streamBase + cid + '.rem'); })
+        .then(function (buf) {
+          if (tok !== playToken) return;
+          activeBuf = buf;
+          if (rowBtn) rowBtn.disabled = false;
+          if (btnMainPlay) btnMainPlay.disabled = false;
+          startBufAt(0);
+          if (typeof window.remoTrack === 'function') {
+            try { window.remoTrack('album_city_anthem_play', { city_id: cid }); } catch (_) {}
+          }
+        })
+        .catch(function () {
+          if (tok !== playToken) return;
+          if (rowBtn) { rowBtn.disabled = false; rowBtn.textContent = L.play; }
+          if (btnMainPlay) { btnMainPlay.disabled = false; btnMainPlay.textContent = L.play; }
+        });
+    }
+
+    drawSpectrumBars(ctx2d, canvas, false, 0);
+
+    root.addEventListener('click', function (e) {
+      var playBtn = e.target.closest('[data-album-play]');
+      if (playBtn) {
+        var row = playBtn.closest('[data-track-city]');
+        if (row) playTrack(row.getAttribute('data-track-city'));
+        return;
+      }
+      var shareBtn = e.target.closest('[data-album-share]');
+      if (shareBtn) {
+        var url = shareBtn.getAttribute('data-share-url') || window.location.href;
+        var title = shareBtn.getAttribute('data-share-title') || document.title;
+        shareAnthemUrl(shareBtn, title, url, isFr);
+      }
+    });
+
+    if (btnMainPlay) {
+      btnMainPlay.addEventListener('click', function () {
+        if (isPlaying) pauseAlbum();
+        else playTrack(activeCity || 'montreal');
+      });
+    }
+    if (seekWrap) {
+      seekWrap.addEventListener('click', function (e) {
+        if (!activeBuf) return;
+        var rect = seekWrap.getBoundingClientRect();
+        var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+        var target = ratio * activeBuf.duration;
+        if (isPlaying) startBufAt(target);
+        else { pausedOffset = target; updateAlbumTime(); }
+      });
+    }
+    if (volSlider) {
+      volSlider.addEventListener('input', function () {
+        var v = Math.max(0, Math.min(1, Number(volSlider.value) / 100));
+        if (_gainNode && _audioCtx) {
+          try { _gainNode.gain.setTargetAtTime(v, _audioCtx.currentTime, 0.03); } catch (_) { _gainNode.gain.value = v; }
+        }
+      });
+    }
+
+    window.REMO_ANTHEM_ALBUM = {
+      playTrack: playTrack,
+      pause: pauseAlbum,
+      isPlaying: function () { return isPlaying; },
+      getActiveCity: function () { return activeCity; }
+    };
   }
+
+  function boot() {
+    initSingleCityPlayer();
+    initAlbumPlayer();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
