@@ -321,7 +321,8 @@ function syncTopBannerPriority() {
     window.location.search.indexOf('obs=1') < 0 &&
     (Boolean(window._deferredPwaPrompt) || (typeof isRemoIosBrowser === 'function' && isRemoIosBrowser()))
   );
-  const wantsGenesis = Boolean(genesisEl && !isMobile && !genesisDismissed && !isSignedInCitizen);
+  // Keep legacy fake-scarcity Genesis FOMO bar hidden so first-time visitors see clean authentic UX
+  const wantsGenesis = false;
 
   // Determine the SINGLE highest-priority active banner (never stack multiple banners!)
   let winner = '';
@@ -10710,6 +10711,49 @@ function startEmailVerificationWatcher() {
   }, 3000);
 }
 
+function enterUnverifiedCitizenSession() {
+  const lang = REMO_I18N.getLang();
+  const fbUser = REMO_STORE.fbAuth && REMO_STORE.fbAuth.currentUser;
+  if (!fbUser) {
+    document.getElementById('authModal')?.classList.remove('open');
+    return;
+  }
+  const fbEmail = REMO_STORE._getFbEmail ? REMO_STORE._getFbEmail(fbUser) : (fbUser.email || '');
+  // Never grant Admin privileges without verified email!
+  if (REMO_STORE.isAdminEmail && REMO_STORE.isAdminEmail(fbEmail) && !fbUser.emailVerified) {
+    remoToast(lang === 'fr' ? '🔐 Vérification email obligatoire pour le compte Admin.' : '🔐 Email verification is required for Admin access.');
+    return;
+  }
+  let pending = null;
+  try {
+    const raw = sessionStorage.getItem('remo_pending_signup') || localStorage.getItem('remo_pending_signup');
+    if (raw) pending = JSON.parse(raw);
+  } catch (e) {}
+  const chosenName = (pending && pending.name) || fbUser.displayName || (fbEmail ? fbEmail.split('@')[0] : 'Citizen');
+  const chosenCity = (pending && pending.cityId) || document.getElementById('authHomeCitySelect')?.value || 'montreal';
+  const u = REMO_STORE.ensureGuestOrCitizen(chosenName, fbEmail, chosenCity, false, fbUser.uid);
+  if (u) {
+    u.termsAcceptedAt = Date.now();
+    u.termsVersion = '1.0';
+    u.emailVerified = Boolean(fbUser.emailVerified);
+    u.fbUid = fbUser.uid;
+    REMO_STORE.save(true, 'user_registered_pending_verify');
+  }
+  REMO_STORE.setAdminUnlocked(false);
+  cancelAuthOtpStep(true);
+  document.getElementById('authModal')?.classList.remove('open');
+  syncHeaderAndSidebars();
+  renderSocialFeed();
+  if (typeof renderPassportView === 'function') renderPassportView();
+  remoToast(
+    lang === 'fr'
+      ? `🎉 Bienvenue ${chosenName} ! Votre Passeport est prêt — confirmez votre email plus tard pour publier et discuter.`
+      : `🎉 Welcome ${chosenName}! Your Passport is ready — verify your email anytime to unlock posting & chat.`,
+    6500
+  );
+}
+window.enterUnverifiedCitizenSession = enterUnverifiedCitizenSession;
+
 function completeVerifiedEmailLogin(fbUser, pending) {
   const lang = REMO_I18N.getLang();
   const fbEmail = REMO_STORE._getFbEmail ? REMO_STORE._getFbEmail(fbUser) : (fbUser.email || '');
@@ -11025,7 +11069,7 @@ window.updateAuthHeaderUI = syncHeaderAndSidebars;
 
 /* ── Lazy On-Demand Feature Engine Loader (Removes >550 KB from initial boot!) ── */
 const _remoEnginePromises = Object.create(null);
-const REMO_ASSET_VER = '187';
+const REMO_ASSET_VER = '188';
 
 let _remoLeafletPromise = null;
 function ensureLeafletLoaded() {
@@ -15696,7 +15740,12 @@ function renderLivePresenceStrip() {
     : [];
   const totalOnline = Math.max(1, onlineAll.length);
   const miniOnlineCnt = document.getElementById('feedOnlineMiniCount');
+  const onlineToggleBtn = document.getElementById('feedOnlineToggleBtn');
   if (miniOnlineCnt) miniOnlineCnt.textContent = String(totalOnline);
+  // Hide ghost-town "1 Online" badge until at least 5 real citizens are active simultaneously
+  if (onlineToggleBtn) {
+    onlineToggleBtn.style.display = totalOnline >= 5 ? '' : 'none';
+  }
   const others = onlineAll.filter((c) => c && c.uid && c.uid !== myUid);
 
   // 1. 🛬 New Citizen Auto-Welcome Bar (joined within last 15 minutes)

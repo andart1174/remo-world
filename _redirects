@@ -1,4 +1,4 @@
-# REMO World — Block Public Access to Internal Config, Rules & Build Scripts
+# REMO World — Block Public Access to Internal Config, Rules, Promo Kit & Build Scripts
 /firestore.rules          /404.html                  404!
 /firestore.indexes.json   /404.html                  404!
 /storage.rules            /404.html                  404!
@@ -8,6 +8,8 @@
 /netlify/*                /404.html                  404!
 /scripts/*                /404.html                  404!
 /scratch/*                /404.html                  404!
+/promo-kit                /404.html                  404!
+/promo-kit/*              /404.html                  404!
 /README.md                /404.html                  404!
 
 # REMO World — Clean 301 Redirects for Legacy & Convenience Routes (Netlify)

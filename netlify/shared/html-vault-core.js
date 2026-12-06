@@ -98,17 +98,45 @@ function isServerVaultConfigured() {
   };
 }
 
+function getEnvAllowedHosts() {
+  const hosts = new Set();
+  const candidates = [
+    process.env.URL,
+    process.env.DEPLOY_PRIME_URL,
+    process.env.DEPLOY_URL
+  ];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    try {
+      const u = new URL(String(raw).trim());
+      if (u.hostname) hosts.add(u.hostname.toLowerCase());
+    } catch (_) {}
+  }
+  const extra = String(process.env.REMO_ALLOWED_HOSTS || '').trim();
+  if (extra) {
+    for (const item of extra.split(',')) {
+      const clean = item.trim().toLowerCase();
+      if (clean) hosts.add(clean);
+    }
+  }
+  return hosts;
+}
+
 function isAllowedHost(hostname) {
   const h = String(hostname || '').toLowerCase().trim();
   if (!h) return false;
-  return (
+  if (
     h === 'remoworld.com' ||
     h === 'www.remoworld.com' ||
     h.endsWith('.remoworld.com') ||
-    h.endsWith('.netlify.app') ||
+    h === 'remo-world.web.app' ||
+    h === 'remo-world.firebaseapp.com' ||
     h === 'localhost' ||
     h === '127.0.0.1'
-  );
+  ) {
+    return true;
+  }
+  return getEnvAllowedHosts().has(h);
 }
 
 function isAllowedRequestOrigin(event, opts = {}) {

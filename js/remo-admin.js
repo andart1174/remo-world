@@ -46,13 +46,35 @@ function _clearLockedAdminDom() {
 
 let _remoAdminHydrateInFlight = false;
 async function adminHydrateFullCloudData(force = false) {
-  if (!isAdminSessionUnlocked() || !REMO_STORE.fbDb) return;
-  if (_remoAdminHydrateInFlight && !force) return;
+  if (!isAdminSessionUnlocked()) return false;
+  if (!REMO_STORE.fbDb) {
+    if (typeof REMO_STORE.initFirebaseIfConfigured === 'function') {
+      REMO_STORE.initFirebaseIfConfigured();
+    }
+    if (!REMO_STORE.fbDb) {
+      if (!window._remoAdminDbWaitTimer) {
+        window._remoAdminDbWaitTimer = setTimeout(() => {
+          window._remoAdminDbWaitTimer = null;
+          if (isAdminSessionUnlocked() && REMO_STORE.fbDb && (!REMO_STORE._adminFullPostsHydrated || !REMO_STORE._cloudCardsHydrated)) {
+            adminHydrateFullCloudData(true);
+          }
+        }, 900);
+      }
+      return false;
+    }
+  }
+  if (_remoAdminHydrateInFlight && !force) return false;
   _remoAdminHydrateInFlight = true;
+  window._remoAdminInitialHydrateStarted = true;
   try {
     if (!window._remoAutoPurgeDone && typeof REMO_STORE.purgeFakeUsersFromCloud === 'function') {
       window._remoAutoPurgeDone = true;
       await REMO_STORE.purgeFakeUsersFromCloud().catch(() => {});
+    }
+    // Retry any local unsynced Admin posts so PC and Phone stay 100% aligned
+    const pendingPosts = (REMO_STORE.state.posts || []).filter((p) => p && p.id && (p._cloudSyncPending || p._cloudSyncError));
+    if (pendingPosts.length > 0 && typeof REMO_STORE.syncPostToCloud === 'function') {
+      await Promise.allSettled(pendingPosts.slice(0, 20).map((p) => REMO_STORE.syncPostToCloud(p)));
     }
     const tasks = [];
     if (typeof REMO_STORE.refreshAllCloudPostsForAdmin === 'function') {
@@ -61,10 +83,17 @@ async function adminHydrateFullCloudData(force = false) {
     if (typeof REMO_STORE.refreshAllCloudUsersForAdmin === 'function') {
       tasks.push(REMO_STORE.refreshAllCloudUsersForAdmin({ force: force || !REMO_STORE._adminFullUsersHydrated }));
     }
+    if (typeof REMO_STORE.refreshCloudCardsPool === 'function') {
+      tasks.push(REMO_STORE.refreshCloudCardsPool({ force: force || !REMO_STORE._cloudCardsHydrated, backfillLocalIfAdmin: true }));
+    }
+    if (typeof adminLoadRealTrafficPulse === 'function') {
+      tasks.push(adminLoadRealTrafficPulse(Boolean(force)));
+    }
     if (tasks.length > 0) {
       await Promise.allSettled(tasks);
     }
     refreshAllAdminPanels();
+    return true;
   } finally {
     _remoAdminHydrateInFlight = false;
   }
@@ -100,8 +129,7 @@ function checkAdminSession() {
     onStudioCityChange(true);
     refreshAllAdminPanels();
     ensureAdminLiveAutoSyncTimer();
-    if (!window._remoAdminInitialHydrateStarted || (!REMO_STORE._adminFullPostsHydrated && !REMO_STORE._adminPostsHydratePromise)) {
-      window._remoAdminInitialHydrateStarted = true;
+    if (!window._remoAdminInitialHydrateStarted || (!REMO_STORE._adminFullPostsHydrated && !REMO_STORE._adminPostsHydratePromise) || !REMO_STORE._cloudCardsHydrated) {
       adminHydrateFullCloudData(false);
     }
   } else {
@@ -1989,8 +2017,12 @@ window.addEventListener('remo:stateupdate', (ev) => {
   const reason = ev && ev.detail && ev.detail.reason;
   if (reason === 'admin_mode' || reason === 'auth') {
     checkAdminSession();
-  } else if (isAdminSessionUnlocked() && adminCurrentTab !== 'cards') {
-    refreshAllAdminPanels();
+  } else if (isAdminSessionUnlocked()) {
+    if (REMO_STORE.fbDb && (!REMO_STORE._adminFullPostsHydrated || !REMO_STORE._cloudCardsHydrated) && !_remoAdminHydrateInFlight) {
+      adminHydrateFullCloudData(false);
+    } else if (adminCurrentTab !== 'cards') {
+      refreshAllAdminPanels();
+    }
   }
 });
 
@@ -3736,11 +3768,18 @@ async function adminRefreshCloudFeedAndUsers() {
     } else if (typeof REMO_STORE.refreshCloudUsersDirectory === 'function') {
       tasks.push(REMO_STORE.refreshCloudUsersDirectory(250, true));
     }
+    if (typeof REMO_STORE.refreshCloudCardsPool === 'function') {
+      tasks.push(REMO_STORE.refreshCloudCardsPool({ force: true, backfillLocalIfAdmin: true }));
+    }
+    if (typeof adminLoadRealTrafficPulse === 'function') {
+      tasks.push(adminLoadRealTrafficPulse(true));
+    }
     await Promise.all(tasks);
     refreshAllAdminPanels();
     const uCnt = getAdminRealUsers().length;
     const pCnt = typeof REMO_STORE.cloudTotalPostsCount === 'number' ? REMO_STORE.cloudTotalPostsCount : (REMO_STORE.state.posts || []).length;
-    admToast(`✅ Cloud synchronisé : ${uCnt} citoyens · ${pCnt} publications !`);
+    const cCnt = (REMO_STORE.state.droppedCardsPool || []).length;
+    admToast(`✅ Cloud synchronisé : ${uCnt} citoyens · ${pCnt} publications · ${cCnt} cartes 4D !`);
   } catch (e) {
     admToast('⚠️ Erreur actualisation Cloud: ' + (e && e.message ? e.message : e));
   } finally {
@@ -3791,6 +3830,120 @@ async function adminMigrateLegacyBase64Images() {
     if (btn) { btn.disabled = false; btn.textContent = '⚡ Migrer Images Base64 → Storage WebP'; }
   }
 }
+
+let _admTrafficFetchInFlight = false;
+async function adminLoadRealTrafficPulse(force = false) {
+  if (!isAdminSessionUnlocked()) return false;
+  if (_admTrafficFetchInFlight && !force) return false;
+  const btn = document.getElementById('admTrafficRefreshBtn');
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const srcEl = document.getElementById('admTrafficSourcesList');
+  const pgEl = document.getElementById('admTrafficPagesList');
+  const cfInp = document.getElementById('admCfTokenInput');
+  const cfBadge = document.getElementById('admCfStatusBadge');
+
+  if (typeof window === 'undefined' || !/^https?:$/i.test(window.location.protocol)) {
+    setTxt('kpiTrafficToday', 'Live on HTTPS');
+    return false;
+  }
+  const fbU = REMO_STORE.fbAuth && REMO_STORE.fbAuth.currentUser;
+  if (!fbU || typeof fbU.getIdToken !== 'function') return false;
+
+  _admTrafficFetchInFlight = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳…'; }
+  try {
+    const token = await fbU.getIdToken();
+    const res = await fetch('/.netlify/functions/remo-beacon', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      if (srcEl) srcEl.textContent = data.error || 'Waiting for first live visitors…';
+      if (pgEl) pgEl.textContent = '—';
+      return false;
+    }
+    const td = data.today || { views: 0, sessions: 0 };
+    const l7 = data.last7 || { views: 0, sessions: 0 };
+    const l14 = data.last14 || { views: 0, sessions: 0 };
+    setTxt('kpiTrafficToday', `${Number(td.views || 0).toLocaleString()} / ${Number(td.sessions || 0).toLocaleString()}`);
+    setTxt('kpiTraffic7d', `${Number(l7.views || 0).toLocaleString()} (${Number(l7.sessions || 0).toLocaleString()})`);
+    setTxt('kpiTraffic14d', `${Number(l14.views || 0).toLocaleString()} (${Number(l14.sessions || 0).toLocaleString()})`);
+    setTxt('kpiTrafficSplit', `📱 ${data.mobilePct || 0}% · 💻 ${data.desktopPct || 0}%`);
+
+    if (srcEl) {
+      const list = Array.isArray(data.topSources) ? data.topSources : [];
+      srcEl.innerHTML = list.length
+        ? list.map((s) => `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${escapeHtmlStr(s.name)}</span><b style="color:#38bdf8;">${Number(s.count || 0).toLocaleString()}</b></div>`).join('')
+        : '<span style="color:var(--muted);">No external visits yet today.</span>';
+    }
+    if (pgEl) {
+      const list = Array.isArray(data.topPages) ? data.topPages : [];
+      pgEl.innerHTML = list.length
+        ? list.map((p) => `<div style="display:flex;justify-content:space-between;gap:8px;"><span>/${escapeHtmlStr(p.name === 'home' ? '' : p.name.replace(/_/g, '/'))}</span><b style="color:#fbbf24;">${Number(p.count || 0).toLocaleString()}</b></div>`).join('')
+        : '<span style="color:var(--muted);">No pageviews yet today.</span>';
+    }
+    if (cfInp && !cfInp.value && data.cfToken) {
+      cfInp.value = data.cfToken;
+    }
+    if (cfBadge) {
+      cfBadge.textContent = data.cfToken ? '✅ Active on all pages' : '⚪ Optional — paste token from dash.cloudflare.com';
+      cfBadge.style.color = data.cfToken ? '#34d399' : '#94a3b8';
+    }
+    return true;
+  } catch (err) {
+    if (srcEl) srcEl.textContent = 'Unavailable offline / local preview';
+    return false;
+  } finally {
+    _admTrafficFetchInFlight = false;
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 Refresh Traffic'; }
+  }
+}
+window.adminLoadRealTrafficPulse = adminLoadRealTrafficPulse;
+
+async function adminSaveCloudflareToken() {
+  if (!isAdminSessionUnlocked()) return;
+  const inp = document.getElementById('admCfTokenInput');
+  const btn = document.getElementById('admCfTokenSaveBtn');
+  const badge = document.getElementById('admCfStatusBadge');
+  const raw = String((inp && inp.value) || '').trim();
+  if (raw && !/^[a-f0-9]{32}$/i.test(raw)) {
+    admToast('⚠️ Token Cloudflare invalide (32 caractères hex attendus, ou vide pour désactiver).');
+    return;
+  }
+  const fbU = REMO_STORE.fbAuth && REMO_STORE.fbAuth.currentUser;
+  if (!fbU || typeof fbU.getIdToken !== 'function') {
+    admToast('🔒 Connexion Admin Firebase requise.');
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳…'; }
+  try {
+    const token = await fbU.getIdToken();
+    const res = await fetch('/.netlify/functions/remo-beacon', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ action: 'save_cf_token', cfToken: raw })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error((data && data.error) || `HTTP ${res.status}`);
+    }
+    try { localStorage.removeItem('remo_cf_token_cache_v1'); } catch (_) {}
+    if (badge) {
+      badge.textContent = raw ? '✅ Active on all pages' : '⚪ Disabled (Internal Pulse still active)';
+      badge.style.color = raw ? '#34d399' : '#94a3b8';
+    }
+    admToast(raw ? '✅ Cloudflare Web Analytics activé sur tout le site !' : '⚪ Cloudflare Web Analytics désactivé.');
+  } catch (err) {
+    admToast('❌ Erreur sauvegarde token: ' + (err && err.message ? err.message : err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Token'; }
+  }
+}
+window.adminSaveCloudflareToken = adminSaveCloudflareToken;
 
 window.adminRefreshCloudFeedAndUsers = adminRefreshCloudFeedAndUsers;
 window.adminMigrateLegacyBase64Images = adminMigrateLegacyBase64Images;

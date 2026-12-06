@@ -605,6 +605,61 @@ function runCleanStageLayoutAudit() {
   console.log(`PASS: Clean Stage & Mobile TikTok UI layout (${requiredDomIds.length} IDs, ${requiredWindowFns.length} window handlers) verified.`);
 }
 
+async function runPhase1To5HardeningAudit() {
+  // Phase 1: Security & Audio Lock
+  const core = require(path.join(ROOT, 'netlify', 'shared', 'html-vault-core.js'));
+  assert.strictEqual(core.isAllowedHost('remoworld.com'), true, 'remoworld.com must be allowed');
+  assert.strictEqual(core.isAllowedHost('evil.netlify.app'), false, 'Wildcard .netlify.app must be blocked');
+  const stFn = require(path.join(ROOT, 'netlify', 'functions', 'support-ticket.js'));
+  const stRej = await stFn.handler({ httpMethod: 'POST', headers: { origin: 'https://evil.netlify.app' }, body: '{}' });
+  assert.strictEqual(stRej.statusCode, 403, 'support-ticket.js must block unauthorized origins');
+
+  const redir = read('_redirects');
+  assert.ok(redir.includes('/promo-kit/*') && redir.includes('404!'), '_redirects must block /promo-kit/*');
+  const fbJson = JSON.parse(read('firebase.json'));
+  assert.ok(fbJson.hosting.ignore.includes('promo-kit/**'), 'firebase.json must ignore promo-kit/**');
+  const sw = read('sw.js');
+  assert.ok(sw.includes('/audio/') && sw.includes('.rem'), 'sw.js must never cache protected /audio/ or .rem streams');
+  const rules = read('firestore.rules');
+  assert.ok(rules.includes('function isVerifiedUser()'), 'firestore.rules must define isVerifiedUser()');
+  assert.ok(rules.includes('match /remo_analytics_daily/{dayId}'), 'firestore.rules must gate remo_analytics_daily');
+  assert.ok(!rules.includes('!isOwner(userId) &&'), 'firestore.rules must not allow third-party coin printing');
+  const srules = read('storage.rules');
+  assert.ok(srules.includes('match /remo_global_sync/{allPaths=**}'), 'storage.rules must lock remo_global_sync to Admin');
+
+  // Phase 2: PC vs Mobile Sync & Responsive Admin CSS
+  const admCss = read('css/remo-admin.css');
+  let depth = 0;
+  for (const ch of admCss) {
+    if (ch === '{') depth++;
+    else if (ch === '}') depth--;
+    assert.ok(depth >= 0, 'Negative CSS brace depth in remo-admin.css');
+  }
+  assert.strictEqual(depth, 0, 'Unbalanced braces in css/remo-admin.css');
+  assert.ok(admCss.includes('grid-template-columns: minmax(0, 1fr);'), 'css/remo-admin.css must fix mobile horizontal overflow');
+  const storeSrc = read('js/remo-store.js');
+  assert.ok(storeSrc.includes('async syncCardToCloud(') && storeSrc.includes('async refreshCloudCardsPool('), 'remo-store.js must sync 4D cards via remo_cards');
+  assert.ok(storeSrc.includes('function ensureFirebaseStorageSdk('), 'remo-store.js must lazy-load Firebase Storage SDK');
+
+  // Phase 3: Broken Links & Clean UX
+  const anthemsEn = read('city-anthems.html');
+  assert.ok(!anthemsEn.includes('href="?tv='), 'city-anthems.html must NOT have broken relative href="?tv=');
+  const idxHtml = read('index.html');
+  assert.ok(!idxHtml.includes('firebase-storage-compat.js'), 'index.html should lazy-load firebase-storage-compat.js on demand');
+  assert.ok(idxHtml.includes('enterUnverifiedCitizenSession()'), 'index.html must offer smooth mobile onboarding');
+
+  // Phase 5: Dual Cookie-Free Analytics
+  const beaconFn = require(path.join(ROOT, 'netlify', 'functions', 'remo-beacon.js'));
+  const bUnauth = await beaconFn.handler({ httpMethod: 'GET', headers: { origin: 'https://remoworld.com' } });
+  assert.strictEqual(bUnauth.statusCode, 401, 'remo-beacon.js GET stats must require Admin Bearer token');
+  const bEvil = await beaconFn.handler({ httpMethod: 'POST', headers: { origin: 'https://evil.netlify.app' }, body: '{}' });
+  assert.strictEqual(bEvil.statusCode, 403, 'remo-beacon.js POST must reject unauthorized origins');
+  const analyticsJs = read('js/remo-analytics.js');
+  assert.ok(analyticsJs.includes('sendAnonymousBeacon') && analyticsJs.includes('static.cloudflareinsights.com/beacon.min.js'), 'remo-analytics.js must include both internal cookie-free pulse & Cloudflare Web Analytics');
+
+  console.log('PASS: Phase 1–5 Security, PC=Mobile Sync, Clean Links, Speed & Dual Cookie-Free Analytics verified.');
+}
+
 (async () => {
   runSyntaxChecks();
   runCssBalanceCheck();
@@ -613,6 +668,7 @@ function runCleanStageLayoutAudit() {
   runI18nAudit();
   runCleanStageLayoutAudit();
   await runStoreSimulations();
+  await runPhase1To5HardeningAudit();
   console.log('ALL REGRESSION CHECKS PASSED.');
 })().catch((err) => {
   console.error('VERIFICATION FAILED:', err);

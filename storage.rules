@@ -8,7 +8,7 @@ service firebase.storage {
       );
     }
 
-    // Strictly Admin-Only Official REMO 24/7 Audio Tracks
+    // Strictly Admin-Only Official REMO 24/7 Audio Tracks & Global Sync
     match /remo_radio_audio/{allPaths=**} {
       allow read: if true;
       allow create, update: if isStorageAdmin()
@@ -16,6 +16,11 @@ service firebase.storage {
         && request.resource.contentType.matches('audio/.*')
         && request.resource.size <= 50 * 1024 * 1024;
       allow delete: if isStorageAdmin();
+    }
+
+    match /remo_global_sync/{allPaths=**} {
+      allow read: if true;
+      allow create, update, delete: if isStorageAdmin();
     }
 
     match /{folder}/{allPaths=**} {
@@ -27,12 +32,12 @@ service firebase.storage {
           request.auth.token.firebase.sign_in_provider == 'google.com' ||
           request.auth.token.firebase.sign_in_provider == 'apple.com'
         )
-        && folder in ['remo_posts', 'remo_contests_audio', 'remo_contests_pgp', 'remo_global_sync', 'remo_avatars', 'remo_stories', 'remo_media']
+        && folder in ['remo_posts', 'remo_contests_audio', 'remo_contests_pgp', 'remo_avatars', 'remo_stories', 'remo_media']
         && request.resource != null
         && (
-          (request.resource.contentType.matches('image/.*') && !request.resource.contentType.matches('image/svg\\+xml.*') && request.resource.size <= 10 * 1024 * 1024) ||
-          (request.resource.contentType.matches('audio/.*') && request.resource.size <= 15 * 1024 * 1024) ||
-          (request.resource.contentType.matches('video/.*') && request.resource.size <= 25 * 1024 * 1024)
+          (request.resource.contentType.matches('image/.*') && !request.resource.contentType.matches('image/svg\\+xml.*') && request.resource.size <= 6 * 1024 * 1024) ||
+          (request.resource.contentType.matches('audio/.*') && request.resource.size <= 10 * 1024 * 1024) ||
+          (request.resource.contentType.matches('video/.*') && request.resource.size <= 20 * 1024 * 1024)
         );
       allow update, delete: if isStorageAdmin();
     }

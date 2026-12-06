@@ -7,6 +7,14 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isVerifiedUser() {
+      return isAuthenticated() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'google.com' ||
+        request.auth.token.firebase.sign_in_provider == 'apple.com'
+      );
+    }
+
     function isOwner(userId) {
       return isAuthenticated() && (
         request.auth.uid == userId ||
@@ -48,6 +56,7 @@ service cloud.firestore {
     match /remo_posts/{postId} {
       allow read: if true;
       allow create: if isAdmin() || (
+        isVerifiedUser() &&
         isNotBanned() &&
         isSafeId(postId) &&
         (
@@ -87,15 +96,15 @@ service cloud.firestore {
             (!('uid' in resource.data) || request.resource.data.uid == resource.data.uid) &&
             (!('authorUid' in resource.data) || request.resource.data.authorUid == resource.data.authorUid)
           ) || (
+            isVerifiedUser() &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               'likes', 'comments', 'versus', 'poll', 'tipsTotal',
-              'cityGuesses', 'leaderboard', 'capsuleWatchers',
-              'bounty', 'secretCapsule', 'views', 'mintedCard'
+              'cityGuesses', 'leaderboard', 'capsuleWatchers', 'views'
             ]) &&
             (!('comments' in resource.data) || !('comments' in request.resource.data) || (request.resource.data.comments is list && request.resource.data.comments.size() >= resource.data.comments.size() && request.resource.data.comments.size() <= resource.data.comments.size() + 1)) &&
             (!('likes' in resource.data) || !('likes' in request.resource.data) || (request.resource.data.likes is list && request.resource.data.likes.size() >= resource.data.likes.size() - 1 && request.resource.data.likes.size() <= resource.data.likes.size() + 1)) &&
-            (!('tipsTotal' in resource.data) || !('tipsTotal' in request.resource.data) || (request.resource.data.tipsTotal >= resource.data.tipsTotal && (request.resource.data.tipsTotal - resource.data.tipsTotal) <= 1000)) &&
-            (!('views' in resource.data) || !('views' in request.resource.data) || (request.resource.data.views >= resource.data.views && (request.resource.data.views - resource.data.views) <= 5))
+            (!('tipsTotal' in resource.data) || !('tipsTotal' in request.resource.data) || (request.resource.data.tipsTotal >= resource.data.tipsTotal && (request.resource.data.tipsTotal - resource.data.tipsTotal) <= 250)) &&
+            (!('views' in resource.data) || !('views' in request.resource.data) || (request.resource.data.views >= resource.data.views && (request.resource.data.views - resource.data.views) <= 1))
           )
         )
       );
@@ -146,15 +155,23 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // 1E. Privacy-First Daily Traffic Aggregates (Server-written via Netlify Function, Admin-read only)
+    match /remo_analytics_daily/{dayId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // 1B. 24h Stories & Focus Study Rooms
     match /remo_stories/{storyId} {
       allow read: if true;
       allow create: if isAdmin() || (
+        isVerifiedUser() &&
         isNotBanned() &&
         isSafeId(storyId) &&
         (isUidMatch(request.resource.data.uid) || isUidMatch(request.resource.data.authorUid))
       );
       allow update: if isAdmin() || (
+        isVerifiedUser() &&
         isNotBanned() && (
           isUidMatch(resource.data.uid) ||
           isUidMatch(resource.data.authorUid) ||
@@ -171,7 +188,7 @@ service cloud.firestore {
 
     match /remo_focus_rooms/{roomId} {
       allow read: if true;
-      allow create, update: if isAdmin() || (isNotBanned() && isSafeId(roomId));
+      allow create, update: if isAdmin() || (isVerifiedUser() && isNotBanned() && isSafeId(roomId));
       allow delete: if isAdmin();
     }
 
@@ -201,28 +218,13 @@ service cloud.firestore {
           request.resource.data.coins >= 0 && (
             !('coins' in resource.data) ||
             request.resource.data.coins <= resource.data.coins || (
-              (request.resource.data.coins - resource.data.coins) <= 350 &&
+              isVerifiedUser() &&
+              (request.resource.data.coins - resource.data.coins) <= 150 &&
               request.resource.data.updatedAt == request.time &&
               request.resource.data.lastCoinWriteAt == request.time &&
-              (!('lastCoinWriteAt' in resource.data) || request.time > resource.data.lastCoinWriteAt + duration.value(4, 's'))
+              (!('lastCoinWriteAt' in resource.data) || request.time > resource.data.lastCoinWriteAt + duration.value(15, 's'))
             )
           )
-        ))
-      ) || (
-        isNotBanned() &&
-        !isOwner(userId) &&
-        ('coins' in resource.data) &&
-        ('coins' in request.resource.data) &&
-        (resource.data.coins is int || resource.data.coins is float) &&
-        (request.resource.data.coins is int || request.resource.data.coins is float) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'lifetimeCoins', 'updatedAt']) &&
-        request.resource.data.updatedAt == request.time &&
-        (!('updatedAt' in resource.data) || request.time > resource.data.updatedAt + duration.value(4, 's')) &&
-        (request.resource.data.coins - resource.data.coins) > 0 &&
-        (request.resource.data.coins - resource.data.coins) <= 250 &&
-        (!('lifetimeCoins' in resource.data) || !('lifetimeCoins' in request.resource.data) || (
-          request.resource.data.lifetimeCoins >= resource.data.lifetimeCoins &&
-          (request.resource.data.lifetimeCoins - resource.data.lifetimeCoins) <= (request.resource.data.coins - resource.data.coins)
         ))
       );
       allow delete: if isAdmin() || isOwner(userId);
@@ -238,6 +240,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isAdmin();
       allow update: if isAdmin() || (
+        isVerifiedUser() &&
         isNotBanned() &&
         docId == 'live_state' &&
         !request.resource.data.diff(resource.data).affectedKeys().hasAny([
@@ -250,11 +253,13 @@ service cloud.firestore {
           'geoVaults', 'stories', 'viralContests', 'worldSystems',
           'remoOdyssey', 'worldSpotlight', 'updatedAt'
         ]) &&
-        (!('cityScores' in resource.data) || !('cityScores' in request.resource.data) || (request.resource.data.cityScores is map && request.resource.data.cityScores.size() >= resource.data.cityScores.size())) &&
-        (!('geoVaults' in resource.data) || !('geoVaults' in request.resource.data) || (request.resource.data.geoVaults is list && request.resource.data.geoVaults.size() >= resource.data.geoVaults.size())) &&
-        (!('duels' in resource.data) || !('duels' in request.resource.data) || (request.resource.data.duels is list && request.resource.data.duels.size() >= resource.data.duels.size())) &&
-        (!('auctions' in resource.data) || !('auctions' in request.resource.data) || (request.resource.data.auctions is list && request.resource.data.auctions.size() >= resource.data.auctions.size())) &&
-        (!('viralContests' in resource.data) || !('viralContests' in request.resource.data) || (request.resource.data.viralContests is list && request.resource.data.viralContests.size() >= resource.data.viralContests.size()))
+        (!('cityScores' in resource.data) || !('cityScores' in request.resource.data) || (request.resource.data.cityScores is map && request.resource.data.cityScores.size() >= resource.data.cityScores.size() && request.resource.data.cityScores.size() <= 120)) &&
+        (!('geoVaults' in resource.data) || !('geoVaults' in request.resource.data) || (request.resource.data.geoVaults is list && request.resource.data.geoVaults.size() >= resource.data.geoVaults.size() && request.resource.data.geoVaults.size() <= 80)) &&
+        (!('duels' in resource.data) || !('duels' in request.resource.data) || (request.resource.data.duels is list && request.resource.data.duels.size() >= resource.data.duels.size() && request.resource.data.duels.size() <= 60)) &&
+        (!('auctions' in resource.data) || !('auctions' in request.resource.data) || (request.resource.data.auctions is list && request.resource.data.auctions.size() >= resource.data.auctions.size() && request.resource.data.auctions.size() <= 60)) &&
+        (!('bottles' in resource.data) || !('bottles' in request.resource.data) || (request.resource.data.bottles is list && request.resource.data.bottles.size() <= 120)) &&
+        (!('jukeboxTracks' in resource.data) || !('jukeboxTracks' in request.resource.data) || (request.resource.data.jukeboxTracks is list && request.resource.data.jukeboxTracks.size() <= 80)) &&
+        (!('viralContests' in resource.data) || !('viralContests' in request.resource.data) || (request.resource.data.viralContests is list && request.resource.data.viralContests.size() >= resource.data.viralContests.size() && request.resource.data.viralContests.size() <= 40))
       );
       allow delete: if isAdmin();
     }
@@ -278,19 +283,23 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 5. Private Direct Messages, Notifications & Support Tickets
+    // 5. Private Direct Messages, Notifications & Support Tickets (Anti-Spoof & Anti-Bot Hardened)
     match /remo_direct_messages/{dmId} {
       allow read: if isAdmin() || isUidMatch(resource.data.fromUid) || isUidMatch(resource.data.toUid);
       allow create: if isAdmin() || (
+        isVerifiedUser() &&
         isNotBanned() &&
-        isSafeId(dmId) && (
-          isUidMatch(request.resource.data.fromUid) ||
-          (request.resource.data.fromUid == 'u_system_treasury' && isUidMatch(request.resource.data.toUid)) ||
-          (request.resource.data.toUid == 'u_admin_founder' && request.resource.data.fromUid == 'u_support_desk')
-        )
+        isSafeId(dmId) &&
+        isUidMatch(request.resource.data.fromUid) &&
+        request.resource.data.text is string &&
+        request.resource.data.text.size() > 0 &&
+        request.resource.data.text.size() <= 2000
       );
       allow update: if isAdmin() || (
-        isNotBanned() && (isUidMatch(resource.data.toUid) || isUidMatch(resource.data.fromUid))
+        isVerifiedUser() &&
+        isNotBanned() &&
+        isUidMatch(resource.data.toUid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt'])
       );
       allow delete: if isAdmin() || (isAuthenticated() && isUidMatch(resource.data.fromUid));
     }
@@ -298,25 +307,31 @@ service cloud.firestore {
     match /remo_notifications/{notifId} {
       allow read: if isAdmin() || isUidMatch(resource.data.toUid);
       allow create: if isAdmin() || (
+        isVerifiedUser() &&
         isNotBanned() &&
-        isSafeId(notifId) && (
-          isUidMatch(request.resource.data.fromUid) ||
-          (request.resource.data.toUid == 'u_admin_founder' && ('fromUid' in request.resource.data) && isSafeId(request.resource.data.fromUid))
-        )
+        isSafeId(notifId) &&
+        isUidMatch(request.resource.data.fromUid) &&
+        (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 300))
       );
-      allow update: if isAdmin() || (isNotBanned() && isUidMatch(resource.data.toUid));
+      allow update: if isAdmin() || (
+        isNotBanned() &&
+        isUidMatch(resource.data.toUid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+      );
       allow delete: if isAdmin();
     }
 
     match /remo_support_tickets/{ticketId} {
       allow read: if isAdmin() || isUidMatch(resource.data.uid);
-      allow create: if isSafeId(ticketId) && (
-        (isNotBanned() && isUidMatch(request.resource.data.uid)) ||
-        (!isAuthenticated() && request.resource.data.uid is string && request.resource.data.uid.matches('^u_visitor_[0-9]+$'))
-      ) &&
+      // Authenticated citizens write directly; anonymous visitors submit via rate-limited /.netlify/functions/support-ticket
+      allow create: if isAdmin() || (
+        isSafeId(ticketId) &&
+        isNotBanned() &&
+        isUidMatch(request.resource.data.uid) &&
         request.resource.data.message is string &&
         request.resource.data.message.size() > 0 &&
-        request.resource.data.message.size() <= 1850;
+        request.resource.data.message.size() <= 1850
+      );
       allow update, delete: if isAdmin();
     }
 

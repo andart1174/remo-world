@@ -1372,6 +1372,9 @@
       return;
     }
 
+    if (typeof window !== 'undefined' && typeof window.ensureFirebaseStorageSdk === 'function') {
+      await window.ensureFirebaseStorageSdk();
+    }
     const storage = _getStorage();
     if (!storage) {
       if (typeof window.remoToast === 'function') window.remoToast('Firebase Storage unavailable.');
@@ -1475,7 +1478,10 @@
       const delData = await delResp.json().catch(() => ({}));
       if (!delResp.ok || !delData.ok) throw new Error((delData && delData.error) || 'Delete failed');
       if (storagePath) {
-        const storage = _getStorage();
+        if (typeof window !== 'undefined' && typeof window.ensureFirebaseStorageSdk === 'function') {
+      await window.ensureFirebaseStorageSdk();
+    }
+    const storage = _getStorage();
         if (storage) storage.ref().child(storagePath).delete().catch(() => {});
       }
       if (radioEngine.currentStation && radioEngine.currentStation.trackDocId === trackDocId) {

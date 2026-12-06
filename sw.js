@@ -3,28 +3,19 @@
    Offline Shell Caching + Native Push & Incoming Call Notifications
    ════════════════════════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'remo-pwa-v187';
+const CACHE_NAME = 'remo-pwa-v188';
+// Lightweight shell precache (heavy versioned JS bundles cache automatically on first fetch without saturating cold mobile 4G!)
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './favicon.ico',
-  './css/remo-core.css?v=180',
+  './css/remo-core.css?v=188',
   './img/remo_icon_192.png',
   './img/apple-touch-icon.png',
   './img/remo_brand_coin.png',
   './img/favicon-32x32.png',
-  './img/favicon-64x64.png',
-  './img/remo_coin_front.png',
-  './img/remo_coin_back_base.png',
-  './js/remo-i18n.js?v=186',
-  './js/remo-cities-data.js?v=180',
-  './js/remo-store.js?v=186',
-  './js/remo-card-engine.js?v=180',
-  './js/remo-radar-arena.js?v=186',
-  './js/remo-social-comms.js?v=187',
-  './js/remo-ambient-lite.js?v=1',
-  './js/remo-analytics.js?v=1'
+  './img/favicon-64x64.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -50,10 +41,12 @@ self.addEventListener('fetch', (event) => {
   } catch (e) {
     return;
   }
-  // Never intercept cross-origin requests, serverless functions, or streaming audio/video/Range
+  // Never intercept cross-origin requests, serverless functions, protected audio streams, or Range media
   if (
     reqUrl.origin !== self.location.origin ||
     reqUrl.pathname.startsWith('/.netlify/') ||
+    reqUrl.pathname.startsWith('/audio/') ||
+    reqUrl.pathname.endsWith('.rem') ||
     event.request.destination === 'audio' ||
     event.request.destination === 'video' ||
     event.request.headers.has('range')

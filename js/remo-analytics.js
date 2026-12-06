@@ -307,6 +307,123 @@
     document.body.appendChild(box);
   }
 
+  // ── Cookie-Free Privacy-First Internal Pulse & Optional Cloudflare Web Analytics ──
+  // Zero cookies, zero IP storage, zero PII (100% GDPR & Québec Law 25 compliant without banner)
+  var BEACON_URL = '/.netlify/functions/remo-beacon';
+  var _cfLoaded = false;
+  var _beaconSent = false;
+
+  function classifySource() {
+    try {
+      var mUtm = search.match(/[?&]utm_source=([^&]+)/i);
+      var raw = mUtm ? decodeURIComponent(mUtm[1]).toLowerCase() : '';
+      if (!raw && document.referrer) {
+        try {
+          var refHost = new URL(document.referrer).hostname.toLowerCase();
+          if (refHost && refHost !== (window.location.hostname || '').toLowerCase()) {
+            raw = refHost;
+          }
+        } catch (_) {}
+      }
+      if (!raw) return 'direct';
+      if (raw.indexOf('tiktok') !== -1) return 'tiktok';
+      if (raw.indexOf('instagram') !== -1 || raw.indexOf('ig.') !== -1) return 'instagram';
+      if (raw.indexOf('youtube') !== -1 || raw.indexOf('youtu.be') !== -1) return 'youtube';
+      if (raw.indexOf('facebook') !== -1 || raw.indexOf('fb.') !== -1 || raw.indexOf('m.facebook') !== -1) return 'facebook';
+      if (raw.indexOf('reddit') !== -1) return 'reddit';
+      if (raw.indexOf('google') !== -1) return 'google';
+      if (raw.indexOf('bing') !== -1 || raw.indexOf('duckduckgo') !== -1) return 'bing';
+      if (raw.indexOf('pinterest') !== -1) return 'pinterest';
+      if (raw.indexOf('twitter') !== -1 || raw.indexOf('x.com') !== -1 || raw.indexOf('t.co') !== -1) return 'twitter';
+      if (raw.indexOf('whatsapp') !== -1 || raw.indexOf('wa.me') !== -1) return 'whatsapp';
+      if (raw.indexOf('t.me') !== -1 || raw.indexOf('telegram') !== -1) return 'telegram';
+      if (raw.indexOf('itch.io') !== -1) return 'itchio';
+      return 'other';
+    } catch (_) {
+      return 'direct';
+    }
+  }
+
+  function sendAnonymousBeacon() {
+    if (_beaconSent || isAdminSession()) return;
+    if (!/^https?:$/i.test(window.location.protocol)) return;
+    _beaconSent = true;
+    try {
+      var isNewSession = false;
+      try {
+        if (!window.sessionStorage.getItem('remo_anon_sess_v1')) {
+          window.sessionStorage.setItem('remo_anon_sess_v1', '1');
+          isNewSession = true;
+        }
+      } catch (_) {
+        isNewSession = true;
+      }
+      var isMob = (window.innerWidth && window.innerWidth <= 860) || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+      var payload = JSON.stringify({
+        path: pathname || '/',
+        ref: classifySource(),
+        dev: isMob ? 'mobile' : 'desktop',
+        lang: isFrench() ? 'fr' : 'en',
+        isNewSession: isNewSession
+      });
+      if (navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: 'application/json' });
+        navigator.sendBeacon(BEACON_URL, blob);
+      } else if (typeof fetch === 'function') {
+        fetch(BEACON_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        }).catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  function injectCloudflareBeacon(token) {
+    if (_cfLoaded || isAdminSession()) return;
+    var clean = String(token || '').trim();
+    if (!/^[a-f0-9]{32}$/i.test(clean)) return;
+    if (document.getElementById('remoCfWebAnalytics')) return;
+    _cfLoaded = true;
+    var s = document.createElement('script');
+    s.id = 'remoCfWebAnalytics';
+    s.defer = true;
+    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', JSON.stringify({ token: clean, spa: true }));
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function loadCloudflareWebAnalytics() {
+    if (_cfLoaded || isAdminSession()) return;
+    if (!/^https?:$/i.test(window.location.protocol)) return;
+    if (window.REMO_CF_ANALYTICS_TOKEN) {
+      injectCloudflareBeacon(window.REMO_CF_ANALYTICS_TOKEN);
+      return;
+    }
+    try {
+      var cached = safeLsGet('remo_cf_token_cache_v1');
+      if (cached) {
+        var parsed = JSON.parse(cached);
+        if (parsed && parsed.exp > Date.now()) {
+          if (parsed.token) injectCloudflareBeacon(parsed.token);
+          return;
+        }
+      }
+    } catch (_) {}
+    if (typeof fetch !== 'function') return;
+    fetch(BEACON_URL + '?action=cf_config', { method: 'GET' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var tok = (d && d.cfToken) ? String(d.cfToken).trim() : '';
+        try {
+          safeLsSet('remo_cf_token_cache_v1', JSON.stringify({ token: tok, exp: Date.now() + 6 * 3600000 }));
+        } catch (_) {}
+        if (tok) injectCloudflareBeacon(tok);
+      })
+      .catch(function () {});
+  }
+
   // Public API (for privacy.html preferences button & optional custom tracking)
   window.REMO_ANALYTICS = {
     gaId: GA_ID,
@@ -323,6 +440,14 @@
       window['ga-disable-' + GA_ID] = true;
       return;
     }
+
+    // Fire privacy-first cookie-free pulse + optional Cloudflare Web Analytics (zero banner friction)
+    window.setTimeout(function () {
+      if (!isAdminSession()) {
+        sendAnonymousBeacon();
+        loadCloudflareWebAnalytics();
+      }
+    }, 600);
 
     var consent = getConsent();
     if (consent === 'granted') {

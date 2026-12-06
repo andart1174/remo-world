@@ -732,6 +732,33 @@ function _dataUrlToBlobFast(dataUrl) {
   }
 }
 
+let _remoFbStoragePromise = null;
+function ensureFirebaseStorageSdk() {
+  if (typeof firebase !== 'undefined' && typeof firebase.storage === 'function') {
+    return Promise.resolve(true);
+  }
+  if (typeof document === 'undefined') return Promise.resolve(false);
+  if (_remoFbStoragePromise) return _remoFbStoragePromise;
+  _remoFbStoragePromise = new Promise((resolve) => {
+    const existing = document.querySelector('script[data-remo-fb-storage="1"]');
+    if (existing && existing.dataset.loaded === '1') {
+      resolve(typeof firebase !== 'undefined' && typeof firebase.storage === 'function');
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js';
+    s.integrity = 'sha384-oFrOL1TiREYNET0lsYF3LjQuyi2gL7vhjH1X8vFr+umcmzAdPELopeSgbcrv4uRm';
+    s.crossOrigin = 'anonymous';
+    s.async = true;
+    s.dataset.remoFbStorage = '1';
+    s.onload = () => { s.dataset.loaded = '1'; resolve(typeof firebase !== 'undefined' && typeof firebase.storage === 'function'); };
+    s.onerror = () => { _remoFbStoragePromise = null; resolve(false); };
+    document.head.appendChild(s);
+  });
+  return _remoFbStoragePromise;
+}
+if (typeof window !== 'undefined') window.ensureFirebaseStorageSdk = ensureFirebaseStorageSdk;
+
 async function uploadMediaToCloudOrDataUrl(blobOrFile, folder = 'posts', opts = {}) {
   if (!blobOrFile) return '';
   const isImage = (blobOrFile.type && blobOrFile.type.startsWith('image/')) || (typeof blobOrFile === 'string' && blobOrFile.startsWith('data:image'));
@@ -744,6 +771,9 @@ async function uploadMediaToCloudOrDataUrl(blobOrFile, folder = 'posts', opts = 
 
     const fbU = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
     const hasFbAuth = Boolean(fbU);
+    if (hasFbAuth && dataUrl && typeof firebase.storage !== 'function') {
+      await ensureFirebaseStorageSdk();
+    }
     if (hasFbAuth && typeof firebase.storage === 'function' && dataUrl) {
       const isWebpOut = dataUrl.startsWith('data:image/webp');
       const ext = isWebpOut ? 'webp' : 'jpg';
@@ -796,6 +826,9 @@ async function uploadMediaToCloudOrDataUrl(blobOrFile, folder = 'posts', opts = 
   }
 
   const fbU = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+  if (fbU && typeof firebase !== 'undefined' && typeof firebase.storage !== 'function') {
+    await ensureFirebaseStorageSdk();
+  }
   if (fbU && typeof firebase !== 'undefined' && firebase.storage) {
     try {
       const storage = firebase.storage();
@@ -2924,8 +2957,6 @@ const REMO_STORE = {
   isAdminEmail(email) {
     const norm = String(email || '').toLowerCase().trim();
     if (!norm) return false;
-    const configured = String((this.state && this.state.settings && this.state.settings.adminEmail) || '').toLowerCase().trim();
-    if (configured && norm === configured) return true;
     return this._sha256Hex(norm) === this.ADMIN_EMAIL_SHA256;
   },
 
@@ -3371,6 +3402,9 @@ const REMO_STORE = {
     }
     if (reason && (reason.startsWith('auction') || reason === 'update')) {
       this.backupAuctionsToStorage();
+    }
+    if (reason === 'card_minted' && payload && payload.id && this.fbDb && typeof this.syncCardToCloud === 'function') {
+      this.syncCardToCloud(payload);
     }
     const isNonWritableSyncReason = !reason || reason === 'init' || reason === 'private_email_sync' || reason.startsWith('cloud_');
     if (this.fbDb && !isNonWritableSyncReason) {
@@ -5036,9 +5070,22 @@ const REMO_STORE = {
       this.state.supportTickets = this.state.supportTickets.slice(0, 60);
     }
 
-    if (this.fbDb) {
+    const isAuthedFb = Boolean(this.fbAuth && this.fbAuth.currentUser);
+    if (this.fbDb && isAuthedFb) {
       this.fbDb.collection('remo_support_tickets').doc(ticket.id).set(ticket, { merge: true })
         .catch((err) => console.warn('Support ticket cloud sync notice:', err.message));
+    } else if (typeof fetch === 'function' && typeof window !== 'undefined' && /^https?:$/i.test(window.location.protocol)) {
+      fetch('/.netlify/functions/support-ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: ticket.id,
+          category: ticket.category,
+          senderName: ticket.senderName,
+          cityId: ticket.cityId,
+          message: ticket.message
+        })
+      }).catch((err) => console.warn('Support ticket server intake notice:', err && err.message));
     }
 
     // Also deliver directly to Founder's Messenger & Notification Bell when authenticated
@@ -5277,6 +5324,83 @@ const REMO_STORE = {
     this.addCityScore(city.id, 30);
     this.save(true, 'card_minted', card);
     return card;
+  },
+
+  async syncCardToCloud(card) {
+    if (!this.fbDb || !card || !card.id) return { ok: false, reason: 'no_db' };
+    if (!this.fbAuth || !this.fbAuth.currentUser) return { ok: false, reason: 'unauthenticated' };
+    try {
+      const safeId = String(card.id).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 88);
+      if (safeId.length < 3) return { ok: false, reason: 'invalid_id' };
+      const cleanCard = Object.assign({}, card, { id: safeId });
+      if (typeof cleanCard.customPhotoDataUrl === 'string' && cleanCard.customPhotoDataUrl.startsWith('data:') && cleanCard.customPhotoDataUrl.length > 40000) {
+        cleanCard.customPhotoDataUrl = '';
+      }
+      if (!cleanCard.mintedAt) cleanCard.mintedAt = Date.now();
+      cleanCard.updatedAt = Date.now();
+      await this.fbDb.collection('remo_cards').doc(safeId).set(cleanCard, { merge: true });
+      return { ok: true, id: safeId };
+    } catch (err) {
+      console.warn('Firestore remo_cards write notice:', err && err.message ? err.message : err);
+      return { ok: false, reason: (err && err.code) || 'write_error' };
+    }
+  },
+
+  async refreshCloudCardsPool(opts = {}) {
+    if (!this.fbDb) return { ok: false, count: (this.state.droppedCardsPool || []).length };
+    if (this._cardsFetchInFlight && !opts.force) return this._cardsFetchInFlight;
+    const run = (async () => {
+      try {
+        const snap = await this.fbDb.collection('remo_cards').limit(300).get();
+        const cloudMap = new Map();
+        if (snap && typeof snap.forEach === 'function') {
+          snap.forEach((doc) => {
+            const c = doc.data();
+            if (!c) return;
+            if (!c.id) c.id = doc.id;
+            cloudMap.set(String(c.id), c);
+          });
+        }
+        const localPool = Array.isArray(this.state.droppedCardsPool) ? this.state.droppedCardsPool : [];
+        const isAdm = this.isCurrentUserAdmin();
+        const mergedMap = new Map(cloudMap);
+
+        // Preserve local-only cards and backfill them to remo_cards when Admin syncs (unifies PC <-> Phone counts!)
+        const toBackfill = [];
+        localPool.forEach((lc) => {
+          if (!lc || !lc.id) return;
+          const cid = String(lc.id);
+          if (!mergedMap.has(cid)) {
+            mergedMap.set(cid, lc);
+            if (isAdm && opts.backfillLocalIfAdmin) {
+              toBackfill.push(lc);
+            }
+          }
+        });
+
+        const mergedArr = Array.from(mergedMap.values()).sort((a, b) => Number(b.mintedAt || 0) - Number(a.mintedAt || 0));
+        const prevSig = localPool.map((c) => `${c && c.id}:${c && c.ownerUid}:${c && c.coinValue}`).join('|');
+        const nextSig = mergedArr.map((c) => `${c && c.id}:${c && c.ownerUid}:${c && c.coinValue}`).join('|');
+        this.state.droppedCardsPool = mergedArr;
+        this._cloudCardsHydrated = true;
+
+        if (toBackfill.length > 0) {
+          await Promise.allSettled(toBackfill.slice(0, 60).map((c) => this.syncCardToCloud(c)));
+        }
+        if (prevSig !== nextSig) {
+          this.save(false, 'cloud_cards_sync');
+          window.dispatchEvent(new CustomEvent('remo:stateupdate', { detail: { reason: 'cloud_cards' } }));
+        }
+        return { ok: true, count: mergedArr.length, backfilled: toBackfill.length };
+      } catch (err) {
+        console.warn('Firestore remo_cards fetch notice:', err && err.message ? err.message : err);
+        return { ok: false, count: (this.state.droppedCardsPool || []).length };
+      } finally {
+        this._cardsFetchInFlight = null;
+      }
+    })();
+    this._cardsFetchInFlight = run;
+    return run;
   },
 
   getUserCards(uid) {
@@ -6418,6 +6542,9 @@ const REMO_STORE = {
       this._newestCloudPostTs = 0;
 
       this.fetchInitialCloudPostsPage(18);
+      if (typeof this.refreshCloudCardsPool === 'function') {
+        this.refreshCloudCardsPool({ backfillLocalIfAdmin: this.isCurrentUserAdmin() });
+      }
 
       // Gentle visible-tab-only delta check every 60s for truly NEW posts (0 reads when tab is hidden, 0 broadcast storms on likes!)
       if (!this._cloudDeltaTimerStarted && typeof window !== 'undefined') {
