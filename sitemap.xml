@@ -29,6 +29,32 @@
     </image:image>
   </url>
   <url>
+    <loc>https://remoworld.com/flight.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.96</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/flight.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/flight.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/flight.html"/>
+    <image:image>
+      <image:loc>https://remoworld.com/img/remo_og_cover.jpg</image:loc>
+      <image:title>REMO Wildlife Flight 4D — Send a Living Musical Flight Between 24 World Cities</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://remoworld.com/fr/flight.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.96</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/flight.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/flight.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/flight.html"/>
+    <image:image>
+      <image:loc>https://remoworld.com/img/remo_og_cover.jpg</image:loc>
+      <image:title>REMO Vol Faune 4D — Envoyez un Vol Musical entre 24 Villes du Monde</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://remoworld.com/city-anthems.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
