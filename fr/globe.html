@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌍 Globe Sonore 4D Faune — Tournez la Terre &amp; Écoutez 24 Villes du Monde | REMO World</title>
+  <meta name="description" content="Faites tourner un globe terrestre 3D jour/nuit en temps réel et cliquez sur l’une des 24 villes mondiales pour écouter ses vrais chants d’oiseaux et sa musique acoustique — 100% gratuit et sans pub.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://remoworld.com/fr/globe.html">
+  <link rel="alternate" hreflang="en" href="https://remoworld.com/globe.html">
+  <link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/globe.html">
+  <link rel="alternate" hreflang="x-default" href="https://remoworld.com/globe.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="REMO World">
+  <meta property="og:url" content="https://remoworld.com/fr/globe.html">
+  <meta property="og:title" content="🌍 Globe Sonore 4D — Tournez la Terre &amp; Écoutez les Oiseaux de 24 Villes">
+  <meta property="og:description" content="Faites tourner la planète en temps réel (jour &amp; nuit) et écoutez les chants d’oiseaux réels et la musique originale de 24 villes mondiales — gratuit, sans pub.">
+  <meta property="og:image" content="https://remoworld.com/img/remo_og_cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="🌍 Globe Sonore 4D — 24 Villes du Monde en Musique Faune Réelle">
+  <meta name="twitter:description" content="Carte terrestre 3D interactive jour/nuit avec chants d’oiseaux réels, horloges live, météo et pluie 4D — 100% gratuit.">
+  <meta name="twitter:image" content="https://remoworld.com/img/remo_og_cover.jpg">
+  <meta name="theme-color" content="#050816">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32x32.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"REMO Globe Sonore 4D Faune","url":"https://remoworld.com/fr/globe.html","applicationCategory":"MusicApplication","operatingSystem":"All","inLanguage":["fr","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Globe terrestre 3D interactif jour/nuit permettant d’écouter en streaming protégé les hymnes originaux avec chants d’oiseaux réels de 24 villes mondiales."}]}</script>
+  <style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#050816;--card:rgba(15,23,42,0.88);--border:rgba(56,189,248,0.25);--gold:#fbbf24;--cyan:#38bdf8;--emerald:#34d399;--txt:#f8fafc;--muted:#94a3b8}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at 18% 0%,rgba(56,189,248,0.18),transparent 42%),radial-gradient(circle at 86% 10%,rgba(167,139,250,0.14),transparent 42%),var(--bg);color:var(--txt);line-height:1.55;min-height:100vh}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1140px;margin:0 auto;padding:16px 14px 64px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 15px;background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:16px;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.03rem;color:#fff;text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:50%;box-shadow:0 0 12px rgba(251,191,36,0.45)}
+.top-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:0.79rem;font-weight:800;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#e2e8f0;text-decoration:none;transition:0.18s;cursor:pointer}
+.pill:hover{border-color:var(--cyan);color:#fff;text-decoration:none;transform:translateY(-1px)}
+.pill.gold{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#090d16;border:none;font-weight:900;box-shadow:0 0 16px rgba(251,191,36,0.34)}
+.hero{background:linear-gradient(145deg,rgba(15,23,42,0.95),rgba(17,24,62,0.82));border:1.5px solid rgba(56,189,248,0.38);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 16px 40px rgba(0,0,0,0.45)}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:0.73rem;font-weight:900;text-transform:uppercase;letter-spacing:0.8px;color:#050816;background:linear-gradient(135deg,#38bdf8,#34d399);padding:4px 12px;border-radius:999px;margin-bottom:9px}
+h1{font-size:clamp(1.4rem,3.4vw,2.1rem);line-height:1.18;font-weight:900;margin-bottom:7px;color:#fff}
+.lead{font-size:0.95rem;color:#cbd5e1;max-width:820px}
+.globe-grid{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(290px,0.84fr);gap:16px;align-items:start;margin-bottom:18px}
+.globe-grid>*{min-width:0}
+.stage-card{background:#020512;border:1.5px solid rgba(56,189,248,0.42);border-radius:20px;overflow:hidden;box-shadow:0 18px 46px rgba(0,0,0,0.58)}
+#globeStageCanvas{width:100%;max-width:100%;height:auto;display:block;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.dock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:rgba(7,12,30,0.96);border-top:1px solid rgba(56,189,248,0.22)}
+.play-btn{padding:10px 18px;border-radius:999px;border:none;font-weight:900;font-size:0.86rem;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#090d16;box-shadow:0 6px 18px rgba(245,158,11,0.38);white-space:nowrap;transition:0.18s}
+.play-btn.playing{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+.play-btn:disabled{opacity:0.7;cursor:wait}
+#globeEqCanvas{flex:1;min-width:140px;height:34px;border-radius:8px;background:rgba(15,23,42,0.55);display:block}
+.vol-wrap{display:flex;align-items:center;gap:6px;font-size:0.8rem;color:#cbd5e1}
+.vol-wrap input{width:76px;accent-color:var(--gold);cursor:pointer}
+.tools-bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;background:rgba(4,8,22,0.92);border-top:1px solid rgba(255,255,255,0.06)}
+.tbtn{padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.05);color:#e2e8f0;font-size:0.78rem;font-weight:800;cursor:pointer;transition:0.16s}
+.tbtn:hover{border-color:var(--cyan);color:#fff}
+.tbtn.active{background:rgba(56,189,248,0.22);border-color:var(--cyan);color:#e0f2fe;box-shadow:0 0 12px rgba(56,189,248,0.25)}
+.status-bar{padding:8px 14px;font-size:0.76rem;color:#94a3b8;font-weight:700;background:rgba(2,6,23,0.9);border-top:1px solid rgba(255,255,255,0.05)}
+.inspector{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.ins-photo-wrap{position:relative;height:210px;background:#020617;overflow:hidden}
+.ins-photo-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s ease}
+.ins-photo-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0.1) 30%,rgba(5,8,22,0.92) 100%)}
+.day-badge{position:absolute;top:12px;right:12px;z-index:2;padding:4px 11px;border-radius:999px;font-size:0.74rem;font-weight:900;background:rgba(5,8,22,0.85);border:1px solid rgba(251,191,36,0.6);color:#fde047;backdrop-filter:blur(6px)}
+.ins-body{padding:16px;display:flex;flex-direction:column;gap:10px}
+.ins-title{font-size:1.25rem;font-weight:900;color:#fff;line-height:1.2}
+.ins-meta{font-size:0.84rem;color:#7dd3fc;font-weight:800}
+.ins-wl{font-size:0.84rem;color:#e2e8f0;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.28);border-radius:12px;padding:10px 12px;line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:12px;font-weight:900;font-size:0.84rem;border:1px solid rgba(56,189,248,0.42);background:rgba(56,189,248,0.14);color:#e0f2fe;cursor:pointer;text-decoration:none;transition:0.18s}
+.btn:hover{background:rgba(56,189,248,0.26);color:#fff;transform:translateY(-1px);text-decoration:none}
+.btn.gold{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#090d16;border:none;box-shadow:0 6px 20px rgba(245,158,11,0.34)}
+.btn.ghost{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.16);color:#cbd5e1}
+.ins-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+.rail-card,.faq-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:16px}
+.rail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.rail-head h2,.faq-card h2{font-size:1.05rem;font-weight:900;color:#fff}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.05);color:#cbd5e1;font-size:0.75rem;font-weight:800;cursor:pointer}
+.fchip.active{background:rgba(251,191,36,0.18);border-color:var(--gold);color:#fde68a}
+.city-rail{display:flex;gap:7px;flex-wrap:wrap}
+.city-chip{padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.13);background:rgba(255,255,255,0.04);color:#e2e8f0;font-size:0.8rem;font-weight:800;cursor:pointer;transition:0.16s}
+.city-chip:hover{border-color:var(--cyan);color:#fff;transform:translateY(-1px)}
+.city-chip.active{background:linear-gradient(135deg,rgba(251,191,36,0.24),rgba(56,189,248,0.22));border-color:var(--gold);color:#fff;box-shadow:0 0 14px rgba(251,191,36,0.24)}
+details.faq{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:12px 15px;margin-bottom:9px}
+details.faq summary{cursor:pointer;font-weight:800;color:#fff;font-size:0.92rem}
+details.faq p{margin-top:7px;color:#cbd5e1;font-size:0.87rem}
+footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.8rem;color:var(--muted)}
+@media(max-width:920px){
+  .globe-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .topbar{padding:10px 12px}
+  .top-links{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .top-links::-webkit-scrollbar{display:none}
+  .top-links .pill{flex-shrink:0}
+}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="remoGlobeApp" data-lang="fr" data-asset-prefix="../">
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../img/remo_brand_coin.png" alt="Logo REMO World" width="34" height="34">
+        <span>REMO World 🌐</span>
+      </a>
+      <nav class="top-links" aria-label="Navigation Principale">
+        <a class="pill" href="globe.html" style="border-color:rgba(56,189,248,0.68);color:#7dd3fc;">🌍 Globe Sonore</a>
+        <a class="pill" href="flight.html">✈️ Vol Faune 4D</a>
+        <a class="pill" href="focus-tv.html">📺 Focus TV</a>
+        <a class="pill" href="city-anthems.html">🎼 24 Hymnes</a>
+        <a class="pill" href="study-room.html">👥 Étude</a>
+        <a class="pill" href="../globe.html" hreflang="en">🇬🇧 EN</a>
+        <a class="pill gold" href="../?lang=fr&amp;from=globe">🚀 Ouvrir l’App</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">🌍 TERRE 3D JOUR &amp; NUIT EN TEMPS RÉEL • 24 VILLES VIVANTES • ZÉRO PUB</div>
+      <h1>Faites Tourner la Terre &amp; Écoutez les Vrais Oiseaux de 24 Villes</h1>
+      <p class="lead">Glissez pour faire pivoter la planète et cliquez sur n’importe quel point lumineux pour écouter son hymne original avec chants d’oiseaux réels, horloge live, météo en direct et couche pluie 4D.</p>
+    </section>
+
+    <div class="globe-grid">
+      <div class="stage-card">
+        <canvas id="globeStageCanvas" width="960" height="620" aria-label="Globe Sonore 3D Faune Interactif"></canvas>
+        <div class="dock">
+          <button type="button" class="play-btn" id="btnGlobePlay">▶️ Écouter cette Ville</button>
+          <canvas id="globeEqCanvas" width="280" height="34" aria-hidden="true"></canvas>
+          <div class="vol-wrap">
+            <span>🔊</span>
+            <input type="range" id="rngGlobeVol" min="0" max="100" value="85" aria-label="Volume">
+          </div>
+        </div>
+        <div class="tools-bar">
+          <button type="button" class="tbtn" id="btnGlobeRandom">🎲 Ville Aléatoire</button>
+          <button type="button" class="tbtn" id="btnGlobeTour">✨ Auto-Tour Mondial</button>
+          <button type="button" class="tbtn" id="btnGlobeRain">🌧️ Ajouter Pluie 4D</button>
+          <button type="button" class="tbtn active" id="btnGlobeDayNight">☀️/🌙 Lumière Solaire</button>
+        </div>
+        <div class="status-bar" id="globeStatusTxt">👆 Glissez le globe pour le faire tourner • Touchez un point lumineux pour écouter la ville !</div>
+      </div>
+
+      <aside class="inspector" aria-label="Détails de la Ville Sélectionnée">
+        <div class="ins-photo-wrap">
+          <img id="globeCityPhoto" src="../img/cities/montreal.jpg" alt="Montréal — REMO World">
+          <span class="day-badge" id="globeCityDayBadge">☀️ Jour</span>
+        </div>
+        <div class="ins-body">
+          <div class="ins-title" id="globeCityTitle">🇨🇦 Montréal (YUL)</div>
+          <div class="ins-meta" id="globeCityMeta">Canada • --:--</div>
+          <div class="ins-wl" id="globeCityWildlife">🐦 Mésange à Tête Noire, Huard du Québec &amp; Rhodes</div>
+          <div class="ins-actions">
+            <a class="btn gold" id="globeLinkFlight" href="flight.html?from=montreal&amp;to=paris">✈️ Décoller d’Ici (Vol Musical)</a>
+            <a class="btn" id="globeLinkFocus" href="../?tv=montreal&amp;lang=fr&amp;from=globe">📺 Ouvrir Fenêtre 4D Focus TV</a>
+            <a class="btn ghost" id="globeLinkHistory" href="cities/montreal.html">🕰️ Comparer 1910 vs 2026</a>
+            <button type="button" class="btn ghost" id="btnGlobeShareCity">🔗 Copier le Lien Direct de cette Ville</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="rail-card">
+      <div class="rail-head">
+        <h2>🌐 Accès Direct aux 24 Villes Mondiales</h2>
+        <div class="filter-bar">
+          <button type="button" class="fchip active" data-globe-filter="all">🌍 Toutes (24)</button>
+          <button type="button" class="fchip" data-globe-filter="day">☀️ En Jour</button>
+          <button type="button" class="fchip" data-globe-filter="night">🌙 En Nuit</button>
+          <button type="button" class="fchip" data-globe-filter="europe">🇪🇺 Europe</button>
+          <button type="button" class="fchip" data-globe-filter="americas">🌎 Amériques</button>
+          <button type="button" class="fchip" data-globe-filter="asia">🌏 Asie &amp; Océanie</button>
+        </div>
+      </div>
+      <div class="city-rail" id="globeCityRail"></div>
+    </section>
+
+    <section class="faq-card">
+      <h2>❓ À Propos du Globe Sonore 4D</h2>
+      <details class="faq" open>
+        <summary>Les chants d’oiseaux et d’animaux sont-ils de vrais enregistrements ?</summary>
+        <p>Oui ! Chacune des 24 villes diffuse en streaming protégé un hymne original REMO BioSynth combinant d’authentiques enregistrements faune CC0 / Domaine Public et des instruments culturels locaux — 100% gratuit et sans publicité.</p>
+      </details>
+      <details class="faq">
+        <summary>À quoi sert le mode Auto-Tour Mondial ?</summary>
+        <p>Auto-Tour fait tourner doucement la Terre vers une nouvelle ville toutes les 22 secondes avec un fondu audio fluide — parfait à laisser ouvert en travaillant ou en étudiant.</p>
+      </details>
+    </section>
+
+    <footer>
+      <div>© 2026 <strong>REMO World</strong> — 24 Villes Mondiales • Audio Faune Original en Streaming</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="../">Accueil</a>
+        <a href="flight.html">Vol Faune 4D</a>
+        <a href="city-anthems.html">24 Hymnes</a>
+        <a href="focus-tv.html">4D Focus TV</a>
+        <a href="privacy.html">Confidentialité</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../js/remo-globe-engine.js?v=188" defer></script>
+  <script src="../js/remo-analytics.js?v=188" defer></script>
+</body>
+</html>
