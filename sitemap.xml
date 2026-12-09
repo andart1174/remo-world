@@ -29,54 +29,80 @@
     </image:image>
   </url>
   <url>
+    <loc>https://remoworld.com/birdle.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.97</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/birdle.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/birdle.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/birdle.html"/>
+    <image:image>
+      <image:loc>https://remoworld.com/img/og/og-birdle.jpg</image:loc>
+      <image:title>REMO Birdle — Daily World Birdsong Guess Game</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://remoworld.com/fr/birdle.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.97</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/birdle.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/birdle.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/birdle.html"/>
+    <image:image>
+      <image:loc>https://remoworld.com/img/og/og-birdle.jpg</image:loc>
+      <image:title>REMO Birdle — Défi Quotidien Oiseaux du Monde</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://remoworld.com/globe.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.97</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/globe.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/globe.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/globe.html"/>
     <image:image>
-      <image:loc>https://remoworld.com/img/remo_og_cover.jpg</image:loc>
+      <image:loc>https://remoworld.com/img/og/og-globe.jpg</image:loc>
       <image:title>REMO 4D Wildlife Sound Globe — Spin the Live Earth &amp; Hear 24 World Cities</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://remoworld.com/fr/globe.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.97</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/globe.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/globe.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/globe.html"/>
     <image:image>
-      <image:loc>https://remoworld.com/img/remo_og_cover.jpg</image:loc>
+      <image:loc>https://remoworld.com/img/og/og-globe.jpg</image:loc>
       <image:title>REMO Globe Sonore 4D — Tournez la Terre &amp; Écoutez 24 Villes du Monde</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://remoworld.com/flight.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.96</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/flight.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/flight.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/flight.html"/>
     <image:image>
-      <image:loc>https://remoworld.com/img/remo_og_cover.jpg</image:loc>
+      <image:loc>https://remoworld.com/img/og/og-flight.jpg</image:loc>
       <image:title>REMO Wildlife Flight 4D — Send a Living Musical Flight Between 24 World Cities</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://remoworld.com/fr/flight.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.96</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://remoworld.com/flight.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/flight.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://remoworld.com/flight.html"/>
     <image:image>
-      <image:loc>https://remoworld.com/img/remo_og_cover.jpg</image:loc>
+      <image:loc>https://remoworld.com/img/og/og-flight.jpg</image:loc>
       <image:title>REMO Vol Faune 4D — Envoyez un Vol Musical entre 24 Villes du Monde</image:title>
     </image:image>
   </url>

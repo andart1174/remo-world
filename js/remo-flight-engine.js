@@ -52,6 +52,34 @@
     return String(s || '').replace(/[\r\n\t<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen || 40);
   }
 
+  // Crisp inline SVG flags (never renders raw "AE" / "US" letters on Windows Chrome!)
+  function flagSvg(iso, w, h) {
+    w = w || 18; h = h || 12;
+    var b = '';
+    if (iso === 'CA') b = '<rect width="5" height="12" fill="#d80621"/><rect x="5" width="8" height="12" fill="#fff"/><rect x="13" width="5" height="12" fill="#d80621"/><polygon points="9,2.7 10.1,5 12,4.8 10.6,6.4 11.2,8.1 9.5,7.4 9.4,9.3 8.6,9.3 8.5,7.4 6.8,8.1 7.4,6.4 6,4.8 7.9,5" fill="#d80621"/>';
+    else if (iso === 'MD') b = '<rect width="6" height="12" fill="#0046ae"/><rect x="6" width="6" height="12" fill="#ffd200"/><rect x="12" width="6" height="12" fill="#cc092f"/><rect x="8" y="4" width="2" height="4" fill="#7c4a12"/>';
+    else if (iso === 'RO') b = '<rect width="6" height="12" fill="#002b7f"/><rect x="6" width="6" height="12" fill="#fcd116"/><rect x="12" width="6" height="12" fill="#ce1126"/>';
+    else if (iso === 'FR') b = '<rect width="6" height="12" fill="#002395"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ed2939"/>';
+    else if (iso === 'IT') b = '<rect width="6" height="12" fill="#009246"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ce2b37"/>';
+    else if (iso === 'JP') b = '<rect width="18" height="12" fill="#fff"/><circle cx="9" cy="6" r="3.3" fill="#bc002d"/>';
+    else if (iso === 'US') b = '<rect width="18" height="12" fill="#fff"/><rect y="0" width="18" height="1.7" fill="#b22234"/><rect y="3.4" width="18" height="1.7" fill="#b22234"/><rect y="6.8" width="18" height="1.7" fill="#b22234"/><rect y="10.2" width="18" height="1.8" fill="#b22234"/><rect width="8" height="6.8" fill="#3c3b6e"/>';
+    else if (iso === 'GB') b = '<rect width="18" height="12" fill="#012169"/><path d="M0 0L18 12M18 0L0 12" stroke="#fff" stroke-width="2.2"/><path d="M9 0V12M0 6H18" stroke="#fff" stroke-width="3.2"/><path d="M9 0V12M0 6H18" stroke="#c8102e" stroke-width="1.8"/>';
+    else if (iso === 'ES') b = '<rect width="18" height="3" fill="#aa151b"/><rect y="3" width="18" height="6" fill="#f1bf00"/><rect y="9" width="18" height="3" fill="#aa151b"/>';
+    else if (iso === 'DE') b = '<rect width="18" height="4" fill="#111"/><rect y="4" width="18" height="4" fill="#dd0000"/><rect y="8" width="18" height="4" fill="#ffce00"/>';
+    else if (iso === 'NL') b = '<rect width="18" height="4" fill="#ae1c28"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#21468b"/>';
+    else if (iso === 'PT') b = '<rect width="7" height="12" fill="#006600"/><rect x="7" width="11" height="12" fill="#ff0000"/><circle cx="7" cy="6" r="2.2" fill="#ffcc00"/>';
+    else if (iso === 'CH') b = '<rect width="18" height="12" fill="#d52b1e"/><rect x="7.5" y="2.5" width="3" height="7" fill="#fff"/><rect x="5.5" y="4.5" width="7" height="3" fill="#fff"/>';
+    else if (iso === 'BR') b = '<rect width="18" height="12" fill="#009c3b"/><polygon points="9,1.5 16,6 9,10.5 2,6" fill="#ffdf00"/><circle cx="9" cy="6" r="2.2" fill="#002776"/>';
+    else if (iso === 'TR') b = '<rect width="18" height="12" fill="#e30a17"/><circle cx="7.8" cy="6" r="2.9" fill="#fff"/><circle cx="8.8" cy="6" r="2.3" fill="#e30a17"/>';
+    else if (iso === 'AE') b = '<rect x="4.5" width="13.5" height="4" fill="#00732f"/><rect x="4.5" y="4" width="13.5" height="4" fill="#fff"/><rect x="4.5" y="8" width="13.5" height="4" fill="#111"/><rect width="4.8" height="12" fill="#ff0000"/>';
+    else if (iso === 'MC') b = '<rect width="18" height="6" fill="#ef3340"/><rect y="6" width="18" height="6" fill="#fff"/>';
+    else if (iso === 'SG') b = '<rect width="18" height="6" fill="#ef3340"/><rect y="6" width="18" height="6" fill="#fff"/><circle cx="4.3" cy="3" r="1.9" fill="#fff"/><circle cx="5.0" cy="3" r="1.5" fill="#ef3340"/>';
+    else if (iso === 'KR') b = '<rect width="18" height="12" fill="#fff"/><path d="M9 3a3 3 0 0 1 0 6" fill="#cd2e3a"/><path d="M9 3a3 3 0 0 0 0 6" fill="#0047a0"/>';
+    else if (iso === 'EG') b = '<rect width="18" height="4" fill="#ce1126"/><rect y="4" width="18" height="4" fill="#fff"/><rect y="8" width="18" height="4" fill="#111"/>';
+    else b = '<rect width="18" height="12" fill="#012169"/><rect width="8" height="5" fill="#fff"/><rect x="3" width="2" height="5" fill="#c8102e"/><rect y="1.7" width="8" height="1.6" fill="#c8102e"/><circle cx="13.5" cy="7.5" r="1.4" fill="#fff"/>';
+    return '<svg viewBox="0 0 18 12" width="' + w + '" height="' + h + '" style="border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,0.28);vertical-align:-1px;flex-shrink:0;" aria-hidden="true">' + b + '</svg>';
+  }
+
   // ── PROTECTED STREAM-ONLY RAM DECODER (Identical REMOANT1 XOR vault) ─────
   function cityHash32(cityId) {
     var h = 0x811c9dc5;
@@ -449,7 +477,7 @@
         return cityName(a).localeCompare(cityName(b));
       });
       var html = sorted.map(function (c) {
-        return '<option value="' + c.id + '">' + c.flag + ' ' + cityName(c) + ' (' + c.iata + ')</option>';
+        return '<option value="' + c.id + '">' + cityName(c) + ' (' + c.iata + ')</option>';
       }).join('');
       if (selFrom) selFrom.innerHTML = html;
       if (selTo) selTo.innerHTML = html;
@@ -524,8 +552,8 @@
 
       var wf = state.weather[f.id];
       var wt = state.weather[t.id];
-      if (kpiWeatherFrom) kpiWeatherFrom.textContent = f.flag + ' ' + cityName(f) + ': ' + getLocalTimeStr(f.tz) + (wf ? ' · ' + wf.icon + ' ' + wf.temp : '');
-      if (kpiWeatherTo) kpiWeatherTo.textContent = t.flag + ' ' + cityName(t) + ': ' + getLocalTimeStr(t.tz) + (wt ? ' · ' + wt.icon + ' ' + wt.temp : '');
+      if (kpiWeatherFrom) kpiWeatherFrom.innerHTML = flagSvg(f.iso, 19, 13) + ' <span>' + cityName(f) + ': ' + getLocalTimeStr(f.tz) + (wf ? ' · ' + wf.icon + ' ' + wf.temp : '') + '</span>';
+      if (kpiWeatherTo) kpiWeatherTo.innerHTML = flagSvg(t.iso, 19, 13) + ' <span>' + cityName(t) + ': ' + getLocalTimeStr(t.tz) + (wt ? ' · ' + wt.icon + ' ' + wt.temp : '') + '</span>';
 
       var homeBase = isFr ? '../' : './';
       var langParam = isFr ? 'fr' : 'en';
@@ -551,7 +579,7 @@
       var who = state.forName ? ('✈️ ' + state.forName + ' — ') : '✈️ ';
       var senderLine = state.byName ? (who + state.byName + ' ' + L.giftFrom) : (who + L.giftDefault);
       if (giftTitle) giftTitle.textContent = senderLine;
-      if (giftRoute) giftRoute.textContent = f.flag + ' ' + cityName(f) + ' (' + f.iata + ')  →  ' + t.flag + ' ' + cityName(t) + ' (' + t.iata + ')  •  ' + km + ' km';
+      if (giftRoute) giftRoute.innerHTML = flagSvg(f.iso, 20, 13) + ' <span>' + cityName(f) + ' (' + f.iata + ')  →  </span>' + flagSvg(t.iso, 20, 13) + ' <span>' + cityName(t) + ' (' + t.iata + ')  •  ' + km + ' km</span>';
       if (giftNote) {
         if (state.msg) {
           giftNote.textContent = '“' + state.msg + '”';

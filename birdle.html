@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐦 REMO Birdle — Daily World Birdsong Guess Game | REMO World</title>
+  <meta name="description" content="Guess today’s secret world city purely from its real local birdsong and acoustic instruments! 4 progressive clues, live weather, 1910 sepia hint, daily streak &amp; spoiler-free Wordle share grid — 100% free &amp; ad-free.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://remoworld.com/birdle.html">
+  <link rel="alternate" hreflang="en" href="https://remoworld.com/birdle.html">
+  <link rel="alternate" hreflang="fr" href="https://remoworld.com/fr/birdle.html">
+  <link rel="alternate" hreflang="x-default" href="https://remoworld.com/birdle.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="REMO World">
+  <meta property="og:url" content="https://remoworld.com/birdle.html">
+  <meta property="og:title" content="🐦 REMO Birdle — Can You Guess Today’s City by Its Birds?">
+  <meta property="og:description" content="Like Wordle meets GeoGuessr for living nature: listen to real local birdsong from 1 secret city each day, get 4 progressive clues, score 0 km &amp; share your spoiler-free grid.">
+  <meta property="og:image" content="https://remoworld.com/img/og/og-birdle.jpg">
+  <meta property="og:image:alt" content="REMO Birdle — Daily World Birdsong Geography Challenge across 24 world cities">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="🐦 REMO Birdle — Daily World Birdsong Guess Game">
+  <meta name="twitter:description" content="One secret city worldwide every day. 4 clues from pure birdsong to 1910 sepia photo. 100% free &amp; ad-free.">
+  <meta name="twitter:image" content="https://remoworld.com/img/og/og-birdle.jpg">
+  <meta name="theme-color" content="#050816">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"REMO Birdle — Daily World Birdsong Guess Game","url":"https://remoworld.com/birdle.html","applicationCategory":"GameApplication","operatingSystem":"All","inLanguage":["en","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Daily geography sound puzzle: guess the same secret world city worldwide every day from real local birdsong, live clock and weather, a 1910 sepia silhouette, and species hints across 24 cities."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How often does the REMO Birdle city change?","acceptedAnswer":{"@type":"Answer","text":"A brand-new secret city unlocks every day at 00:00 UTC on a shuffled 24-day cycle, so no city ever repeats within 24 days. You can also play unlimited rounds anytime in Practice Mode."}},{"@type":"Question","name":"Does everyone get the same daily city?","acceptedAnswer":{"@type":"Answer","text":"Yes! Every player worldwide gets the exact same daily city puzzle, so you can share your spoiler-free emoji grid on WhatsApp or Discord and compare streaks with friends."}}]}]}</script>
+  <style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#050816;--card:rgba(15,23,42,0.88);--border:rgba(251,191,36,0.28);--gold:#fbbf24;--cyan:#38bdf8;--emerald:#34d399;--violet:#a78bfa;--rose:#fb7185;--txt:#f8fafc;--muted:#94a3b8}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at 18% 0%,rgba(251,191,36,0.16),transparent 42%),radial-gradient(circle at 84% 12%,rgba(167,139,250,0.16),transparent 44%),var(--bg);color:var(--txt);line-height:1.5;min-height:100vh}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:14px 12px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--card);border:1px solid rgba(56,189,248,0.24);border-radius:16px;margin-bottom:14px;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:1rem;color:#fff}
+.brand img{width:32px;height:32px;border-radius:50%;box-shadow:0 0 12px rgba(251,191,36,0.45)}
+.top-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:0.78rem;font-weight:800;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#e2e8f0;transition:0.16s}
+.pill:hover{border-color:var(--gold);color:#fff;text-decoration:none}
+.pill.gold{background:rgba(251,191,36,0.16);border-color:rgba(251,191,36,0.55);color:#fde68a}
+.hero{text-align:center;margin:6px 0 16px}
+.meta-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:0.75rem;font-weight:900;background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.5);color:#fde047}
+.mbadge.green{background:rgba(16,185,129,0.14);border-color:rgba(52,211,153,0.45);color:#6ee7b7}
+.mbadge.cyan{background:rgba(14,165,233,0.14);border-color:rgba(56,189,248,0.42);color:#bae6fd}
+h1{font-size:clamp(1.45rem,3.6vw,2.2rem);font-weight:900;letter-spacing:-0.02em;margin-bottom:4px}
+.lead{font-size:0.9rem;color:var(--muted);max-width:620px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,0.98fr);gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid rgba(56,189,248,0.24);border-radius:20px;padding:15px;box-shadow:0 16px 38px rgba(0,0,0,0.42)}
+.stage{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;border:1.5px solid rgba(251,191,36,0.52);background:radial-gradient(circle at 50% 45%,#1b153f,#030614);margin-bottom:12px}
+.stage img{width:100%;height:100%;object-fit:cover;display:block;transition:filter 0.45s ease,opacity 0.45s ease;opacity:0}
+.stage-q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.sonar{position:relative;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:3.2rem;font-weight:900;color:#fff;background:rgba(5,8,22,0.55);border:2px solid rgba(251,191,36,0.75);box-shadow:0 0 28px rgba(251,191,36,0.32)}
+.sonar::before,.sonar::after{content:"";position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(251,191,36,0.42);animation:pulseRing 2.6s ease-out infinite}
+.sonar::after{animation-delay:1.3s}
+@keyframes pulseRing{0%{transform:scale(0.8);opacity:0.75}100%{transform:scale(1.65);opacity:0}}
+.stage-tag{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;font-size:0.72rem;font-weight:900;background:rgba(5,8,22,0.82);border:1px solid rgba(251,191,36,0.55);color:#fde68a;backdrop-filter:blur(6px)}
+.stage-tag.win{border-color:#34d399;color:#6ee7b7;background:rgba(4,28,24,0.88)}
+.stage-tag.done{border-color:#38bdf8;color:#bae6fd}
+.stage-cap{position:absolute;left:10px;right:10px;bottom:10px;padding:7px 12px;border-radius:12px;background:rgba(5,8,22,0.82);border:1px solid rgba(255,255,255,0.14);font-size:0.82rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;backdrop-filter:blur(6px)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:52%;width:8px;height:8px;border-radius:2px;animation:confPop 1.3s cubic-bezier(.15,.8,.3,1) forwards}
+@keyframes confPop{0%{transform:translate(0,0) rotate(0deg);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+.dock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(2,6,23,0.72);border:1px solid rgba(56,189,248,0.28);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.play-btn{padding:10px 18px;border-radius:999px;border:none;font-weight:900;font-size:0.86rem;cursor:pointer;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#090d16;box-shadow:0 6px 18px rgba(245,158,11,0.38);white-space:nowrap;transition:0.16s}
+.play-btn:hover{transform:translateY(-1px)}
+.play-btn.playing{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 6px 18px rgba(16,185,129,0.38)}
+.play-btn:disabled{opacity:0.65;cursor:wait}
+#birdleEqCanvas{flex:1;min-width:110px;height:32px;display:block}
+.vol{display:inline-flex;align-items:center;gap:4px;font-size:0.82rem}
+.vol input{width:64px;accent-color:#fbbf24;cursor:pointer}
+.mode-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:11px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f1f5f9;font-size:0.8rem;font-weight:800;cursor:pointer;transition:0.15s;text-decoration:none}
+.btn:hover:not(:disabled){border-color:var(--gold);color:#fff;text-decoration:none}
+.btn:disabled{opacity:0.45;cursor:not-allowed}
+.btn.active,.btn.gold{background:linear-gradient(135deg,#f59e0b,#fbbf24);border-color:#fde047;color:#050816}
+.btn.green{background:linear-gradient(135deg,#10b981,#059669);border-color:#34d399;color:#fff}
+.btn.cyan{background:rgba(14,165,233,0.18);border-color:rgba(56,189,248,0.52);color:#e0f2fe}
+.clues{display:grid;gap:8px}
+.clue-card{padding:9px 12px;border-radius:12px;background:rgba(2,6,23,0.55);border:1px solid rgba(148,163,184,0.18);transition:0.2s}
+.clue-card small{display:block;font-size:0.68rem;font-weight:900;font-family:monospace;color:#64748b;letter-spacing:0.3px}
+.clue-card div{font-size:0.86rem;font-weight:700;color:#475569;margin-top:2px}
+.clue-card.open{background:rgba(15,23,42,0.92);border-color:rgba(251,191,36,0.5)}
+.clue-card.open small{color:#fde047}
+.clue-card.open div{color:#f8fafc}
+.clue-card.solved{border-color:rgba(52,211,153,0.55)}
+.clue-card.solved small{color:#6ee7b7}
+.guess-form{display:flex;gap:8px;margin-bottom:10px}
+.guess-form select{flex:1;min-width:0;padding:10px 12px;border-radius:12px;background:#020617;color:#f8fafc;border:1.5px solid rgba(56,189,248,0.4);font-size:0.88rem;font-weight:700}
+.guess-log{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.guess-row{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(2,6,23,0.68);border:1px solid rgba(255,255,255,0.12);font-size:0.84rem;font-weight:800}
+.guess-row.empty{color:#64748b;border-style:dashed;font-weight:700}
+.guess-row.hit{border-color:#34d399;color:#6ee7b7;background:rgba(16,185,129,0.16)}
+.guess-row.near{border-color:#fbbf24;color:#fde047;background:rgba(245,158,11,0.14)}
+.guess-row.far{border-color:#fb7185;color:#fda4af;background:rgba(244,63,94,0.10)}
+.g-city{display:inline-flex;align-items:center;gap:7px;z-index:1}
+.g-dist{z-index:1;white-space:nowrap}
+.g-bar{position:absolute;left:0;bottom:0;height:3px;background:currentColor;opacity:0.75}
+.result-box{display:none;padding:14px;border-radius:16px;background:linear-gradient(145deg,rgba(16,185,129,0.16),rgba(15,23,42,0.95));border:1.5px solid rgba(52,211,153,0.6);margin-bottom:12px}
+.result-box h2{font-size:1.15rem;color:#fff;margin-bottom:2px}
+.result-box p{font-size:0.83rem;color:#cbd5e1;margin-bottom:10px}
+.share-pre{background:#020617;border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:10px 12px;font-family:monospace;font-size:0.8rem;color:#e2e8f0;white-space:pre-wrap;margin-bottom:10px}
+.res-btns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.quick-title{font-size:0.74rem;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin:4px 0 7px}
+.quick-rail{display:flex;flex-wrap:wrap;gap:6px}
+.qchip{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.13);color:#e2e8f0;font-size:0.75rem;font-weight:800;cursor:pointer;transition:0.13s}
+.qchip:hover:not(:disabled){border-color:var(--gold);background:rgba(251,191,36,0.14);color:#fff}
+.qchip:disabled{opacity:0.45;cursor:default}
+.qchip.tried-hit{border-color:#34d399;color:#6ee7b7;opacity:1;background:rgba(16,185,129,0.2)}
+.qchip.tried-near{border-color:#fbbf24;color:#fde047;opacity:0.8}
+.qchip.tried-far{border-color:#fb7185;color:#fda4af;opacity:0.55;text-decoration:line-through}
+.status{font-size:0.77rem;color:#bae6fd;margin-top:8px;text-align:center}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.8rem;color:var(--muted)}
+@media(max-width:600px){.top-links{overflow-x:auto;flex-wrap:nowrap;width:100%;scrollbar-width:none}.pill{flex-shrink:0}.qchip{font-size:0.73rem;padding:6px 8px}}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="remoBirdleApp" data-lang="en" data-asset-prefix="">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="img/remo_icon_192.png" alt="REMO World">
+        <span>REMO World</span>
+      </a>
+      <nav class="top-links" aria-label="Navigation">
+        <a class="pill" href="./">← Back to Feed</a>
+        <a class="pill" href="globe.html">🌍 3D Sound Globe</a>
+        <a class="pill" href="flight.html">✈️ Musical Flight</a>
+        <a class="pill" href="world-blitz.html">🧠 World Blitz</a>
+        <a class="pill gold" href="fr/birdle.html" hreflang="fr">🇫🇷 FR</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="meta-row">
+        <span class="mbadge" id="birdleNumBadge">🐦 REMO Birdle #1 • Daily Challenge</span>
+        <span class="mbadge green" id="birdleStreakPill">🔥 Streak: 0</span>
+        <span class="mbadge cyan" id="birdleBestPill">🏆 Best: 0</span>
+        <span class="mbadge cyan" id="birdleCountdown">⏳ Next city in --:--:--</span>
+      </div>
+      <h1>Guess Today’s City by Its Real Birdsong</h1>
+      <p class="lead">One secret city worldwide every day (never repeats within 24 days). Listen closely, unlock up to 4 clues &amp; share your spoiler-free result — 100% free &amp; ad-free.</p>
+    </section>
+
+    <div class="grid">
+      <!-- LEFT: MYSTERY STAGE + STREAM-ONLY AUDIO + 4 PROGRESSIVE CLUES -->
+      <section class="card" aria-label="Audio Clues">
+        <div class="stage">
+          <img id="birdleStagePhoto" alt="Mystery City">
+          <div class="stage-q" id="birdleStageQ"><div class="sonar">?</div></div>
+          <span class="stage-tag" id="birdleStageTag">🎵 Clue 1: Audio Only</span>
+          <div class="stage-cap" id="birdleStageCap">Listen closely • 4 guesses to find the city!</div>
+          <div class="confetti" id="birdleConfetti" aria-hidden="true"></div>
+        </div>
+
+        <div class="dock">
+          <button type="button" class="play-btn" id="btnBirdlePlay">▶️ Listen to Birdsong</button>
+          <canvas id="birdleEqCanvas" width="240" height="32" aria-hidden="true"></canvas>
+          <label class="vol" aria-label="Volume">🔊 <input type="range" id="rngBirdleVol" min="0" max="100" value="85"></label>
+        </div>
+
+        <div class="mode-bar">
+          <button type="button" class="btn active" id="btnBirdleDaily">📅 Today’s Daily</button>
+          <button type="button" class="btn" id="btnBirdlePractice">🎲 Practice (Random)</button>
+          <button type="button" class="btn" id="btnBirdleHint">💡 Unlock Clue</button>
+          <button type="button" class="btn" id="btnBirdleGiveUp">👀 Reveal</button>
+        </div>
+
+        <div class="clues" id="birdleClues"></div>
+        <div class="status" id="birdleStatus">🎧 Press “Listen to Birdsong” then guess today’s city!</div>
+      </section>
+
+      <!-- RIGHT: GUESS INPUT + DISTANCE LOG + SPOILER-FREE SHARE + QUICK CITY CHIPS -->
+      <section class="card" aria-label="Your Guesses">
+        <div class="result-box" id="birdleResultBox">
+          <h2 id="birdleResultTitle"></h2>
+          <p id="birdleResultSub"></p>
+          <pre class="share-pre" id="birdleResultGrid"></pre>
+          <div class="res-btns">
+            <button type="button" class="btn gold" id="btnBirdleCopy">📤 Copy Emoji Score</button>
+            <a class="btn green" id="linkBirdleWa" href="#" target="_blank" rel="noopener">💬 Share on WhatsApp</a>
+            <button type="button" class="btn cyan" id="btnBirdleNextPractice">🎲 Play Practice Round</button>
+          </div>
+          <div class="res-btns" style="margin-bottom:0;">
+            <a class="btn" id="birdleLinkGlobe" href="globe.html">🌍 See on 3D NASA Globe</a>
+            <a class="btn" id="birdleLinkFlight" href="flight.html">✈️ Fly to This City</a>
+            <a class="btn" id="birdleLinkHistory" href="cities/montreal.html">🕰️ 1910 vs 2026</a>
+          </div>
+        </div>
+
+        <div class="guess-form">
+          <select id="selBirdleCity" aria-label="Select a world city"></select>
+          <button type="button" class="btn green" id="btnBirdleGuess">🎯 Guess</button>
+        </div>
+
+        <div class="guess-log" id="birdleGuessLog"></div>
+
+        <div class="quick-title">Quick Tap Any of the 24 World Cities</div>
+        <div class="quick-rail" id="birdleQuickRail"></div>
+      </section>
+    </div>
+
+    <footer>
+      <div>© 2026 <strong>REMO World</strong> • 24 World Cities • Original Stream-Only Wildlife Audio</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="./">Home</a>
+        <a href="globe.html">3D Sound Globe</a>
+        <a href="flight.html">Wildlife Flight</a>
+        <a href="city-anthems.html">24 City Anthems</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/remo-birdle-engine.js?v=188-birdle1" defer></script>
+  <script src="js/remo-analytics.js?v=188" defer></script>
+</body>
+</html>

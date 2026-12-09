@@ -7512,6 +7512,44 @@ select.remo-input option {
   color: #e0f2fe;
 }
 
+/* ══ 🐦 REMO Birdle Daily Pill next to Blitz (PC + Mobile) ══ */
+.birdle-feed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: rgba(251, 191, 36, 0.48);
+  color: #fde047;
+  background: rgba(251, 191, 36, 0.09);
+  font-weight: 800;
+  text-decoration: none;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.birdle-feed-pill:hover {
+  border-color: rgba(251, 191, 36, 0.85);
+  background: rgba(251, 191, 36, 0.18);
+  color: #fef9c3;
+  text-decoration: none;
+}
+.birdle-pill-status {
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(251, 191, 36, 0.22);
+  color: #fef08a;
+  letter-spacing: 0.2px;
+}
+.birdle-feed-pill.solved {
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.1);
+}
+.birdle-feed-pill.solved .birdle-pill-status {
+  background: rgba(16, 185, 129, 0.24);
+  color: #a7f3d0;
+}
+
 /* ══ 🧭 REMO Odyssey Discreet Pill next to Blitz ══ */
 .odyssey-feed-pill {
   display: inline-flex;

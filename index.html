@@ -300,7 +300,7 @@
               <span class="nav-ic">⊞</span>
               <span data-i18n="nav_explore_apps">Explore All Apps</span>
             </span>
-            <span class="apps-count-pill">29</span>
+            <span class="apps-count-pill">30</span>
           </button>
 
           <!-- Legal, Support & Crawlable 24-City SEO Directory Footer -->
@@ -377,6 +377,7 @@
               <button type="button" class="fchip live-apps-feed-pill" id="feedLiveAppsPill" onclick="setFeedMode('html', this)"><span data-i18n="filter_live_apps">✨ Live Apps</span><span class="live-apps-pill-badge" id="feedLiveAppsBadge" style="display:none;">DROP</span></button>
               <button class="fchip" onclick="setFeedMode('duets', this)" data-i18n="filter_duets">⚔️ City Duels</button>
               <button type="button" class="fchip blitz-feed-pill" id="feedWorldBlitzPill" onclick="openWorldBlitzModal()"><span data-i18n="feed_blitz_pill">🧠 Blitz</span><span class="blitz-pill-status" id="feedBlitzPillStatus">5/5</span></button>
+              <a class="fchip birdle-feed-pill" id="feedBirdlePill" href="birdle.html" style="display:inline-flex;align-items:center;gap:5px;border-color:rgba(251,191,36,0.48);color:#fde047;background:rgba(251,191,36,0.09);font-weight:800;text-decoration:none;flex-shrink:0;white-space:nowrap;" onclick="if((document.documentElement.lang||'').toLowerCase().indexOf('fr')===0)this.href='fr/birdle.html';"><span data-i18n="feed_birdle_pill">🐦 Birdle</span><span class="birdle-pill-status" id="feedBirdlePillStatus" style="font-size:0.62rem;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(251,191,36,0.22);color:#fef08a;">1/d</span></a>
               <button type="button" class="fchip" id="btnToggleMoreFilters" onclick="toggleMoreFeedFilters()" data-i18n="filter_more_btn">+ Filters ▾</button>
             </div>
 
@@ -2866,6 +2867,11 @@
           <span class="app-tile-ic">✈️</span>
           <span class="app-tile-lbl" data-i18n="nav_wildlife_flight">Wildlife Flight 4D</span>
         </a>
+        <a class="app-tile gold" href="birdle.html" onclick="closeAppLauncherModal()">
+          <span class="app-tile-badge" data-i18n="blitz_badge_daily">DAILY</span>
+          <span class="app-tile-ic">🐦</span>
+          <span class="app-tile-lbl" data-i18n="nav_birdle_daily">REMO Birdle</span>
+        </a>
         <a class="app-tile cyan" href="globe.html" onclick="closeAppLauncherModal()">
           <span class="app-tile-ic">🌍</span>
           <span class="app-tile-lbl" data-i18n="nav_sound_globe">4D Sound Globe</span>
@@ -3074,6 +3080,7 @@
         <li><a href="city-anthems.html">24 World Cities Wildlife Music Anthems — Real Birdsong &amp; Acoustic Audio (EN)</a> | <a href="fr/city-anthems.html">24 Hymnes Musicaux des Villes — Faune Réelle (FR)</a></li>
         <li><a href="flight.html">REMO Wildlife Flight 4D — Send a Musical Flight Between 24 World Cities (EN)</a> | <a href="fr/flight.html">Vol Faune 4D REMO (FR)</a></li>
         <li><a href="globe.html">REMO 4D Wildlife Sound Globe — Spin the Live Earth &amp; Hear 24 World Cities (EN)</a> | <a href="fr/globe.html">Globe Sonore 4D REMO (FR)</a></li>
+        <li><a href="birdle.html">REMO Birdle — Daily World Birdsong Guess Game (EN)</a> | <a href="fr/birdle.html">Défi Quotidien Oiseaux REMO (FR)</a></li>
         <li><a href="world-radio.html">REMO Original Soundscapes — 12 Ad-Free Ambient &amp; Lo-Fi Channels</a> | <a href="fr/world-radio.html">Ambiances Originales REMO (FR)</a></li>
         <li><a href="guess-the-city.html">Guess The City Photo Game Free</a> | <a href="fr/guess-the-city.html">Deviner la Ville (FR)</a></li>
         <li><a href="boarding-pass.html">Free 4D Holographic Boarding Pass Generator</a> | <a href="fr/boarding-pass.html">Billet de Vol 4D (FR)</a></li>

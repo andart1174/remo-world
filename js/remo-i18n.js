@@ -622,6 +622,7 @@ const REMO_DICT = {
     nav_boarding_pass: '🎫 4D Boarding Pass',
     nav_wildlife_flight: 'Wildlife Flight 4D',
     nav_sound_globe: '4D Sound Globe',
+    nav_birdle_daily: 'REMO Birdle',
     bridge_ticket_btn: '🎫 4D Ticket',
     boarding_modal_title: '🎫 4D Holographic Boarding Pass (9:16 Story)',
     boarding_modal_sub: 'Official 9:16 cyber boarding pass for TikTok, Instagram & WhatsApp! Friends scanning your ticket earn +150 🪙 welcome bonus!',
@@ -1081,6 +1082,7 @@ const REMO_DICT = {
 
     // 🧠 Daily World Blitz & 🧭 REMO Odyssey (EN)
     feed_blitz_pill: '🧠 Blitz',
+    feed_birdle_pill: '🐦 Birdle',
     feed_odyssey_pill: '🧭 Odyssey',
     nav_world_blitz: 'World Blitz 60s',
     blitz_badge_daily: 'DAILY',
@@ -1935,6 +1937,7 @@ const REMO_DICT = {
     nav_boarding_pass: '🎫 Billet de Vol 4D',
     nav_wildlife_flight: 'Vol Faune 4D',
     nav_sound_globe: 'Globe Sonore 4D',
+    nav_birdle_daily: 'REMO Birdle',
     bridge_ticket_btn: '🎫 Billet 4D',
     boarding_modal_title: '🎫 Billet d’Embarquement 4D (Story 9:16)',
     boarding_modal_sub: 'Générez un billet holographique officiel 9:16 pour TikTok, Instagram & WhatsApp ! Vos amis qui scannent votre billet gagnent +150 🪙 de bonus !',
@@ -2392,6 +2395,7 @@ const REMO_DICT = {
 
     // 🧠 Daily World Blitz & 🧭 REMO Odyssey (FR)
     feed_blitz_pill: '🧠 Blitz',
+    feed_birdle_pill: '🐦 Birdle',
     feed_odyssey_pill: '🧭 Odyssey',
     nav_world_blitz: 'World Blitz 60s',
     blitz_badge_daily: 'JOUR',
