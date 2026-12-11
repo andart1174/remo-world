@@ -56,13 +56,37 @@ function utcDateKey(offsetDays = 0) {
   return d.toISOString().slice(0, 10);
 }
 
+const KNOWN_CITIES = new Set([
+  'montreal', 'paris', 'chisinau', 'bucharest', 'newyork', 'tokyo', 'london', 'dubai',
+  'miami', 'barcelona', 'rome', 'toronto', 'monaco', 'losangeles', 'seoul', 'geneva',
+  'singapore', 'sydney', 'rio', 'istanbul', 'berlin', 'amsterdam', 'lisbon', 'cairo'
+]);
+const KNOWN_STATIC_SLUGS = new Set([
+  'home', 'fr_home', 'birdle', 'fr_birdle', 'globe', 'fr_globe', 'flight', 'fr_flight',
+  'city_anthems', 'fr_city_anthems', 'world_radio', 'fr_world_radio', 'focus_tv', 'fr_focus_tv',
+  'study_room', 'fr_study_room', 'world_blitz', 'fr_world_blitz', 'odyssey', 'fr_odyssey',
+  'travel_score', 'fr_travel_score', 'soul_city_quiz', 'fr_soul_city_quiz', 'boarding_pass',
+  'fr_boarding_pass', 'world_ranking', 'fr_world_ranking', 'city_versus', 'fr_city_versus',
+  'guess_the_city', 'fr_guess_the_city', 'ambassadors', 'fr_ambassadors', 'widget', 'fr_widget',
+  'cities', 'fr_cities', 'cities_index', 'fr_cities_index', 'privacy', 'fr_privacy', 'terms', 'fr_terms'
+]);
+
 function sanitizePageSlug(rawPath) {
   let p = String(rawPath || '/').toLowerCase().split('?')[0].split('#')[0].trim();
   p = p.replace(/^\/+/, '').replace(/\.html$/i, '').replace(/\/+$/, '');
   if (!p || p === 'index') return 'home';
   if (p === 'fr' || p === 'fr/index') return 'fr_home';
-  const clean = p.replace(/[^a-z0-9/_-]/g, '').replace(/[\/-]+/g, '_').slice(0, 40);
-  return clean || 'home';
+  const clean = p.replace(/[^a-z0-9/_-]/g, '').replace(/[\/-]+/g, '_').slice(0, 48);
+  if (KNOWN_STATIC_SLUGS.has(clean)) return clean;
+  // Allow known 24 city pages (EN & FR)
+  const cityMatch = clean.match(/^(fr_)?cities_([a-z0-9]+)$/);
+  if (cityMatch && KNOWN_CITIES.has(cityMatch[2])) return clean;
+  // Allow known city-vs-city versus pages (EN & FR)
+  const vsMatch = clean.match(/^(fr_)?versus_([a-z0-9]+)_vs_([a-z0-9]+)$/);
+  if (vsMatch && KNOWN_CITIES.has(vsMatch[2]) && KNOWN_CITIES.has(vsMatch[3])) return clean;
+  // Group live-apps and unknown paths under bounded buckets to prevent Firestore field bloat
+  if (clean.startsWith('live_apps_')) return 'live_apps';
+  return 'other';
 }
 
 function sanitizeSource(rawSrc) {

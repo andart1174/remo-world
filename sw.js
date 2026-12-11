@@ -3,14 +3,14 @@
    Offline Shell Caching + Native Push & Incoming Call Notifications
    ════════════════════════════════════════════════════════════════════ */
 
-const CACHE_NAME = 'remo-pwa-v188';
+const CACHE_NAME = 'remo-pwa-v189';
 // Lightweight shell precache (heavy versioned JS bundles cache automatically on first fetch without saturating cold mobile 4G!)
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './favicon.ico',
-  './css/remo-core.css?v=188',
+  './css/remo-core.css?v=189',
   './img/remo_icon_192.png',
   './img/apple-touch-icon.png',
   './img/remo_brand_coin.png',

@@ -31,6 +31,18 @@
 /404.html
   X-Robots-Tag: noindex, follow
 
+/live-apps/*
+  X-Robots-Tag: noindex, follow
+
+/odyssey/
+  X-Robots-Tag: noindex, follow
+
+/odyssey/index.html
+  X-Robots-Tag: noindex, follow
+
+/odyssey/*
+  X-Robots-Tag: noindex, follow
+
 /widget.html
   X-Content-Type-Options: nosniff
   Access-Control-Allow-Origin: *

@@ -11,6 +11,8 @@
 /promo-kit                /404.html                  404!
 /promo-kit/*              /404.html                  404!
 /README.md                /404.html                  404!
+/.gitignore               /404.html                  404!
+/.github/*                /404.html                  404!
 
 # REMO World — Clean 301 Redirects for Legacy & Convenience Routes (Netlify)
 /beat-maker.html        /world-radio.html          301

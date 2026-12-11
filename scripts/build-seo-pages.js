@@ -2671,6 +2671,11 @@ ${ex ? `- 1910 vs 2026 Evolution: ${ex.history_en}
 
 /* ── 9. Execute Build ── */
 function main() {
+  if (!process.argv.includes('--force')) {
+    console.error('⚠️ Safety guard: build-seo-pages.js overwrites hand-enriched REMO_CITY_ANTHEM & REMO_FLAGSHIP_LINKS blocks on city pages, fr/index.html, sitemap.xml, and llms.txt.');
+    console.error('   Pass --force ONLY if you intend to regenerate and re-apply flagship enrichments.');
+    process.exit(1);
+  }
   const { cities, elements, stations } = loadCitiesAndStations();
   ensureDir(path.join(ROOT, 'cities'));
   ensureDir(path.join(ROOT, 'fr', 'cities'));

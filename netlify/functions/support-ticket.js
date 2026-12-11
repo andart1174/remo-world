@@ -5,6 +5,7 @@
  * - Per-IP rate limit (3 tickets per 10 minutes) + optional honeypot check
  * - Sanitizes & validates fields before writing via Firebase Service Account
  */
+const crypto = require('crypto');
 const {
   FIREBASE_PROJECT_ID,
   parseServiceAccount,
@@ -12,8 +13,7 @@ const {
   httpsRequest,
   resolveSafeCorsHeaders,
   checkMemoryRateLimit,
-  getClientIp,
-  isValidSafePostId
+  getClientIp
 } = require('../shared/html-vault-core');
 
 const ALLOWED_CATEGORIES = new Set(['support', 'partnership', 'privacy', 'idea']);
@@ -83,10 +83,8 @@ exports.handler = async (event) => {
   }
 
   const now = Date.now();
-  const rawId = String(body.id || '').trim();
-  const ticketId = isValidSafePostId(rawId) && rawId.startsWith('tkt_')
-    ? rawId
-    : ('tkt_' + now + '_' + Math.random().toString(36).slice(2, 7));
+  // Always generate ticket ID server-side so anonymous callers can never overwrite existing tickets
+  const ticketId = 'tkt_' + now + '_' + crypto.randomBytes(6).toString('hex');
 
   const cleanCat = ALLOWED_CATEGORIES.has(String(body.category || '').trim()) ? String(body.category).trim() : 'support';
   const cleanSender = String(body.senderName || 'Visitor').trim().slice(0, 60) || 'Visitor';
@@ -113,7 +111,7 @@ exports.handler = async (event) => {
       }
     });
 
-    const res = await httpsRequest(getTicketDocUrl(ticketId), {
+    const res = await httpsRequest(`${getTicketDocUrl(ticketId)}?currentDocument.exists=false`, {
       method: 'PATCH',
       headers: {
         Authorization: `Bearer ${token}`,

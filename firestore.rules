@@ -175,7 +175,10 @@ service cloud.firestore {
         isNotBanned() && (
           isUidMatch(resource.data.uid) ||
           isUidMatch(resource.data.authorUid) ||
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'tipsCoins', 'views', 'updatedAt'])
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions', 'tipsCoins', 'views', 'updatedAt']) &&
+            (!('tipsCoins' in request.resource.data) || !('tipsCoins' in resource.data) || (request.resource.data.tipsCoins >= resource.data.tipsCoins && (request.resource.data.tipsCoins - resource.data.tipsCoins) <= 500))
+          )
         )
       );
       allow delete: if isAdmin() || (
@@ -188,7 +191,15 @@ service cloud.firestore {
 
     match /remo_focus_rooms/{roomId} {
       allow read: if true;
-      allow create, update: if isAdmin() || (isVerifiedUser() && isNotBanned() && isSafeId(roomId));
+      allow create, update: if isAdmin() || (
+        isVerifiedUser() &&
+        isNotBanned() &&
+        isSafeId(roomId) &&
+        request.resource.data.keys().hasOnly(['id', 'cityId', 'startEpochSec', 'durMin', 'peers', 'messages', 'lastActiveAt']) &&
+        (!('cityId' in request.resource.data) || (request.resource.data.cityId is string && request.resource.data.cityId.size() <= 40)) &&
+        (!('peers' in request.resource.data) || (request.resource.data.peers is map && request.resource.data.peers.size() <= 50)) &&
+        (!('messages' in request.resource.data) || (request.resource.data.messages is list && request.resource.data.messages.size() <= 25))
+      );
       allow delete: if isAdmin();
     }
 
@@ -259,6 +270,10 @@ service cloud.firestore {
         (!('auctions' in resource.data) || !('auctions' in request.resource.data) || (request.resource.data.auctions is list && request.resource.data.auctions.size() >= resource.data.auctions.size() && request.resource.data.auctions.size() <= 60)) &&
         (!('bottles' in resource.data) || !('bottles' in request.resource.data) || (request.resource.data.bottles is list && request.resource.data.bottles.size() <= 120)) &&
         (!('jukeboxTracks' in resource.data) || !('jukeboxTracks' in request.resource.data) || (request.resource.data.jukeboxTracks is list && request.resource.data.jukeboxTracks.size() <= 80)) &&
+        (!('stories' in request.resource.data) || (request.resource.data.stories is list && request.resource.data.stories.size() <= 80)) &&
+        (!('worldSystems' in request.resource.data) || (request.resource.data.worldSystems is map && request.resource.data.worldSystems.size() <= 20)) &&
+        (!('remoOdyssey' in request.resource.data) || (request.resource.data.remoOdyssey is map && request.resource.data.remoOdyssey.size() <= 20)) &&
+        (!('worldSpotlight' in request.resource.data) || (request.resource.data.worldSpotlight is map && request.resource.data.worldSpotlight.size() <= 20)) &&
         (!('viralContests' in resource.data) || !('viralContests' in request.resource.data) || (request.resource.data.viralContests is list && request.resource.data.viralContests.size() >= resource.data.viralContests.size() && request.resource.data.viralContests.size() <= 40))
       );
       allow delete: if isAdmin();
@@ -279,7 +294,21 @@ service cloud.firestore {
         (!('rarity' in request.resource.data) || (request.resource.data.rarity != 'Founder 1-of-1' && request.resource.data.rarity != 'Sovereign 1-of-1')) &&
         (!('coinValue' in request.resource.data) || (request.resource.data.coinValue >= 0 && request.resource.data.coinValue <= 10000))
       );
-      allow update: if isAdmin() || (isNotBanned() && (!('ownerUid' in resource.data) || isUidMatch(resource.data.ownerUid)));
+      allow update: if isAdmin() || (
+        isNotBanned() &&
+        (!('ownerUid' in resource.data) || isUidMatch(resource.data.ownerUid)) &&
+        (!('rarity' in request.resource.data) || (
+          request.resource.data.rarity != 'Founder 1-of-1' &&
+          request.resource.data.rarity != 'Sovereign 1-of-1' &&
+          (!('rarity' in resource.data) || request.resource.data.rarity == resource.data.rarity)
+        )) &&
+        (!('serial' in resource.data) || !('serial' in request.resource.data) || request.resource.data.serial == resource.data.serial) &&
+        (!('coinValue' in request.resource.data) || (
+          request.resource.data.coinValue >= 0 &&
+          request.resource.data.coinValue <= 10000 &&
+          (!('coinValue' in resource.data) || request.resource.data.coinValue <= resource.data.coinValue)
+        ))
+      );
       allow delete: if isAdmin();
     }
 

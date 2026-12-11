@@ -1294,7 +1294,7 @@ function renderAdminEconomyPanel() {
         <td><b>${escapeHtmlStr(it.icon || '💎')} ${escapeHtmlStr(lang === 'fr' ? (it.name_fr || it.name_en) : it.name_en)}</b></td>
         <td>${escapeHtmlStr(String(it.category || '').toUpperCase())}</td>
         <td><b style="color:#fbbf24;">🪙 ${Number(it.price || 0)}</b></td>
-        <td><button class="adm-btn rose" style="padding:4px 9px;" onclick="adminRemoveVipShopItem('${escapeHtmlStr(it.id)}')">🗑️</button></td>
+        <td><button class="adm-btn rose" style="padding:4px 9px;" onclick="adminRemoveVipShopItem('${escapeJsSingleArg(it.id)}')">🗑️</button></td>
       </tr>
     `).join('');
   }
@@ -1311,7 +1311,7 @@ function renderAdminEconomyPanel() {
             <td>
               ${o.status === 'delivered'
                 ? '<span style="color:#10b981;font-weight:900;">✓ DELIVERED</span>'
-                : `<button class="adm-btn emerald" style="padding:4px 9px;" onclick="adminDeliverVipOrder('${escapeHtmlStr(o.id)}')">✓ Mark Delivered</button>`}
+                : `<button class="adm-btn emerald" style="padding:4px 9px;" onclick="adminDeliverVipOrder('${escapeJsSingleArg(o.id)}')">✓ Mark Delivered</button>`}
             </td>
           </tr>
         `).join('');
@@ -1326,7 +1326,7 @@ function renderAdminEconomyPanel() {
           <td>${c.flag} ${escapeHtmlStr(c.code)} #${escapeHtmlStr(a.cardSpec.serial)} (${escapeHtmlStr(a.cardSpec.rarity)})</td>
           <td>${escapeHtmlStr(a.sellerName)}</td>
           <td><b style="color:#fbbf24;">🪙 ${Number(a.currentBid || 0)}</b> (${escapeHtmlStr(a.highestBidder)})</td>
-          <td><button class="adm-btn rose" style="padding:5px 10px;" onclick="adminRemoveAuction('${escapeHtmlStr(a.id)}')">✕</button></td>
+          <td><button class="adm-btn rose" style="padding:5px 10px;" onclick="adminRemoveAuction('${escapeJsSingleArg(a.id)}')">✕</button></td>
         </tr>
       `;
     }).join('');
@@ -3022,8 +3022,8 @@ function renderAdminSupportTicketsTables() {
             </td>
             <td style="color:var(--muted);font-size:0.75rem;">${dateStr}</td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="adm-btn ${isReplied ? 'emerald' : 'gold'}" style="padding:5px 10px;" onclick="adminReplySupportTicketFromOffice('${escapeHtmlStr(tk.id)}')">💬 ${isReplied ? 'Répondre encore' : 'Répondre'}</button>
-              <button class="adm-btn rose" style="padding:5px 8px;" onclick="adminDeleteSupportTicketFromOffice('${escapeHtmlStr(tk.id)}')">🗑️</button>
+              <button class="adm-btn ${isReplied ? 'emerald' : 'gold'}" style="padding:5px 10px;" onclick="adminReplySupportTicketFromOffice('${escapeJsSingleArg(tk.id)}')">💬 ${isReplied ? 'Répondre encore' : 'Répondre'}</button>
+              <button class="adm-btn rose" style="padding:5px 8px;" onclick="adminDeleteSupportTicketFromOffice('${escapeJsSingleArg(tk.id)}')">🗑️</button>
             </td>
           </tr>
         `;

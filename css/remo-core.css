@@ -12267,6 +12267,12 @@ select.remo-input option {
   #view-feed.active.feed-live-apps-open .posts-grid .feed-empty-state {
     padding-top: 172px !important;
   }
+  /* Prevent unwanted iOS Safari auto-zoom when tapping inputs/selects (<16px) on touch devices */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]),
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
+  }
 }
 
 

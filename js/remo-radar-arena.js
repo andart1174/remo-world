@@ -9,6 +9,28 @@ let remoTileLayer = null;
 let remoMarkersLayer = null;
 let activeInspectedCard = null;
 
+function _raEscHtml(str = '') {
+  if (typeof escapeHtmlStr === 'function') return escapeHtmlStr(str);
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function _raEscJs(str = '') {
+  if (typeof escapeJsSingleArg === 'function') return escapeJsSingleArg(str);
+  return String(str)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, '\\x27')
+    .replace(/"/g, '\\x22')
+    .replace(/</g, '\\x3c')
+    .replace(/>/g, '\\x3e')
+    .replace(/&/g, '\\x26')
+    .replace(/[\r\n]/g, ' ');
+}
+
 function remoToast(msg, playSfx = '') {
   if (playSfx) RemoAudio.play(playSfx);
   const box = document.getElementById('remoToastBox');
@@ -301,21 +323,23 @@ function refreshRadarMarkers() {
       html: `<div style="font-size:24px;filter:drop-shadow(0 0 10px ${isSpot ? '#38bdf8' : '#fbbf24'});">${isSpot ? '🗺️' : '💎'}</div>`,
       iconSize: [30, 30]
     });
-    const ttl = lang === 'fr' ? (p.title_fr || p.title_en) : p.title_en;
+    const ttl = _raEscHtml(lang === 'fr' ? (p.title_fr || p.title_en) : p.title_en);
+    const safePinId = _raEscJs(p.id);
+    const safeReward = Math.max(0, Math.min(10000, Number(p.reward || 50) || 50));
     L.marker([p.lat, p.lng], { icon: pinIcon })
       .addTo(remoMarkersLayer)
       .bindPopup(`
         <div style="color:#0f172a;font-family:Outfit,sans-serif;min-width:205px;">
           ${isSpot ? `<div style="font-size:10px;font-weight:900;background:#0284c7;color:#fff;padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:4px;letter-spacing:0.5px;">🗺️ LIEU SECRET URBAIN</div><br>` : ''}
           <b>${isSpot ? '🗺️' : '💎'} ${ttl}</b><br>
-          ${p.clue ? `<div style="font-size:11px;color:#475569;margin-top:2px;font-style:italic;">💡 Indice: "${escapeHtmlStr(p.clue)}"</div>` : ''}
-          <span style="font-size:12px;color:#d97706;font-weight:700;">+${p.reward || 50} REMO Coins</span><br>
-          <button onclick="claimRadarSpot('${p.id}', ${p.reward || 50})" style="margin-top:6px;background:${isSpot ? 'linear-gradient(135deg,#0284c7,#38bdf8)' : '#f59e0b'};color:${isSpot ? '#fff' : '#000'};border:none;border-radius:6px;padding:5px 12px;cursor:pointer;font-weight:800;font-size:12px;">
+          ${p.clue ? `<div style="font-size:11px;color:#475569;margin-top:2px;font-style:italic;">💡 Indice: "${_raEscHtml(p.clue)}"</div>` : ''}
+          <span style="font-size:12px;color:#d97706;font-weight:700;">+${safeReward} REMO Coins</span><br>
+          <button onclick="claimRadarSpot('${safePinId}', ${safeReward})" style="margin-top:6px;background:${isSpot ? 'linear-gradient(135deg,#0284c7,#38bdf8)' : '#f59e0b'};color:${isSpot ? '#fff' : '#000'};border:none;border-radius:6px;padding:5px 12px;cursor:pointer;font-weight:800;font-size:12px;">
             ${isSpot ? (lang === 'fr' ? '🔓 Découvrir & Réclamer' : '🔓 Discover & Claim') : (lang === 'fr' ? 'Réclamer Drop' : 'Claim Drop')}
           </button>
           ${isAdm ? `
             <div style="margin-top:6px;">
-              <button onclick="adminDeleteRadarPin('${p.id}')" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:700;">
+              <button onclick="adminDeleteRadarPin('${safePinId}')" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:700;">
                 🗑️ ${lang === 'fr' ? 'Supprimer Balise (Admin)' : 'Delete Live Pin (Admin)'}
               </button>
             </div>
@@ -329,18 +353,19 @@ function refreshRadarMarkers() {
   if (fd && fd.active && fd.expiresAt > Date.now()) {
     const claimKey = 'remo_flash_claimed_' + fd.expiresAt;
     if (!localStorage.getItem(claimKey)) {
+      const safeFdCoins = Math.max(0, Math.min(10000, Number(fd.coins || 0) || 0));
       const fdIcon = L.divIcon({
         className: 'remo-flash-pin',
-        html: `<div style="background:linear-gradient(135deg,#f59e0b,#f43f5e);color:#fff;padding:5px 10px;border-radius:99px;font-weight:900;font-size:12px;box-shadow:0 0 20px #fbbf24;white-space:nowrap;">⚡ +${fd.coins} 🪙 FLASH</div>`,
+        html: `<div style="background:linear-gradient(135deg,#f59e0b,#f43f5e);color:#fff;padding:5px 10px;border-radius:99px;font-weight:900;font-size:12px;box-shadow:0 0 20px #fbbf24;white-space:nowrap;">⚡ +${safeFdCoins} 🪙 FLASH</div>`,
         iconSize: [110, 30]
       });
-      const sName = lang === 'fr' ? (fd.spotName_fr || fd.spotName_en) : fd.spotName_en;
+      const sName = _raEscHtml(lang === 'fr' ? (fd.spotName_fr || fd.spotName_en) : fd.spotName_en);
       L.marker([fd.lat, fd.lng], { icon: fdIcon })
         .addTo(remoMarkersLayer)
         .bindPopup(`
           <div style="color:#0f172a;font-family:Outfit,sans-serif;min-width:200px;">
             <b>⚡ ${sName}</b><br>
-            <span style="color:#e11d48;font-weight:800;">+${fd.coins} REMO Coins!</span><br>
+            <span style="color:#e11d48;font-weight:800;">+${safeFdCoins} REMO Coins!</span><br>
             <button onclick="claimFlashSuperDrop()" style="margin-top:6px;background:#e11d48;color:#fff;border:none;border-radius:6px;padding:6px 12px;cursor:pointer;font-weight:800;">
               ⚡ ${lang === 'fr' ? 'Réclamer Super Drop' : 'Claim Super Drop'}
             </button>
@@ -374,18 +399,21 @@ function renderRadarGeoVaultMarkers() {
 
   activeVaults.forEach((v) => {
     const c = getCityById(v.cityId);
-    const title = lang === 'fr' ? (v.title_fr || v.title_en) : v.title_en;
+    const safeTitle = _raEscHtml(lang === 'fr' ? (v.title_fr || v.title_en) : v.title_en);
+    const safeVaultId = _raEscJs(v.id);
+    const safeRarity = _raEscHtml(v.rarity || 'Mythic 4D');
+    const safeCoins = Math.max(0, Math.min(10000, Number(v.coinsReward || 0) || 0));
 
-    const tier = v.tier || 'gold';
+    const tier = (v.tier === 'wood' || v.tier === 'diamond' || v.tier === 'gold') ? v.tier : 'gold';
     const tierIcon = tier === 'wood' ? '🪵' : (tier === 'diamond' ? '💎' : '🪙');
 
     const vaultIcon = L.divIcon({
       className: 'remo-geovault-pin-wrap',
       html: `
-        <div class="remo-geovault-marker tier-${tier}" title="${title}">
+        <div class="remo-geovault-marker tier-${tier}" title="${safeTitle}">
           <div class="vault-ping-wave"></div>
           <div class="vault-icon-core">${tierIcon}</div>
-          <div class="vault-lbl-pill">${c ? c.flag : '🌍'} +${v.coinsReward}🪙</div>
+          <div class="vault-lbl-pill">${c ? _raEscHtml(c.flag) : '🌍'} +${safeCoins}🪙</div>
         </div>
       `,
       iconSize: [64, 64],
@@ -399,11 +427,11 @@ function renderRadarGeoVaultMarkers() {
           <div style="font-size:11px;font-weight:900;color:#6366f1;text-transform:uppercase;letter-spacing:0.8px;">
             ${lang === 'fr' ? '💎 GÉO-COFFRE URBAIN AR' : '💎 URBAN AR GEO-VAULT'}
           </div>
-          <b style="font-size:13px;display:block;margin:4px 0;line-height:1.25;">${title}</b>
+          <b style="font-size:13px;display:block;margin:4px 0;line-height:1.25;">${safeTitle}</b>
           <div style="font-size:12px;color:#d97706;font-weight:800;margin-bottom:6px;">
-            🪙 +${v.coinsReward} Coins · 🎁 ${v.rarity || 'Mythic 4D'}
+            🪙 +${safeCoins} Coins · 🎁 ${safeRarity}
           </div>
-          <button onclick="openGeoVaultInspector('${v.id}')" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:800;font-size:12px;box-shadow:0 3px 10px rgba(6,182,212,0.4);">
+          <button onclick="openGeoVaultInspector('${safeVaultId}')" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;border:none;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:800;font-size:12px;box-shadow:0 3px 10px rgba(6,182,212,0.4);">
             📡 ${lang === 'fr' ? 'Inspecter Radar AR' : 'Inspect AR Radar'}
           </button>
         </div>
@@ -449,8 +477,9 @@ function openGeoVaultInspector(vaultId) {
   // Actions row
   const actionsBox = document.getElementById('gvInspectActionsBox');
   const isAdmUser = REMO_STORE.isAdminUnlocked() || REMO_STORE.isCurrentUserAdmin();
+  const safeVid = _raEscJs(v.id);
   const admDelBtn = isAdmUser ? `
-    <button class="btn-ghost" style="width:100%;justify-content:center;border-color:#ef4444;color:#f87171;padding:8px;font-size:0.8rem;margin-top:6px;" onclick="adminDeleteGeoVault('${v.id}')">
+    <button class="btn-ghost" style="width:100%;justify-content:center;border-color:#ef4444;color:#f87171;padding:8px;font-size:0.8rem;margin-top:6px;" onclick="adminDeleteGeoVault('${safeVid}')">
       🗑️ ${lang === 'fr' ? 'Supprimer ce Géo-Coffre (Admin)' : 'Delete this Geo-Vault (Admin)'}
     </button>
   ` : '';
@@ -465,12 +494,12 @@ function openGeoVaultInspector(vaultId) {
       `;
     } else {
       const adminTestBtn = isAdmUser ? `
-          <button class="btn-ghost" style="width:100%;justify-content:center;border-color:#38bdf8;color:#7dd3fc;padding:9px;font-size:0.8rem;" onclick="executeGeoVaultUnlock('${v.id}', true)">
+          <button class="btn-ghost" style="width:100%;justify-content:center;border-color:#38bdf8;color:#7dd3fc;padding:9px;font-size:0.8rem;" onclick="executeGeoVaultUnlock('${safeVid}', true)">
             🧪 ${lang === 'fr' ? 'Tester l’Ouverture AR (Admin Test)' : 'Test AR Unlock (Admin Only)'}
           </button>` : '';
       actionsBox.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
-          <button class="btn-cyber btn-gold" style="width:100%;justify-content:center;padding:13px;font-size:0.92rem;" onclick="executeGeoVaultUnlock('${v.id}', false)">
+          <button class="btn-cyber btn-gold" style="width:100%;justify-content:center;padding:13px;font-size:0.92rem;" onclick="executeGeoVaultUnlock('${safeVid}', false)">
             ⚡ ${lang === 'fr' ? 'Ouvrir avec GPS en Direct' : 'Unlock Geo-Vault with Live GPS'}
           </button>
           ${adminTestBtn}
@@ -1125,18 +1154,19 @@ function renderArenaWarsOnly() {
     const tot = Math.max(1, vA + vB);
     const pctA = Math.round((vA / tot) * 100);
     const pctB = 100 - pctA;
-    const ttl = lang === 'fr' ? (w.title_fr || w.title_en) : w.title_en;
+    const ttl = _raEscHtml(lang === 'fr' ? (w.title_fr || w.title_en) : w.title_en);
+    const safeWarId = _raEscJs(w.id);
     const myVote = localStorage.getItem('remo_voted_' + w.id) || (u && u.votedWars && u.votedWars[w.id]) || '';
     const votedA = myVote === 'A';
     const votedB = myVote === 'B';
     const hasVoted = Boolean(myVote);
-    const btnTextA = votedA ? `✓ ${cA.flag} ${getCityName(cA, lang)} · ${t('war_voted_btn')}` : `${cA.flag} ${getCityName(cA, lang)} · ${t('war_tap_btn')}`;
-    const btnTextB = votedB ? `✓ ${cB.flag} ${getCityName(cB, lang)} · ${t('war_voted_btn')}` : `${cB.flag} ${getCityName(cB, lang)} · ${t('war_tap_btn')}`;
+    const btnTextA = votedA ? `✓ ${_raEscHtml(cA.flag)} ${_raEscHtml(getCityName(cA, lang))} · ${t('war_voted_btn')}` : `${_raEscHtml(cA.flag)} ${_raEscHtml(getCityName(cA, lang))} · ${t('war_tap_btn')}`;
+    const btnTextB = votedB ? `✓ ${_raEscHtml(cB.flag)} ${_raEscHtml(getCityName(cB, lang))} · ${t('war_voted_btn')}` : `${_raEscHtml(cB.flag)} ${_raEscHtml(getCityName(cB, lang))} · ${t('war_tap_btn')}`;
     const styleA = votedA ? 'border-color:#10b981;box-shadow:0 0 14px rgba(16,185,129,0.5);font-weight:900;' : (hasVoted ? 'opacity:0.55;' : '');
     const styleB = votedB ? 'border-color:#10b981;box-shadow:0 0 14px rgba(16,185,129,0.5);font-weight:900;' : (hasVoted ? 'opacity:0.55;' : '');
     const guestClaimHtml = (!u && hasVoted)
       ? `<div style="margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.75rem;color:#fde047;font-weight:800;">
-           <span>${t('war_guest_claim_bar', { city: getCityName(votedB ? cB : cA, lang) })}</span>
+           <span>${t('war_guest_claim_bar', { city: _raEscHtml(getCityName(votedB ? cB : cA, lang)) })}</span>
            <button class="btn-cyber btn-gold" style="padding:4px 10px;font-size:0.72rem;" onclick="openAuthModal()">🛂 ${t('btn_sign_in')}</button>
          </div>`
       : '';
@@ -1150,26 +1180,26 @@ function renderArenaWarsOnly() {
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;font-weight:800;font-size:0.9rem;">
-          <span style="color:#818cf8;">${cA.flag} ${getCityName(cA, lang)} (${pctA}% · ${vA.toLocaleString()})</span>
-          <span style="color:#f472b6;">${cB.flag} ${getCityName(cB, lang)} (${pctB}% · ${vB.toLocaleString()})</span>
+          <span style="color:#818cf8;">${_raEscHtml(cA.flag)} ${_raEscHtml(getCityName(cA, lang))} (${pctA}% · ${vA.toLocaleString()})</span>
+          <span style="color:#f472b6;">${_raEscHtml(cB.flag)} ${_raEscHtml(getCityName(cB, lang))} (${pctB}% · ${vB.toLocaleString()})</span>
         </div>
         <div class="war-bar-track">
           <div class="war-bar-fill-a" style="width:${pctA}%;transition:width 0.18s ease;"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
-          <button type="button" class="war-pulse-btn side-a" style="${styleA}" onclick="voteCityWar('${w.id}','A',event)">
+          <button type="button" class="war-pulse-btn side-a" style="${styleA}" onclick="voteCityWar('${safeWarId}','A',event)">
             ${btnTextA}
           </button>
-          <button type="button" class="war-pulse-btn side-b" style="${styleB}" onclick="voteCityWar('${w.id}','B',event)">
+          <button type="button" class="war-pulse-btn side-b" style="${styleB}" onclick="voteCityWar('${safeWarId}','B',event)">
             ${btnTextB}
           </button>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
-          <button type="button" class="war-backup-btn" style="flex:1;justify-content:center;" onclick="shareCityWarBackup('${w.id}','A')">
-            ${t('war_backup_btn')} (${cA.flag} ${getCityName(cA, lang)})
+          <button type="button" class="war-backup-btn" style="flex:1;justify-content:center;" onclick="shareCityWarBackup('${safeWarId}','A')">
+            ${t('war_backup_btn')} (${_raEscHtml(cA.flag)} ${_raEscHtml(getCityName(cA, lang))})
           </button>
-          <button type="button" class="war-backup-btn" style="flex:1;justify-content:center;" onclick="shareCityWarBackup('${w.id}','B')">
-            ${t('war_backup_btn')} (${cB.flag} ${getCityName(cB, lang)})
+          <button type="button" class="war-backup-btn" style="flex:1;justify-content:center;" onclick="shareCityWarBackup('${safeWarId}','B')">
+            ${t('war_backup_btn')} (${_raEscHtml(cB.flag)} ${_raEscHtml(getCityName(cB, lang))})
           </button>
         </div>
         ${guestClaimHtml}
@@ -1227,17 +1257,20 @@ function renderCityPredictionsView() {
 
   grid.innerHTML = preds.map((p) => {
     const c = getCityById(p.cityId) || { flag: p.cityFlag || '🌍', name_fr: 'Monde', name_en: 'World' };
-    const ttl = lang === 'fr' ? (p.title_fr || p.title_en) : (p.title_en || p.title_fr);
+    const ttl = _raEscHtml(lang === 'fr' ? (p.title_fr || p.title_en) : (p.title_en || p.title_fr));
     const optA = p.options && p.options[0];
     const optB = p.options && p.options[1];
-    const poolA = optA ? (optA.pool || 0) : 0;
-    const poolB = optB ? (optB.pool || 0) : 0;
+    const poolA = optA ? Number(optA.pool || 0) : 0;
+    const poolB = optB ? Number(optB.pool || 0) : 0;
     const totPool = Math.max(1, poolA + poolB);
     const pctA = Math.round((poolA / totPool) * 100);
     const pctB = 100 - pctA;
 
-    const optALabel = optA ? (lang === 'fr' ? optA.label_fr : optA.label_en) : 'OUI';
-    const optBLabel = optB ? (lang === 'fr' ? optB.label_fr : optB.label_en) : 'NON';
+    const optALabel = _raEscHtml(optA ? (lang === 'fr' ? optA.label_fr : optA.label_en) : 'OUI');
+    const optBLabel = _raEscHtml(optB ? (lang === 'fr' ? optB.label_fr : optB.label_en) : 'NON');
+    const safePredId = _raEscJs(p.id);
+    const safeOptAId = _raEscJs(optA?.id || '');
+    const safeOptBId = _raEscJs(optB?.id || '');
 
     // Check if user already placed a bet
     const userBet = (u && u.predictionBets && Array.isArray(u.predictionBets))
@@ -1249,7 +1282,7 @@ function renderCityPredictionsView() {
       const chosenOpt = (userBet.optionId === optA?.id) ? optALabel : optBLabel;
       betStatusHtml = `
         <div class="pred-user-bet-status">
-          ✓ ${t('pred_your_bet')}: <b>${userBet.amount} 🪙</b> · <b>${chosenOpt}</b>
+          ✓ ${t('pred_your_bet')}: <b>${Number(userBet.amount || 0)} 🪙</b> · <b>${chosenOpt}</b>
         </div>
       `;
     }
@@ -1258,14 +1291,14 @@ function renderCityPredictionsView() {
       <div class="pred-card">
         <div>
           <div class="pred-card-hdr">
-            <span class="pred-city-badge">${c.flag} ${getCityName(c, lang)}</span>
-            <span class="pred-timer-badge">⏳ ${t('pred_ends_in')} ${p.endsInStr || '8h'}</span>
+            <span class="pred-city-badge">${_raEscHtml(c.flag)} ${_raEscHtml(getCityName(c, lang))}</span>
+            <span class="pred-timer-badge">⏳ ${t('pred_ends_in')} ${_raEscHtml(p.endsInStr || '8h')}</span>
           </div>
 
           <div class="pred-question">${ttl}</div>
 
           <div class="pred-pool-strip">
-            <span>🪙 <b>${(p.totalPool || totPool).toLocaleString()}</b> ${t('pred_total_pool')}</span>
+            <span>🪙 <b>${Number(p.totalPool || totPool).toLocaleString()}</b> ${t('pred_total_pool')}</span>
             <span>${(p.bets || []).length} ${lang === 'fr' ? 'pronostics' : 'picks'}</span>
           </div>
 
@@ -1278,11 +1311,11 @@ function renderCityPredictionsView() {
             <div class="pred-opt-box">
               <div class="pred-opt-label" title="${optALabel}">${optALabel}</div>
               <div class="pred-opt-pct" style="color:#34d399;">${pctA}%</div>
-              <div class="pred-opt-pool">🪙 ${poolA} (${optA?.votes || 0})</div>
+              <div class="pred-opt-pool">🪙 ${poolA} (${Number(optA?.votes || 0)})</div>
               <div class="pred-bet-btns-row">
-                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${p.id}', '${optA?.id}', 5)">+5</button>
-                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${p.id}', '${optA?.id}', 10)">+10</button>
-                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${p.id}', '${optA?.id}', 25)">+25</button>
+                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${safePredId}', '${safeOptAId}', 5)">+5</button>
+                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${safePredId}', '${safeOptAId}', 10)">+10</button>
+                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${safePredId}', '${safeOptAId}', 25)">+25</button>
               </div>
             </div>
 
@@ -1290,11 +1323,11 @@ function renderCityPredictionsView() {
             <div class="pred-opt-box">
               <div class="pred-opt-label" title="${optBLabel}">${optBLabel}</div>
               <div class="pred-opt-pct" style="color:#fb7185;">${pctB}%</div>
-              <div class="pred-opt-pool">🪙 ${poolB} (${optB?.votes || 0})</div>
+              <div class="pred-opt-pool">🪙 ${poolB} (${Number(optB?.votes || 0)})</div>
               <div class="pred-bet-btns-row">
-                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${p.id}', '${optB?.id}', 5)">+5</button>
-                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${p.id}', '${optB?.id}', 10)">+10</button>
-                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${p.id}', '${optB?.id}', 25)">+25</button>
+                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${safePredId}', '${safeOptBId}', 5)">+5</button>
+                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${safePredId}', '${safeOptBId}', 10)">+10</button>
+                <button type="button" class="pred-bet-pill-btn" onclick="placePredictionBetAction('${safePredId}', '${safeOptBId}', 25)">+25</button>
               </div>
             </div>
           </div>
@@ -4661,25 +4694,26 @@ function renderWishingWellStream() {
   }
 
   listEl.innerHTML = wishes.map((w) => {
-    const cityFlag = w.cityFlag || '🌍';
-    const cityName = w.cityName || (w.cityId && typeof getCityById === 'function' ? getCityName(getCityById(w.cityId), lang) : 'World');
+    const cityFlag = _raEscHtml(w.cityFlag || '🌍');
+    const cityName = _raEscHtml(w.cityName || (w.cityId && typeof getCityById === 'function' ? getCityName(getCityById(w.cityId), lang) : 'World'));
+    const safeWishId = _raEscJs(w.id);
     const isBlessedByMe = Boolean(u && u.uid && Array.isArray(w.blessedUids) && w.blessedUids.includes(u.uid));
-    const timeAgo = formatRelativeTime(w.timestamp || Date.now(), lang);
+    const timeAgo = _raEscHtml(formatRelativeTime(w.timestamp || Date.now(), lang));
 
     return `
       <div class="wish-item-card">
         <div class="wish-item-top">
           <div class="wish-author-badge">
             <span>${w.isAnonymous ? '🎭' : '✨'}</span>
-            <span style="color:#ffffff;">${w.isAnonymous ? (lang === 'fr' ? 'Citoyen Anonyme' : 'Anonymous Citizen') : (typeof escapeHtmlStr === 'function' ? escapeHtmlStr(w.authorName) : w.authorName)}</span>
-            <span class="pbadge" style="font-size:0.68rem;padding:2px 7px;background:rgba(255,255,255,0.06);border:1px solid var(--border);">${cityFlag} ${typeof escapeHtmlStr === 'function' ? escapeHtmlStr(cityName) : cityName}</span>
+            <span style="color:#ffffff;">${w.isAnonymous ? (lang === 'fr' ? 'Citoyen Anonyme' : 'Anonymous Citizen') : _raEscHtml(w.authorName)}</span>
+            <span class="pbadge" style="font-size:0.68rem;padding:2px 7px;background:rgba(255,255,255,0.06);border:1px solid var(--border);">${cityFlag} ${cityName}</span>
           </div>
           <div style="font-size:0.72rem;color:var(--muted);">${timeAgo}</div>
         </div>
-        <div class="wish-item-text">"${typeof escapeHtmlStr === 'function' ? escapeHtmlStr(w.text) : w.text}"</div>
+        <div class="wish-item-text">"${_raEscHtml(w.text)}"</div>
         <div style="display:flex;justify-content:flex-end;align-items:center;margin-top:2px;">
-          <button type="button" class="bless-wish-btn ${isBlessedByMe ? 'blessed' : ''}" onclick="blessWishingWellItem('${w.id}')" title="${lang === 'fr' ? 'Bénir ce vœu (+1 🪙 Karma)' : 'Bless this wish (+1 🪙 Karma)'}">
-            ${isBlessedByMe ? (lang === 'fr' ? '✓ Béni' : '✓ Blessed') : (lang === 'fr' ? '✨ Bénir' : '✨ Bless')} (${w.blessings || 1})
+          <button type="button" class="bless-wish-btn ${isBlessedByMe ? 'blessed' : ''}" onclick="blessWishingWellItem('${safeWishId}')" title="${lang === 'fr' ? 'Bénir ce vœu (+1 🪙 Karma)' : 'Bless this wish (+1 🪙 Karma)'}">
+            ${isBlessedByMe ? (lang === 'fr' ? '✓ Béni' : '✓ Blessed') : (lang === 'fr' ? '✨ Bénir' : '✨ Bless')} (${Number(w.blessings || 1)})
           </button>
         </div>
       </div>
@@ -4782,30 +4816,32 @@ function renderAuctionsView() {
     }
 
     // Action button
+    const safeAucId = _raEscJs(a.id);
+    const safeBid = Number(a.currentBid || 0);
     let actionBtnHtml = '';
     if (!isConcluded) {
       actionBtnHtml = `
-        <button class="btn-cyber btn-gold" style="width:100%;justify-content:center;" onclick="placeAuctionBid('${a.id}')">
+        <button class="btn-cyber btn-gold" style="width:100%;justify-content:center;" onclick="placeAuctionBid('${safeAucId}')">
           🔨 ${t('auction_bid_btn')} (+50 🪙)
         </button>
       `;
     } else {
       if (isWinner) {
         actionBtnHtml = `
-          <button class="btn-cyber btn-gold" style="width:100%;justify-content:center;background:linear-gradient(135deg,#10b981,#059669);border-color:#34d399;font-weight:900;" onclick="claimConcludedAuction('${a.id}')">
+          <button class="btn-cyber btn-gold" style="width:100%;justify-content:center;background:linear-gradient(135deg,#10b981,#059669);border-color:#34d399;font-weight:900;" onclick="claimConcludedAuction('${safeAucId}')">
             🎉 ${isFr ? 'Réclamer Ma Carte 4D !' : 'Claim My 4D Card!'}
           </button>
         `;
       } else if (isSeller) {
         if (hasWinner) {
           actionBtnHtml = `
-            <button class="btn-cyber btn-gold" style="width:100%;justify-content:center;" onclick="claimConcludedAuction('${a.id}')">
-              💰 ${isFr ? `Finaliser & Encaisser (${a.currentBid} 🪙)` : `Finalize & Collect (${a.currentBid} 🪙)`}
+            <button class="btn-cyber btn-gold" style="width:100%;justify-content:center;" onclick="claimConcludedAuction('${safeAucId}')">
+              💰 ${isFr ? `Finaliser & Encaisser (${safeBid} 🪙)` : `Finalize & Collect (${safeBid} 🪙)`}
             </button>
           `;
         } else {
           actionBtnHtml = `
-            <button class="btn-cyber" style="width:100%;justify-content:center;background:rgba(255,255,255,0.08);border-color:#38bdf8;color:#7dd3fc;" onclick="claimConcludedAuction('${a.id}')">
+            <button class="btn-cyber" style="width:100%;justify-content:center;background:rgba(255,255,255,0.08);border-color:#38bdf8;color:#7dd3fc;" onclick="claimConcludedAuction('${safeAucId}')">
               📦 ${isFr ? 'Récupérer dans mon Coffre' : 'Return Card to Vault'}
             </button>
           `;
@@ -4814,7 +4850,7 @@ function renderAuctionsView() {
         if (hasWinner) {
           actionBtnHtml = `
             <div style="font-size:0.8rem;color:#34d399;font-weight:800;padding:6px;text-align:center;">
-              🏆 ${isFr ? `Remporté par @${escapeHtmlStr(a.highestBidder)} (${a.currentBid} 🪙)` : `Won by @${escapeHtmlStr(a.highestBidder)} (${a.currentBid} 🪙)`}
+              🏆 ${isFr ? `Remporté par @${_raEscHtml(a.highestBidder)} (${safeBid} 🪙)` : `Won by @${_raEscHtml(a.highestBidder)} (${safeBid} 🪙)`}
             </div>
           `;
         } else {
@@ -4829,18 +4865,18 @@ function renderAuctionsView() {
 
     return `
       <div class="glass-box" style="display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;">
-        ${canDelete ? `<button type="button" class="adm-pbtn danger" style="position:absolute;top:8px;right:8px;z-index:5;" onclick="adminDeleteAuction('${a.id}')" title="${isFr ? 'Supprimer des enchères' : 'Remove from Auction'}">🗑️</button>` : ''}
-        <canvas id="aucCv_${idx}" style="width:100%;max-width:210px;height:auto;border-radius:14px;cursor:pointer;" onclick="inspectAuctionCard('${a.id}')"></canvas>
-        <div style="font-weight:900;font-size:0.92rem;">${city.flag} ${getCityName(city, lang)} #${a.cardSpec.serial}</div>
+        ${canDelete ? `<button type="button" class="adm-pbtn danger" style="position:absolute;top:8px;right:8px;z-index:5;" onclick="adminDeleteAuction('${safeAucId}')" title="${isFr ? 'Supprimer des enchères' : 'Remove from Auction'}">🗑️</button>` : ''}
+        <canvas id="aucCv_${idx}" style="width:100%;max-width:210px;height:auto;border-radius:14px;cursor:pointer;" onclick="inspectAuctionCard('${safeAucId}')"></canvas>
+        <div style="font-weight:900;font-size:0.92rem;">${_raEscHtml(city.flag)} ${_raEscHtml(getCityName(city, lang))} #${_raEscHtml(a.cardSpec.serial)}</div>
         
         <!-- Live Countdown / Status Ticker -->
         ${timerPillHtml}
 
-        <div style="font-size:0.78rem;color:var(--muted);">${isFr ? 'Vendeur' : 'Seller'}: ${typeof escapeHtmlStr === 'function' ? escapeHtmlStr(a.sellerName) : a.sellerName}</div>
-        <div style="font-size:0.9rem;color:#fbbf24;font-weight:900;">${t('auction_min_bid')} 🪙 ${a.currentBid} (${typeof escapeHtmlStr === 'function' ? escapeHtmlStr(a.highestBidder) : a.highestBidder})</div>
+        <div style="font-size:0.78rem;color:var(--muted);">${isFr ? 'Vendeur' : 'Seller'}: ${_raEscHtml(a.sellerName)}</div>
+        <div style="font-size:0.9rem;color:#fbbf24;font-weight:900;">${t('auction_min_bid')} 🪙 ${safeBid} (${_raEscHtml(a.highestBidder)})</div>
         ${actionBtnHtml}
         ${canDelete && !isConcluded ? `
-        <button type="button" class="btn-ghost" style="width:100%;justify-content:center;border-color:rgba(244,63,94,0.45);color:#fda4af;background:rgba(244,63,94,0.12);font-size:0.78rem;padding:7px 10px;" onclick="adminDeleteAuction('${a.id}')">
+        <button type="button" class="btn-ghost" style="width:100%;justify-content:center;border-color:rgba(244,63,94,0.45);color:#fda4af;background:rgba(244,63,94,0.12);font-size:0.78rem;padding:7px 10px;" onclick="adminDeleteAuction('${safeAucId}')">
           🗑️ ${isFr ? 'Retirer des Enchères' : 'Remove from Auction'}
         </button>
         ` : ''}

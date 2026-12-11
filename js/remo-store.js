@@ -781,7 +781,8 @@ async function uploadMediaToCloudOrDataUrl(blobOrFile, folder = 'posts', opts = 
       const filePrefix = opts.filePrefix ? `${String(opts.filePrefix).replace(/[^a-zA-Z0-9_-]/g, '')}_` : '';
       const uploadOnce = async () => {
         const storage = firebase.storage();
-        const ref = storage.ref().child(`remo_${folder}/${filePrefix}${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`);
+        const safeUidDir = String(fbU.uid || 'u').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'u';
+        const ref = storage.ref().child(`remo_${folder}/${safeUidDir}/${filePrefix}${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`);
         let b = _dataUrlToBlobFast(dataUrl);
         if (!b) {
           const res = await fetch(dataUrl);
@@ -854,7 +855,8 @@ async function uploadMediaToCloudOrDataUrl(blobOrFile, folder = 'posts', opts = 
       } else if (rawMime.startsWith('audio/')) {
         ext = 'audio';
       }
-      const ref = storage.ref().child(`remo_${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`);
+      const safeUidDir = String(fbU.uid || 'u').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'u';
+      const ref = storage.ref().child(`remo_${folder}/${safeUidDir}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`);
       const snap = await ref.put(blobOrFile, {
         contentType: mime,
         customMetadata: { uid: String(fbU.uid || '') }

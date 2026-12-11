@@ -118,8 +118,11 @@ function sanitizePrivateStations(arr) {
 
 exports.handler = async (event) => {
   const method = String((event && event.httpMethod) || 'GET').toUpperCase();
-  const cors = resolveSafeCorsHeaders(event, { allowNullOrigin: true });
-  const corsHeaders = (cors && cors.headers) || {};
+  const cors = resolveSafeCorsHeaders(event, { allowNullOrigin: method === 'GET' });
+  if (!cors.ok) {
+    return jsonRes(403, { ok: false, error: cors.reason || 'Forbidden origin' });
+  }
+  const corsHeaders = cors.headers || {};
 
   if (method === 'OPTIONS') {
     return {

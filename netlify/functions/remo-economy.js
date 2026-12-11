@@ -86,6 +86,65 @@ function encodeVal(v) {
   return { stringValue: String(v) };
 }
 
+async function fsBeginTransaction(accessToken) {
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(getProjectId())}/databases/(default)/documents:beginTransaction`;
+  const res = await httpsRequest(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    }
+  }, JSON.stringify({ options: { readWrite: {} } }));
+  if (res.statusCode !== 200) throw new Error(`Firestore beginTransaction failed (${res.statusCode})`);
+  const json = JSON.parse(res.body || '{}');
+  if (!json.transaction) throw new Error('Missing transaction handle');
+  return json.transaction;
+}
+
+async function fsRollbackTransaction(transaction, accessToken) {
+  if (!transaction) return;
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(getProjectId())}/databases/(default)/documents:rollback`;
+    await httpsRequest(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      }
+    }, JSON.stringify({ transaction }));
+  } catch (_) {}
+}
+
+async function fsGetDocInTx(collection, docId, transaction, accessToken) {
+  const url = `${docUrl(collection, docId)}?transaction=${encodeURIComponent(transaction)}`;
+  const res = await httpsRequest(url, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${accessToken}` }
+  });
+  if (res.statusCode === 404) return null;
+  if (res.statusCode !== 200) throw new Error(`Firestore tx GET ${collection}/${docId} failed (${res.statusCode})`);
+  const json = JSON.parse(res.body || '{}');
+  return decodeFields(json.fields || {});
+}
+
+async function fsCommitTransaction(transaction, writes, accessToken) {
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(getProjectId())}/databases/(default)/documents:commit`;
+  const res = await httpsRequest(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    }
+  }, JSON.stringify({ transaction, writes }));
+  if (res.statusCode === 409 || res.statusCode === 412) {
+    return { committed: false, conflict: true };
+  }
+  if (res.statusCode < 200 || res.statusCode >= 300) {
+    throw new Error(`Firestore tx commit failed (${res.statusCode})`);
+  }
+  return { committed: true };
+}
+
 async function fsGetDoc(collection, docId, accessToken) {
   const res = await httpsRequest(docUrl(collection, docId), {
     method: 'GET',
@@ -206,6 +265,9 @@ exports.handler = async (event) => {
   const auth = await verifyFirebaseUserBearer(event);
   if (!auth.ok) {
     return jsonRes(auth.statusCode || 401, { ok: false, error: auth.error || 'Unauthorized' }, cors.headers);
+  }
+  if (!auth.emailVerified && !auth.isAdmin) {
+    return jsonRes(403, { ok: false, reason: 'email_unverified', error: 'Verified email required for economy actions.' }, cors.headers);
   }
 
   // Per-UID & Per-IP rate limiting (prevents automated farming scripts)
@@ -329,7 +391,7 @@ exports.handler = async (event) => {
       }, cors.headers);
     }
 
-    // 3. ATOMIC USER-TO-USER TIP (Debits Sender + Credits Recipient Server-Side)
+    // 3. ATOMIC USER-TO-USER TIP (True ACID Firestore Transaction — Immune to Double-Spend Race Conditions)
     if (action === 'tip_user') {
       const toUid = String(body.toUid || '').trim();
       const amount = Math.floor(Number(body.amount || 0));
@@ -342,47 +404,136 @@ exports.handler = async (event) => {
       if (!userDoc) {
         return jsonRes(404, { ok: false, reason: 'sender_not_found' }, cors.headers);
       }
-      const senderCoins = Number(userDoc.coins || 0);
-      if (senderCoins < amount) {
-        return jsonRes(400, { ok: false, reason: 'insufficient_coins', balance: senderCoins }, cors.headers);
+      const tx = await fsBeginTransaction(accessToken);
+      try {
+        const [txSender, txRecipient] = await Promise.all([
+          fsGetDocInTx('remo_users', userDocId, tx, accessToken),
+          fsGetDocInTx('remo_users', toUid, tx, accessToken)
+        ]);
+        if (!txSender) {
+          await fsRollbackTransaction(tx, accessToken);
+          return jsonRes(404, { ok: false, reason: 'sender_not_found' }, cors.headers);
+        }
+        if (txSender.banned === true && !auth.isAdmin) {
+          await fsRollbackTransaction(tx, accessToken);
+          return jsonRes(403, { ok: false, reason: 'banned', error: 'Account suspended' }, cors.headers);
+        }
+        if (!txRecipient) {
+          await fsRollbackTransaction(tx, accessToken);
+          return jsonRes(404, { ok: false, reason: 'recipient_not_found' }, cors.headers);
+        }
+        const senderCoins = Number(txSender.coins || 0);
+        if (senderCoins < amount) {
+          await fsRollbackTransaction(tx, accessToken);
+          return jsonRes(400, { ok: false, reason: 'insufficient_coins', balance: senderCoins }, cors.headers);
+        }
+        const nextSenderCoins = senderCoins - amount;
+        const nextRecipCoins = Number(txRecipient.coins || 0) + amount;
+        const nextRecipLifetime = Number(txRecipient.lifetimeCoins || nextRecipCoins) + amount;
+        const basePath = `projects/${getProjectId()}/databases/(default)/documents`;
+        const commitRes = await fsCommitTransaction(tx, [
+          {
+            update: {
+              name: `${basePath}/remo_users/${userDocId}`,
+              fields: { coins: encodeVal(nextSenderCoins) }
+            },
+            updateMask: { fieldPaths: ['coins'] },
+            currentDocument: { exists: true }
+          },
+          {
+            update: {
+              name: `${basePath}/remo_users/${toUid}`,
+              fields: {
+                coins: encodeVal(nextRecipCoins),
+                lifetimeCoins: encodeVal(nextRecipLifetime)
+              }
+            },
+            updateMask: { fieldPaths: ['coins', 'lifetimeCoins'] },
+            currentDocument: { exists: true }
+          }
+        ], accessToken);
+        if (!commitRes.committed) {
+          return jsonRes(409, { ok: false, reason: 'concurrent_update', error: 'Please retry transfer.' }, cors.headers);
+        }
+        return jsonRes(200, {
+          ok: true,
+          configured: true,
+          amount,
+          senderBalance: nextSenderCoins,
+          recipientBalance: nextRecipCoins
+        }, cors.headers);
+      } catch (txErr) {
+        await fsRollbackTransaction(tx, accessToken);
+        throw txErr;
       }
-      const recipientDoc = await fsGetDoc('remo_users', toUid, accessToken);
-      if (!recipientDoc) {
-        return jsonRes(404, { ok: false, reason: 'recipient_not_found' }, cors.headers);
-      }
-      const nextSenderCoins = senderCoins - amount;
-      const nextRecipCoins = Number(recipientDoc.coins || 0) + amount;
-      const nextRecipLifetime = Number(recipientDoc.lifetimeCoins || nextRecipCoins) + amount;
-
-      await fsPatchFields('remo_users', userDocId, { coins: nextSenderCoins }, accessToken);
-      await fsPatchFields('remo_users', toUid, { coins: nextRecipCoins, lifetimeCoins: nextRecipLifetime }, accessToken);
-
-      return jsonRes(200, {
-        ok: true,
-        configured: true,
-        amount,
-        senderBalance: nextSenderCoins,
-        recipientBalance: nextRecipCoins
-      }, cors.headers);
     }
 
-    // 4. DEDUPLICATED ACTION REWARD (Duel Vote, Guess City, Add City)
+    // 4. DEDUPLICATED & SERVER-VERIFIED ACTION REWARD (Duel Vote, Guess City, Add City, Daily Streak)
     if (action === 'claim_action_reward') {
       const rewardType = String(body.rewardType || '').trim().toLowerCase();
-      const targetId = String(body.targetId || '').trim();
+      const rawTargetId = String(body.targetId || '').trim();
       const REWARD_CAPS = {
         duel_vote: 20,
         guess_city: 15,
         add_city: 75,
         daily_streak: 50
       };
-      if (!(rewardType in REWARD_CAPS) || !isValidSafePostId(targetId)) {
+      if (!(rewardType in REWARD_CAPS)) {
         return jsonRes(400, { ok: false, reason: 'invalid_reward_request' }, cors.headers);
       }
-      const claimId = `act_${rewardType}_${targetId}_${auth.uid}`.slice(0, 120);
+
+      const utcDay = new Date().toISOString().slice(0, 10);
+      let verifiedTargetId = rawTargetId;
+
+      if (rewardType === 'daily_streak') {
+        // Strictly ignore client-chosen targetId — force 1 claim per UTC calendar day per user
+        verifiedTargetId = utcDay;
+      } else {
+        if (!isValidSafePostId(rawTargetId)) {
+          return jsonRes(400, { ok: false, reason: 'invalid_reward_request' }, cors.headers);
+        }
+        if (rewardType === 'duel_vote') {
+          const postDoc = await fsGetDoc('remo_posts', rawTargetId, accessToken);
+          const validPostDuel = Boolean(postDoc && (postDoc.versus || postDoc.poll));
+          if (!validPostDuel) {
+            const liveState = await fsGetDoc('remo_ecosystem', 'live_state', accessToken);
+            const wars = Array.isArray(liveState && liveState.wars) ? liveState.wars : [];
+            const duels = Array.isArray(liveState && liveState.duels) ? liveState.duels : [];
+            const foundLive = wars.some((w) => w && w.id === rawTargetId) || duels.some((d) => d && d.id === rawTargetId);
+            if (!foundLive) {
+              return jsonRes(404, { ok: false, reason: 'target_not_found' }, cors.headers);
+            }
+          }
+        } else if (rewardType === 'guess_city') {
+          const postDoc = await fsGetDoc('remo_posts', rawTargetId, accessToken);
+          const isGuessPost = Boolean(postDoc && (postDoc.isMystery || postDoc.cityGuess || postDoc.guessCity || postDoc.cityGuesses));
+          if (!isGuessPost) {
+            return jsonRes(404, { ok: false, reason: 'target_not_found' }, cors.headers);
+          }
+        } else if (rewardType === 'add_city') {
+          const liveState = await fsGetDoc('remo_ecosystem', 'live_state', accessToken);
+          const customCities = Array.isArray(liveState && liveState.customCities) ? liveState.customCities : [];
+          const existsCity = customCities.some((c) => c && (c.id === rawTargetId || c.code === rawTargetId));
+          if (!existsCity) {
+            return jsonRes(404, { ok: false, reason: 'target_not_found' }, cors.headers);
+          }
+          // Enforce max 1 add_city reward per user per UTC day
+          const dailyCityLock = await fsCreateClaimOnce(`act_add_city_day_${utcDay}_${auth.uid}`.slice(0, 120), {
+            type: 'add_city_daily_cap',
+            day: utcDay,
+            uid: auth.uid,
+            ts: Date.now()
+          }, accessToken);
+          if (!dailyCityLock.created) {
+            return jsonRes(429, { ok: false, reason: 'daily_limit_reached' }, cors.headers);
+          }
+        }
+      }
+
+      const claimId = `act_${rewardType}_${verifiedTargetId}_${auth.uid}`.slice(0, 120);
       const lock = await fsCreateClaimOnce(claimId, {
         type: rewardType,
-        targetId,
+        targetId: verifiedTargetId,
         uid: auth.uid,
         ts: Date.now()
       }, accessToken);
