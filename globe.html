@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🌍 4D NASA Wildlife Sound Globe — Spin the Live Earth &amp; Hear 24 World Cities | REMO World</title>
-  <meta name="description" content="Spin a photorealistic 3D NASA day &amp; night Earth with live city lights and drifting clouds. Click any of 24 world cities to hear real local birdsong music, blend 2 cities live, or play the blind Birdsong Guess challenge — 100% free &amp; ad-free.">
+  <title>🌍 4D NASA Earth Sound Globe — Interactive 3D World Birdsong Map | REMO World</title>
+  <meta name="description" content="Explore a photorealistic 3D NASA day &amp; night Earth sound map with live city lights and clouds. Click any of 24 world cities to hear real local birdsong and acoustic music, blend 2 cities live, or play the daily birdsong guess game — 100% free &amp; ad-free.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://remoworld.com/globe.html">
   <link rel="alternate" hreflang="en" href="https://remoworld.com/globe.html">
@@ -27,7 +27,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"REMO 4D NASA Wildlife Sound Globe","url":"https://remoworld.com/globe.html","applicationCategory":"MusicApplication","operatingSystem":"All","inLanguage":["en","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Photorealistic 3D real-time day/night NASA Earth sound globe with real local birdsong from 24 world cities, Dual-City Live Soundscape Mixer, Chase the Dawn mode, and Mystery Birdsong geography game."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are the continents and night lights on the 3D Earth real?","acceptedAnswer":{"@type":"Answer","text":"Yes! The globe renders authentic public-domain NASA Blue Marble (day) and Black Marble (night city lights) satellite maps on a GPU WebGL sphere aligned to exact GPS latitude and longitude with real-time UTC solar illumination."}},{"@type":"Question","name":"Can I mix two world cities together live?","acceptedAnswer":{"@type":"Answer","text":"Yes! Use the Dual-City Soundscape Mixer to blend any 2 of our 24 world cities simultaneously — for example Tokyo rain & Koto with Montréal Common Loon & Rhodes — linked by a glowing arc across the 3D Earth."}},{"@type":"Question","name":"What is the Blind Birdsong Guess Game?","acceptedAnswer":{"@type":"Answer","text":"Click Guess Game to hide city labels and stream a secret city's real local birdsong anthem. Spin the 3D Earth and click the city you think you are hearing to see your distance error in kilometers and build a streak!"}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"REMO 4D NASA Wildlife Sound Globe","url":"https://remoworld.com/globe.html","applicationCategory":"MusicApplication","operatingSystem":"All","inLanguage":["en","fr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Interactive 3D real-time day/night NASA Earth sound map (like Radio Garden for living nature) with real local birdsong from 24 world cities, Dual-City Live Soundscape Mixer, Chase the Dawn mode, and Mystery Birdsong geography game."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are the Earth satellite maps and day/night city lights real?","acceptedAnswer":{"@type":"Answer","text":"Yes! The GPU WebGL sphere renders authentic public-domain NASA Blue Marble (daylight) and Black Marble (night city lights) imagery mapped to exact GPS coordinates, shaded continuously from real-time UTC solar position with a golden sunrise/sunset twilight band."}},{"@type":"Question","name":"How does the Dual-City Live Mixer work?","acceptedAnswer":{"@type":"Answer","text":"Choose any second city inside the mixer box to hear TWO real-birdsong city anthems blended simultaneously in your browser (for example, Tokyo night rain & Koto mixed with Chișinău nightingale & Doina). Use the share button to send your exact 2-city mix link!"}},{"@type":"Question","name":"What is the Blind Birdsong Guess Game?","acceptedAnswer":{"@type":"Answer","text":"Click Guess Game to hide all city names, listen to a secret city’s real wildlife and cultural instruments, spin the 3D Earth, and click the city you think is playing to score your exact distance in km! You can also play our daily Wordle-style REMO Birdle challenge."}},{"@type":"Question","name":"Is the 3D Earth sound map free to use for studying and relaxation?","acceptedAnswer":{"@type":"Answer","text":"Yes! All 24 world city wildlife soundscapes stream 100% free and ad-free directly in your browser with no account required — ideal for focus, study, sleep, and world geography exploration."}}]}]}</script>
   <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#050816;--card:rgba(15,23,42,0.88);--border:rgba(56,189,248,0.25);--gold:#fbbf24;--cyan:#38bdf8;--emerald:#34d399;--txt:#f8fafc;--muted:#94a3b8}
@@ -106,6 +106,11 @@ h1{font-size:clamp(1.38rem,3.3vw,2.05rem);line-height:1.18;font-weight:900;margi
 details.faq{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:12px 15px;margin-bottom:9px}
 details.faq summary{cursor:pointer;font-weight:800;color:#fff;font-size:0.91rem}
 details.faq p{margin-top:7px;color:#cbd5e1;font-size:0.86rem}
+.seo-atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px;margin-top:10px}
+.seo-atlas a{display:block;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.1);transition:0.15s}
+.seo-atlas a:hover{border-color:var(--gold);background:rgba(251,191,36,0.08);text-decoration:none}
+.seo-atlas b{display:block;font-size:0.82rem;color:#fff}
+.seo-atlas small{display:block;font-size:0.73rem;color:#94a3b8;margin-top:2px}
 footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.79rem;color:var(--muted)}
 @media(max-width:920px){
   .globe-grid{grid-template-columns:minmax(0,1fr)}
@@ -127,6 +132,7 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.
       </a>
       <nav class="top-links" aria-label="Primary Navigation">
         <a class="pill" href="globe.html" style="border-color:rgba(56,189,248,0.68);color:#7dd3fc;">🌍 Sound Globe</a>
+        <a class="pill" href="birdle.html" style="border-color:rgba(251,191,36,0.55);color:#fde68a;">🐦 Birdle 1/d</a>
         <a class="pill" href="flight.html">✈️ Wildlife Flight</a>
         <a class="pill" href="focus-tv.html">📺 Focus TV</a>
         <a class="pill" href="city-anthems.html">🎼 24 Anthems</a>
@@ -238,6 +244,37 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.
       <div class="city-rail" id="globeCityRail"></div>
     </section>
 
+    <section class="faq-card" aria-label="24 World Cities Sound Map Directory">
+      <h2>🐦 World Birdsong Sound Map — All 24 Connected Cities</h2>
+      <p style="font-size:0.86rem;color:#cbd5e1;margin-bottom:8px;">Like <strong>Radio Garden for living nature</strong>: every pin on the live 3D NASA Earth streams an original city soundscape blending real local birdsong with cultural acoustic instruments. Want a daily puzzle? Try <a href="birdle.html"><strong>REMO Birdle</strong></a> or send a <a href="flight.html"><strong>4D Musical Flight</strong></a> between any two cities.</p>
+      <div class="seo-atlas">
+        <a href="cities/montreal.html"><b>Montréal, Canada (YUL)</b><small>Common Loon, Chickadee &amp; Warm Rhodes</small></a>
+        <a href="cities/paris.html"><b>Paris, France (CDG)</b><small>Garden Blackbird, Robin &amp; Parisian Rhodes</small></a>
+        <a href="cities/tokyo.html"><b>Tokyo, Japan (HND)</b><small>Uguisu Bush Warbler, Cicadas &amp; Koto</small></a>
+        <a href="cities/chisinau.html"><b>Chișinău, Moldova (RMO)</b><small>European Nightingale, Skylark &amp; Doina</small></a>
+        <a href="cities/bucharest.html"><b>Bucharest, Romania (OTP)</b><small>Carpathian Skylark, Nightingale &amp; Harp</small></a>
+        <a href="cities/newyork.html"><b>New York, USA (JFK)</b><small>Wood Thrush, Red-tailed Hawk &amp; Jazz Rhodes</small></a>
+        <a href="cities/london.html"><b>London, UK (LHR)</b><small>Hyde Park European Robin &amp; Felt Piano</small></a>
+        <a href="cities/rome.html"><b>Rome, Italy (FCO)</b><small>Roman Nightingale, Cicadas &amp; Harp</small></a>
+        <a href="cities/dubai.html"><b>Dubai, UAE (DXB)</b><small>Desert Hawk, Oasis Songbirds &amp; Arabian Oud</small></a>
+        <a href="cities/miami.html"><b>Miami, USA (MIA)</b><small>Atlantic Whales, Sea Gulls &amp; Synthwave</small></a>
+        <a href="cities/barcelona.html"><b>Barcelona, Spain (BCN)</b><small>Mediterranean Gulls &amp; Spanish Guitar</small></a>
+        <a href="cities/toronto.html"><b>Toronto, Canada (YYZ)</b><small>Northern Cardinal, Lake Loon &amp; Piano</small></a>
+        <a href="cities/monaco.html"><b>Monaco (MCM)</b><small>Riviera Sea Gulls, Waves &amp; Concert Harp</small></a>
+        <a href="cities/losangeles.html"><b>Los Angeles, USA (LAX)</b><small>Red-tailed Hawk &amp; Pacific Orca</small></a>
+        <a href="cities/seoul.html"><b>Seoul, South Korea (ICN)</b><small>Korean Magpie, Night Rain &amp; Lo-Fi Koto</small></a>
+        <a href="cities/geneva.html"><b>Geneva, Switzerland (GVA)</b><small>Alpine Skylark &amp; Lake Léman Harp</small></a>
+        <a href="cities/singapore.html"><b>Singapore (SIN)</b><small>Equatorial Songbirds, Cicadas &amp; Harp</small></a>
+        <a href="cities/sydney.html"><b>Sydney, Australia (SYD)</b><small>Laughing Kookaburra, Whales &amp; Harp</small></a>
+        <a href="cities/rio.html"><b>Rio de Janeiro, Brazil (GIG)</b><small>Brazilian Sabiá &amp; Bossa Nova Guitar</small></a>
+        <a href="cities/istanbul.html"><b>Istanbul, Türkiye (IST)</b><small>Cat Purr, Bosphorus Gulls &amp; Oud</small></a>
+        <a href="cities/berlin.html"><b>Berlin, Germany (BER)</b><small>Tiergarten Nightingale, Rain &amp; Synthwave</small></a>
+        <a href="cities/amsterdam.html"><b>Amsterdam, Netherlands (AMS)</b><small>Canal Robin, Sea Gulls &amp; Morning Rhodes</small></a>
+        <a href="cities/lisbon.html"><b>Lisbon, Portugal (LIS)</b><small>Alfama Nightingale &amp; Fado Guitar</small></a>
+        <a href="cities/cairo.html"><b>Cairo, Egypt (CAI)</b><small>Nile Songbirds, Desert Hawk &amp; Egyptian Oud</small></a>
+      </div>
+    </section>
+
     <section class="faq-card">
       <h2>❓ About the 4D NASA Wildlife Sound Globe</h2>
       <details class="faq" open>
@@ -250,7 +287,11 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.
       </details>
       <details class="faq">
         <summary>What is the Blind Birdsong Guess Game?</summary>
-        <p>Click <strong>🎯 Guess Game</strong> to hide all city names, listen to a secret city’s real wildlife and cultural instruments, spin the 3D Earth, and click the city you think is playing to score your exact distance in km!</p>
+        <p>Click <strong>🎯 Guess Game</strong> to hide all city names, listen to a secret city’s real wildlife and cultural instruments, spin the 3D Earth, and click the city you think is playing to score your exact distance in km! You can also play our daily Wordle-style <a href="birdle.html">REMO Birdle</a> challenge.</p>
+      </details>
+      <details class="faq">
+        <summary>Is the 3D Earth sound map free to use for studying and relaxation?</summary>
+        <p>Yes! All 24 world city wildlife soundscapes stream 100% free and ad-free directly in your browser with no account required — ideal for focus, study, sleep, and world geography exploration.</p>
       </details>
     </section>
 
@@ -258,6 +299,7 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.
       <div>© 2026 <strong>REMO World</strong> • Satellite imagery: NASA Visible Earth (Public Domain) • Stream-Only Original Audio</div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;">
         <a href="./">Home</a>
+        <a href="birdle.html">REMO Birdle (Daily)</a>
         <a href="flight.html">Wildlife Flight</a>
         <a href="city-anthems.html">24 City Anthems</a>
         <a href="focus-tv.html">4D Focus TV</a>

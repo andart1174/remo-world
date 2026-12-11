@@ -44,5 +44,11 @@
 /fr/odyssey             /fr/odyssey.html           301
 /ambassadors            /ambassadors.html          301
 /fr/ambassadors         /fr/ambassadors.html       301
+/birdle                 /birdle.html               301
+/fr/birdle              /fr/birdle.html            301
+/globe                  /globe.html                301
+/fr/globe               /fr/globe.html             301
+/flight                 /flight.html               301
+/fr/flight              /fr/flight.html            301
 /city/:city             /cities/:city.html         301
 /fr/city/:city          /fr/cities/:city.html      301

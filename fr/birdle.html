@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🐦 REMO Birdle — Défi Quotidien : Devinez la Ville aux Oiseaux | REMO World</title>
-  <meta name="description" content="Devinez la ville secrète du jour uniquement grâce aux vrais chants d’oiseaux et instruments locaux ! 4 indices progressifs, météo live, silhouette 1910, série quotidienne et partage sans spoiler — 100% gratuit.">
+  <title>🐦 REMO Birdle — Jeu Quotidien : Devinez la Ville aux Chants d’Oiseaux | REMO World</title>
+  <meta name="description" content="Jouez gratuitement à REMO Birdle : devinez la ville secrète du jour uniquement grâce aux vrais chants d’oiseaux et instruments locaux ! Comme Wordle version nature — 4 indices progressifs, météo live, photo 1910 et partage sans spoiler.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://remoworld.com/fr/birdle.html">
   <link rel="alternate" hreflang="en" href="https://remoworld.com/birdle.html">
@@ -27,7 +27,7 @@
   <link rel="manifest" href="../manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32x32.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"REMO Birdle — Défi Sonore Quotidien","url":"https://remoworld.com/fr/birdle.html","applicationCategory":"GameApplication","operatingSystem":"All","inLanguage":["fr","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Jeu géographique sonore quotidien : devinez la même ville secrète chaque jour à partir des vrais chants d’oiseaux, météo en direct et silhouette 1910."}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"REMO Birdle — Jeu Quotidien Chants d’Oiseaux","url":"https://remoworld.com/fr/birdle.html","applicationCategory":"GameApplication","operatingSystem":"All","inLanguage":["fr","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Jeu géographique sonore quotidien gratuit (style Wordle / Heardle pour la nature) : devinez la même ville secrète chaque jour parmi 24 métropoles à partir des vrais chants d’oiseaux, météo en direct et silhouette 1910."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment jouer à REMO Birdle ?","acceptedAnswer":{"@type":"Answer","text":"Appuyez sur Écouter les Oiseaux pour entendre les vrais chants d’oiseaux et instruments locaux de la ville mystère du jour. Vous avez 4 essais pour la trouver : chaque réponse indique la distance exacte en kilomètres, la direction et débloque un nouvel indice (météo live, silhouette sépia 1910 + instrument, puis espèce d’oiseau)."}},{"@type":"Question","name":"À quelle fréquence change la ville de REMO Birdle ?","acceptedAnswer":{"@type":"Answer","text":"Une nouvelle ville secrète se débloque chaque jour à 00h00 UTC selon un cycle mélangé de 24 jours, sans aucune répétition. Vous pouvez aussi jouer à l’infini en mode Entraînement."}},{"@type":"Question","name":"Tout le monde a-t-il la même ville chaque jour ?","acceptedAnswer":{"@type":"Answer","text":"Oui ! Tous les joueurs du monde entier résolvent exactement la même ville secrète chaque jour, ce qui permet de partager votre grille emoji sans spoiler sur WhatsApp ou Discord."}},{"@type":"Question","name":"Les chants d’oiseaux sont-ils réels et le jeu est-il gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui ! Chaque hymne associe de vrais chants d’oiseaux et sons de faune locale (Bouscarle Uguisu de Tokyo, Huard de Montréal, Merle de Paris, Rossignol de Chișinău, Kookaburra de Sydney) à des instruments acoustiques originaux. Le jeu est 100% gratuit, sans pub et sans compte."}}]}]}</script>
   <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#050816;--card:rgba(15,23,42,0.88);--border:rgba(251,191,36,0.28);--gold:#fbbf24;--cyan:#38bdf8;--emerald:#34d399;--violet:#a78bfa;--rose:#fb7185;--txt:#f8fafc;--muted:#94a3b8}
@@ -114,6 +114,21 @@ h1{font-size:clamp(1.42rem,3.5vw,2.15rem);font-weight:900;letter-spacing:-0.02em
 .qchip.tried-near{border-color:#fbbf24;color:#fde047;opacity:0.8}
 .qchip.tried-far{border-color:#fb7185;color:#fda4af;opacity:0.55;text-decoration:line-through}
 .status{font-size:0.77rem;color:#bae6fd;margin-top:8px;text-align:center}
+.seo-card{background:var(--card);border:1px solid rgba(56,189,248,0.22);border-radius:20px;padding:18px;margin-top:16px}
+.seo-card h2{font-size:1.06rem;font-weight:900;color:#fff;margin-bottom:10px}
+.seo-card p{font-size:0.86rem;color:#cbd5e1;margin-bottom:10px}
+.seo-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.seo-step{background:rgba(2,6,23,0.58);border:1px solid rgba(251,191,36,0.24);border-radius:13px;padding:11px 13px}
+.seo-step strong{display:block;font-size:0.84rem;color:#fde047;margin-bottom:3px}
+.seo-step span{font-size:0.79rem;color:#cbd5e1}
+.seo-cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
+.seo-city{display:block;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.1);transition:0.15s}
+.seo-city:hover{border-color:var(--gold);background:rgba(251,191,36,0.08);text-decoration:none}
+.seo-city b{display:block;font-size:0.83rem;color:#fff}
+.seo-city small{display:block;font-size:0.74rem;color:#94a3b8;margin-top:2px}
+details.faq{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:12px 15px;margin-bottom:9px}
+details.faq summary{cursor:pointer;font-weight:800;color:#fff;font-size:0.9rem}
+details.faq p{margin:7px 0 0;color:#cbd5e1;font-size:0.85rem}
 footer{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.8rem;color:var(--muted)}
 @media(max-width:600px){.top-links{overflow-x:auto;flex-wrap:nowrap;width:100%;scrollbar-width:none}.pill{flex-shrink:0}.qchip{font-size:0.73rem;padding:6px 8px}}
   </style>
@@ -200,6 +215,68 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.
         <div class="quick-rail" id="birdleQuickRail"></div>
       </section>
     </div>
+
+    <section class="seo-card" aria-label="Comment jouer à REMO Birdle">
+      <h2>🎧 Comment Jouer à REMO Birdle (Jeu Quotidien Chants d’Oiseaux)</h2>
+      <p>Imaginez <strong>Wordle et GeoGuessr réunis autour de la nature vivante</strong> : chaque jour à 00h00 UTC, une ville secrète parmi nos 24 métropoles mondiales se débloque pour toute la planète. Écoutez ses vrais chants d’oiseaux et instruments acoustiques, suivez la distance en km avec la boussole et faites grimper votre série quotidienne.</p>
+      <div class="seo-steps">
+        <div class="seo-step"><strong>1. Chants d’Oiseaux Purs</strong><span>Indice 1 : écoutez la faune locale réelle et l’hymne acoustique en streaming direct dans votre navigateur.</span></div>
+        <div class="seo-step"><strong>2. Heure &amp; Météo Live</strong><span>Débloquez l’heure locale exacte et la température Open-Meteo en temps réel pour situer le fuseau et le climat.</span></div>
+        <div class="seo-step"><strong>3. Photo 1910 &amp; Instrument</strong><span>Révélez une silhouette sépia d’archive de 1910, la région du monde et l’instrument traditionnel local.</span></div>
+        <div class="seo-step"><strong>4. Espèces &amp; Partage</strong><span>Obtenez l’indice des oiseaux locaux au dernier essai, puis copiez votre grille emoji sans spoiler sur WhatsApp.</span></div>
+      </div>
+    </section>
+
+    <section class="seo-card" aria-label="24 Villes et Oiseaux de REMO Birdle">
+      <h2>🌍 Les 24 Villes Mondiales &amp; Vrais Oiseaux de REMO Birdle</h2>
+      <p>Découvrez l’histoire 1910 vs 2026 et la météo en direct de chaque ville — ou explorez les 24 villes sur notre <a href="globe.html">Globe Sonore 3D NASA</a> et notre <a href="flight.html">Simulateur de Vol Musical 4D</a>.</p>
+      <div class="seo-cities">
+        <a class="seo-city" href="cities/montreal.html"><b>Montréal, Canada (YUL)</b><small>Huard du Québec, Mésange &amp; Rhodes Chaleureux</small></a>
+        <a class="seo-city" href="cities/paris.html"><b>Paris, France (CDG)</b><small>Merle du Jardin, Rouge-Gorge &amp; Rhodes Parisien</small></a>
+        <a class="seo-city" href="cities/tokyo.html"><b>Tokyo, Japon (HND)</b><small>Bouscarle Uguisu, Cigales &amp; Koto Japonais</small></a>
+        <a class="seo-city" href="cities/chisinau.html"><b>Chișinău, Moldavie (RMO)</b><small>Rossignol d’Europe, Alouette &amp; Cordes Doina</small></a>
+        <a class="seo-city" href="cities/bucharest.html"><b>Bucarest, Roumanie (OTP)</b><small>Alouette des Carpates, Rossignol &amp; Harpe</small></a>
+        <a class="seo-city" href="cities/newyork.html"><b>New York, États-Unis (JFK)</b><small>Grive des Bois, Buse &amp; Rhodes Jazz</small></a>
+        <a class="seo-city" href="cities/london.html"><b>Londres, Royaume-Uni (LHR)</b><small>Rouge-Gorge de Hyde Park &amp; Piano Feutré</small></a>
+        <a class="seo-city" href="cities/rome.html"><b>Rome, Italie (FCO)</b><small>Rossignol Romain, Cigales &amp; Harpe Méditerranéenne</small></a>
+        <a class="seo-city" href="cities/dubai.html"><b>Dubaï, Émirats Arabes (DXB)</b><small>Faucon du Désert, Oiseaux &amp; Oud Arabe</small></a>
+        <a class="seo-city" href="cities/miami.html"><b>Miami, États-Unis (MIA)</b><small>Baleines Atlantiques, Goélands &amp; Synthé Couchant</small></a>
+        <a class="seo-city" href="cities/barcelona.html"><b>Barcelone, Espagne (BCN)</b><small>Goélands, Cigales d’Été &amp; Guitare Espagnole</small></a>
+        <a class="seo-city" href="cities/toronto.html"><b>Toronto, Canada (YYZ)</b><small>Cardinal Rouge, Huard &amp; Piano Aube</small></a>
+        <a class="seo-city" href="cities/monaco.html"><b>Monaco (MCM)</b><small>Goélands de la Riviera, Vagues &amp; Harpe</small></a>
+        <a class="seo-city" href="cities/losangeles.html"><b>Los Angeles, États-Unis (LAX)</b><small>Buse, Orques du Pacifique &amp; Nappe Synthé Océan</small></a>
+        <a class="seo-city" href="cities/seoul.html"><b>Séoul, Corée du Sud (ICN)</b><small>Pie Coréenne, Pluie Nocturne &amp; Koto Lo-Fi</small></a>
+        <a class="seo-city" href="cities/geneva.html"><b>Genève, Suisse (GVA)</b><small>Alouette Alpine, Brise &amp; Harpe du Lac Léman</small></a>
+        <a class="seo-city" href="cities/singapore.html"><b>Singapour (SIN)</b><small>Oiseaux Tropicaux, Cigales &amp; Harpe des Jardins</small></a>
+        <a class="seo-city" href="cities/sydney.html"><b>Sydney, Australie (SYD)</b><small>Kookaburra Rieur, Baleines &amp; Harpe Océanique</small></a>
+        <a class="seo-city" href="cities/rio.html"><b>Rio de Janeiro, Brésil (GIG)</b><small>Sabiá-laranjeira Brésilien &amp; Guitare Bossa Nova</small></a>
+        <a class="seo-city" href="cities/istanbul.html"><b>Istanbul, Turquie (IST)</b><small>Ronron de Chat, Goélands &amp; Oud du Bosphore</small></a>
+        <a class="seo-city" href="cities/berlin.html"><b>Berlin, Allemagne (BER)</b><small>Rossignol du Tiergarten, Pluie &amp; Synthwave</small></a>
+        <a class="seo-city" href="cities/amsterdam.html"><b>Amsterdam, Pays-Bas (AMS)</b><small>Rouge-Gorge, Goélands &amp; Rhodes Matinal</small></a>
+        <a class="seo-city" href="cities/lisbon.html"><b>Lisbonne, Portugal (LIS)</b><small>Rossignol d’Alfama, Goélands &amp; Guitare Fado</small></a>
+        <a class="seo-city" href="cities/cairo.html"><b>Le Caire, Égypte (CAI)</b><small>Oiseaux du Nil, Faucon &amp; Oud Égyptien</small></a>
+      </div>
+    </section>
+
+    <section class="seo-card" aria-label="Questions Fréquentes">
+      <h2>❓ REMO Birdle — Questions Fréquentes</h2>
+      <details class="faq" open>
+        <summary>Comment jouer à REMO Birdle ?</summary>
+        <p>Appuyez sur Écouter les Oiseaux pour entendre les vrais chants d’oiseaux et instruments locaux de la ville mystère du jour. Vous avez 4 essais pour la trouver : chaque réponse indique la distance exacte en kilomètres, la direction et débloque un nouvel indice (météo live, silhouette sépia 1910 + instrument, puis espèce d’oiseau).</p>
+      </details>
+      <details class="faq">
+        <summary>À quelle fréquence change la ville de REMO Birdle ?</summary>
+        <p>Une nouvelle ville secrète se débloque chaque jour à 00h00 UTC selon un cycle mélangé de 24 jours, sans aucune répétition. Vous pouvez aussi jouer à l’infini en mode Entraînement.</p>
+      </details>
+      <details class="faq">
+        <summary>Tout le monde a-t-il la même ville chaque jour ?</summary>
+        <p>Oui ! Tous les joueurs du monde entier résolvent exactement la même ville secrète chaque jour, ce qui permet de partager votre grille emoji sans spoiler sur WhatsApp ou Discord.</p>
+      </details>
+      <details class="faq">
+        <summary>Les chants d’oiseaux sont-ils réels et le jeu est-il gratuit ?</summary>
+        <p>Oui ! Chaque hymne associe de vrais chants d’oiseaux et sons de faune locale (Bouscarle Uguisu de Tokyo, Huard de Montréal, Merle de Paris, Rossignol de Chișinău, Kookaburra de Sydney) à des instruments acoustiques originaux. Le jeu est 100% gratuit, sans pub et sans compte.</p>
+      </details>
+    </section>
 
     <footer>
       <div>© 2026 <strong>REMO World</strong> • 24 Villes Mondiales • Audio Faune Original en Streaming</div>

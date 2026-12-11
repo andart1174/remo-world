@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🌍 Globe Sonore 4D NASA — Tournez la Terre &amp; Écoutez 24 Villes | REMO World</title>
-  <meta name="description" content="Faites tourner une Terre 3D NASA photoréaliste (jour &amp; nuit, lumières des villes, nuages 3D). Écoutez les vrais oiseaux de 24 villes, mixez 2 villes en direct ou jouez au défi aveugle — 100% gratuit.">
+  <title>🌍 Globe Sonore 4D NASA — Carte 3D des Chants d’Oiseaux de 24 Villes | REMO World</title>
+  <meta name="description" content="Explorez une Terre 3D NASA photoréaliste (jour &amp; nuit, lumières des villes, nuages 3D). Cliquez sur 24 villes mondiales pour écouter leurs vrais chants d’oiseaux, mixer 2 villes en direct ou jouer au défi aveugle — 100% gratuit.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://remoworld.com/fr/globe.html">
   <link rel="alternate" hreflang="en" href="https://remoworld.com/globe.html">
@@ -27,6 +27,7 @@
   <link rel="manifest" href="../manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="../img/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32x32.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"REMO Globe Sonore 4D NASA","url":"https://remoworld.com/fr/globe.html","applicationCategory":"MusicApplication","operatingSystem":"All","inLanguage":["fr","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Carte sonore 3D photoréaliste de la Terre NASA en temps réel (jour/nuit, lumières des villes) avec vrais chants d’oiseaux de 24 villes mondiales, mixeur live 2 villes et défi géographique aveugle."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Les continents et les lumières nocturnes sont-ils réels ?","acceptedAnswer":{"@type":"Answer","text":"Oui ! Le globe WebGL utilise les véritables cartes satellites NASA Blue Marble (jour) et Black Marble (lumières des villes la nuit), domaine public, alignées aux coordonnées GPS exactes avec la lumière solaire en temps réel."}},{"@type":"Question","name":"Comment fonctionne le Mixeur Live 2 Villes ?","acceptedAnswer":{"@type":"Answer","text":"Sélectionnez une 2e ville pour écouter DEUX hymnes faune en même temps (ex. Tokyo + Montréal ou Paris + Chișinău) reliés par un arc doré sur la Terre 3D, puis copiez le lien pour partager votre mix !"}},{"@type":"Question","name":"Le Globe Sonore 3D est-il gratuit pour étudier ou se détendre ?","acceptedAnswer":{"@type":"Answer","text":"Oui ! Les 24 ambiances faune et instruments acoustiques s’écoutent 100% gratuitement, sans publicité et sans inscription directement dans votre navigateur."}}]}]}</script>
   <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#050816;--card:rgba(15,23,42,0.88);--border:rgba(56,189,248,0.25);--gold:#fbbf24;--cyan:#38bdf8;--emerald:#34d399;--txt:#f8fafc;--muted:#94a3b8}
@@ -105,6 +106,11 @@ h1{font-size:clamp(1.38rem,3.3vw,2.05rem);line-height:1.18;font-weight:900;margi
 details.faq{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:12px 15px;margin-bottom:9px}
 details.faq summary{cursor:pointer;font-weight:800;color:#fff;font-size:0.91rem}
 details.faq p{margin-top:7px;color:#cbd5e1;font-size:0.86rem}
+.seo-atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px;margin-top:10px}
+.seo-atlas a{display:block;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.1);transition:0.15s}
+.seo-atlas a:hover{border-color:var(--gold);background:rgba(251,191,36,0.08);text-decoration:none}
+.seo-atlas b{display:block;font-size:0.82rem;color:#fff}
+.seo-atlas small{display:block;font-size:0.73rem;color:#94a3b8;margin-top:2px}
 footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:0.79rem;color:var(--muted)}
 @media(max-width:920px){
   .globe-grid{grid-template-columns:minmax(0,1fr)}
@@ -126,6 +132,7 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.
       </a>
       <nav class="top-links" aria-label="Navigation Principale">
         <a class="pill" href="globe.html" style="border-color:rgba(56,189,248,0.68);color:#7dd3fc;">🌍 Globe Sonore</a>
+        <a class="pill" href="birdle.html" style="border-color:rgba(251,191,36,0.55);color:#fde68a;">🐦 Birdle 1/j</a>
         <a class="pill" href="flight.html">✈️ Vol Faune 4D</a>
         <a class="pill" href="focus-tv.html">📺 Focus TV</a>
         <a class="pill" href="city-anthems.html">🎼 24 Hymnes</a>
@@ -233,6 +240,37 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.
       <div class="city-rail" id="globeCityRail"></div>
     </section>
 
+    <section class="faq-card" aria-label="Annuaire Sonore des 24 Villes">
+      <h2>🐦 Carte Sonore des Oiseaux du Monde — Les 24 Villes Connectées</h2>
+      <p style="font-size:0.86rem;color:#cbd5e1;margin-bottom:8px;">Comme <strong>Radio Garden pour la nature vivante</strong> : chaque ville de la Terre 3D diffuse son hymne original mêlant vrais chants d’oiseaux et instruments acoustiques. Envie d’un défi quotidien ? Essayez <a href="birdle.html"><strong>REMO Birdle</strong></a> ou envoyez un <a href="flight.html"><strong>Vol Musical 4D</strong></a>.</p>
+      <div class="seo-atlas">
+        <a href="cities/montreal.html"><b>Montréal, Canada (YUL)</b><small>Huard du Québec, Mésange &amp; Rhodes</small></a>
+        <a href="cities/paris.html"><b>Paris, France (CDG)</b><small>Merle du Jardin, Rouge-Gorge &amp; Rhodes</small></a>
+        <a href="cities/tokyo.html"><b>Tokyo, Japon (HND)</b><small>Bouscarle Uguisu, Cigales &amp; Koto</small></a>
+        <a href="cities/chisinau.html"><b>Chișinău, Moldavie (RMO)</b><small>Rossignol d’Europe, Alouette &amp; Doina</small></a>
+        <a href="cities/bucharest.html"><b>Bucarest, Roumanie (OTP)</b><small>Alouette des Carpates, Rossignol &amp; Harpe</small></a>
+        <a href="cities/newyork.html"><b>New York, États-Unis (JFK)</b><small>Grive des Bois, Buse &amp; Rhodes Jazz</small></a>
+        <a href="cities/london.html"><b>Londres, Royaume-Uni (LHR)</b><small>Rouge-Gorge de Hyde Park &amp; Piano</small></a>
+        <a href="cities/rome.html"><b>Rome, Italie (FCO)</b><small>Rossignol Romain, Cigales &amp; Harpe</small></a>
+        <a href="cities/dubai.html"><b>Dubaï, Émirats Arabes (DXB)</b><small>Faucon du Désert &amp; Oud Arabe</small></a>
+        <a href="cities/miami.html"><b>Miami, États-Unis (MIA)</b><small>Baleines Atlantiques, Goélands &amp; Synthé</small></a>
+        <a href="cities/barcelona.html"><b>Barcelone, Espagne (BCN)</b><small>Goélands &amp; Guitare Espagnole</small></a>
+        <a href="cities/toronto.html"><b>Toronto, Canada (YYZ)</b><small>Cardinal Rouge, Huard &amp; Piano</small></a>
+        <a href="cities/monaco.html"><b>Monaco (MCM)</b><small>Goélands de la Riviera &amp; Harpe</small></a>
+        <a href="cities/losangeles.html"><b>Los Angeles, États-Unis (LAX)</b><small>Buse &amp; Orques du Pacifique</small></a>
+        <a href="cities/seoul.html"><b>Séoul, Corée du Sud (ICN)</b><small>Pie Coréenne, Pluie &amp; Koto Lo-Fi</small></a>
+        <a href="cities/geneva.html"><b>Genève, Suisse (GVA)</b><small>Alouette Alpine &amp; Harpe du Léman</small></a>
+        <a href="cities/singapore.html"><b>Singapour (SIN)</b><small>Oiseaux Tropicaux, Cigales &amp; Harpe</small></a>
+        <a href="cities/sydney.html"><b>Sydney, Australie (SYD)</b><small>Kookaburra Rieur, Baleines &amp; Harpe</small></a>
+        <a href="cities/rio.html"><b>Rio de Janeiro, Brésil (GIG)</b><small>Sabiá-laranjeira &amp; Guitare Bossa Nova</small></a>
+        <a href="cities/istanbul.html"><b>Istanbul, Turquie (IST)</b><small>Ronron de Chat, Goélands &amp; Oud</small></a>
+        <a href="cities/berlin.html"><b>Berlin, Allemagne (BER)</b><small>Rossignol du Tiergarten &amp; Synthwave</small></a>
+        <a href="cities/amsterdam.html"><b>Amsterdam, Pays-Bas (AMS)</b><small>Rouge-Gorge, Goélands &amp; Rhodes</small></a>
+        <a href="cities/lisbon.html"><b>Lisbonne, Portugal (LIS)</b><small>Rossignol d’Alfama &amp; Guitare Fado</small></a>
+        <a href="cities/cairo.html"><b>Le Caire, Égypte (CAI)</b><small>Oiseaux du Nil, Faucon &amp; Oud Égyptien</small></a>
+      </div>
+    </section>
+
     <section class="faq-card">
       <h2>❓ À Propos du Globe Sonore 4D NASA</h2>
       <details class="faq" open>
@@ -243,12 +281,17 @@ footer{margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.
         <summary>Comment fonctionne le Mixeur Live 2 Villes ?</summary>
         <p>Sélectionnez une 2ᵉ ville pour écouter DEUX hymnes faune en même temps (ex. Tokyo + Montréal ou Paris + Chișinău) reliés par un arc doré sur la Terre 3D, puis copiez le lien pour partager votre mix !</p>
       </details>
+      <details class="faq">
+        <summary>Le Globe Sonore 3D est-il gratuit pour étudier ou se détendre ?</summary>
+        <p>Oui ! Les 24 ambiances faune et instruments acoustiques s’écoutent 100% gratuitement, sans publicité et sans inscription directement dans votre navigateur.</p>
+      </details>
     </section>
 
     <footer>
       <div>© 2026 <strong>REMO World</strong> • Imagerie satellite : NASA Visible Earth (Domaine Public) • Audio Original en Streaming</div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;">
         <a href="../">Accueil</a>
+        <a href="birdle.html">REMO Birdle (1/j)</a>
         <a href="flight.html">Vol Faune 4D</a>
         <a href="city-anthems.html">24 Hymnes</a>
         <a href="focus-tv.html">4D Focus TV</a>
